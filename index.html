@@ -13867,7 +13867,7 @@ function fitSetOverviewTitles(root) {
 }
 
 // v316: Only collapse verified alternate *listings* of the same release.
-// Never merge a named subset (e.g. Unown Collection) with its parent set.
+// Preserve original subset card identities when combining collector views.
 // This operates on overview rows only: no card IDs, ownership or prices change.
 function dedupeVerifiedSetOverview(sets) {
   const targets = new Map([
@@ -13921,7 +13921,8 @@ const COLLECTOR_SUBSET_MERGES = Object.freeze({
   cel25: [{id:'cel25cc',count:25}],
   '30th': [{id:'30th-c',count:30}],
   'swsh4.5': [{id:'swsh4.5sv',count:122}],
-  sm115: [{id:'sma',count:94}]
+  sm115: [{id:'sma',count:94}],
+  ex10: [{id:'exu',count:28}]
 });
 const COLLECTOR_SUBSET_PARENTS = Object.freeze(Object.fromEntries(
   Object.entries(COLLECTOR_SUBSET_MERGES).flatMap(([parent,children])=>children.map(child=>[child.id,parent]))
@@ -13938,7 +13939,8 @@ const COLLECTOR_CHILD_NAME_TO_PARENT = Object.freeze({
  '30th celebration classic collection':'30th',
  '30th classic collection':'30th',
  'shining fates shiny vault':'swsh4.5',
- 'hidden fates shiny vault':'sm115'
+ 'hidden fates shiny vault':'sm115',
+ 'unseen forces unown collection':'ex10'
 });
 function normalizedCollectorSetId(id) {
  const key=String(id||'').toLowerCase();
@@ -13958,7 +13960,7 @@ function collectorParentSetName(id) {
   const parent=parentCollectorSetId(id);
   return ({swsh9:'Brilliant Stars',swsh10:'Astral Radiance',swsh11:'Lost Origin',swsh12:'Silver Tempest',
     'swsh12.5':'Crown Zenith',cel25:'Celebrations','30th':'30th Celebration',
-    'swsh4.5':'Shining Fates',sm115:'Hidden Fates'})[parent] || '';
+    'swsh4.5':'Shining Fates',sm115:'Hidden Fates',ex10:'Unseen Forces'})[parent] || '';
 }
 function collectorDisplaySetName(card) {
   const id=String(card?.setId||card?.set?.id||'').toLowerCase() || Object.keys(COLLECTOR_SUBSET_PARENTS).find(child=>String(card?.id||'').toLowerCase().startsWith(child+'-')) || '';
@@ -13974,7 +13976,7 @@ async function fetchPhysicalTcgSets(forceRefresh = false) {
     if(!children) return set;
     const added=children.reduce((n,c)=>n+c.count,0);
     // The custom 30th parent already includes its 30 Classic Collection cards in total.
-    const alreadyIncluded=String(set.id).toLowerCase()==='30th';
+    const alreadyIncluded=String(set.id).toLowerCase()==='30th' || (normalizedCollectorSetId(set.id)==='ex10' && Number(set.total)>=145);
     return {...set,total:(Number(set.total)||0)+(alreadyIncluded?0:added),
       printedTotal:(Number(set.printedTotal)||0)+(alreadyIncluded?0:added),
       gallerySubsetId:children[0].id, collectorSubsetIds:children.map(c=>c.id)};
@@ -14003,11 +14005,18 @@ async function fetchCardsForSet(setId,forceRefresh=false) {
   if(!children) return fetchCardsForSetOriginal(setId,forceRefresh);
   const groups=await Promise.all([setId,...children.map(c=>c.id)]
     .map(id=>fetchCardsForSetOriginal(id,forceRefresh).catch(err=>{console.warn('Subset fetch failed',id,err);return [];})));
-  return groups.flatMap((cards,index)=>{
+  const combined=groups.flatMap((cards,index)=>{
     if(!Array.isArray(cards)) return [];
     const childId=index>0?children[index-1]?.id:'';
     if(childId==='30th-c') return orderThirtiethClassicCards('30th-c',cards);
     return cards;
+  });
+  if(normalizedCollectorSetId(setId)!=='ex10') return combined;
+  const seen=new Set();
+  return combined.filter(card=>{
+    const key=String(card?.id||'') || `${card?.setId||''}:${card?.number||''}:${card?.name||''}`;
+    if(seen.has(key)) return false;
+    seen.add(key);return true;
   });
 }
 function calculateOverviewSetProgress(set,index,cachedCards=undefined) {
@@ -14021,8 +14030,8 @@ function calculateOverviewSetProgress(set,index,cachedCards=undefined) {
     return Array.isArray(cards)?filterCollectorCards(cards):[];
   };
   const extraTotal=children.reduce((n,c)=>n+c.count,0);
-  const alreadyIncluded=String(set.id).toLowerCase()==='30th';
-  const baseSet={...set,total:Math.max(0,(Number(set.total)||0)-(alreadyIncluded?extraTotal:extraTotal)),
+  const alreadyIncluded=String(set.id).toLowerCase()==='30th' || (normalizedCollectorSetId(set.id)==='ex10' && Number(set.total)>=145);
+  const baseSet={...set,total:Math.max(0,(Number(set.total)||0)-extraTotal),
     printedTotal:Math.max(0,(Number(set.printedTotal)||0)-(alreadyIncluded?0:extraTotal))};
   const main=Array.isArray(cachedCards)?cachedCards:readCached(set.id);
   const base=calculateOverviewSetProgressOriginal(baseSet,index,main.length?main:undefined);
@@ -20186,10 +20195,14 @@ function filterTcgSetsBySearch() {
     cards.forEach(card => {
       const show = !query || card.dataset.searchText.includes(query);
       card.hidden = !show;
-      card.style.display = show ? '' : 'none';
+      // Explicitly override later responsive grid/flex rules that can keep hidden tiles visible.
+      if (show) card.style.removeProperty('display');
+      else card.style.setProperty('display', 'none', 'important');
       if (show) matches++;
     });
     section.hidden = matches === 0;
+    if (matches === 0) section.style.setProperty('display', 'none', 'important');
+    else section.style.removeProperty('display');
     section.querySelector('.tcg-series-count').textContent =
       query && matches !== cards.length ? `${matches} / ${cards.length} sets` : `${matches} ${matches === 1 ? 'set' : 'sets'}`;
     // Search reveals matches without overwriting the remembered browsing state.
