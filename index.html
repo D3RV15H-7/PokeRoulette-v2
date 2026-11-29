@@ -1386,8 +1386,7 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
    the dark UI and remove the default symbol tile backing so they visually behave
    like transparent logos. */
 .tcg-art-transparent-blend {
-  mix-blend-mode: multiply;
-  filter: brightness(1.14) contrast(1.06);
+  /* v410: the W Stamp image is cleaned in code; keep the class visually neutral. */
 }
 .tcg-set-symbol-slot.tcg-symbol-transparent-blend {
   background: transparent !important;
@@ -4987,7 +4986,7 @@ body.has-active #wheelWrap {
 #sList li:not(.smart-autocomplete-option) .suggestion-name{flex:0 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
-<body data-app-build="v409"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
+<body data-app-build="v410"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
   <header id="appRefreshHandle">
     <h1
@@ -8486,6 +8485,47 @@ function rememberSetLogoUrl(id, url) {
   }, 200);
 }
 
+
+function keyOutLightBackground(img) {
+  if (!img || img.dataset.prBgKeyed === '1') return false;
+  const width = img.naturalWidth || img.width || 0;
+  const height = img.naturalHeight || img.height || 0;
+  if (!width || !height) return false;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return false;
+    ctx.drawImage(img, 0, 0, width, height);
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (!a) continue;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const avg = (r + g + b) / 3;
+      // Fully remove white / near-white background pixels.
+      if (min >= 236 || (avg >= 242 && max - min <= 18)) {
+        data[i + 3] = 0;
+        continue;
+      }
+      // Soften pale edge pixels so the cut-out doesn't show a halo.
+      if (avg >= 220 && max - min <= 32) {
+        const scaled = Math.max(0, Math.min(255, Math.round((236 - avg) * 16)));
+        data[i + 3] = Math.min(data[i + 3], scaled);
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+    img.dataset.prBgKeyed = '1';
+    img.src = canvas.toDataURL('image/png');
+    return true;
+  } catch (_error) {
+    return false;
+  }
+}
+
 function attachSetLogo(img, set, eager = false, recovery = 0) {
   if (!img) return;
   const transparentBlend = String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim());
@@ -8504,6 +8544,7 @@ function attachSetLogo(img, set, eager = false, recovery = 0) {
   img.onload = () => {
     if (setLogoRecords.get(img) !== record) return;
     clearTimeout(record.timer);
+    if (transparentBlend && keyOutLightBackground(img)) { arm(); return; }
     // Only the unverified legacy CDN's card-shaped response is suspect.
     // Verified/provider logos can legitimately be portrait-shaped (Futsal).
     const ratio = img.naturalWidth / img.naturalHeight;
@@ -13837,7 +13878,8 @@ function attachSetSymbol(slot, set) {
     slot.classList.remove('has-local-symbol');
   };
   image.onload = () => {
-    if (!image.naturalWidth || !image.naturalHeight) image.onerror();
+    if (!image.naturalWidth || !image.naturalHeight) { image.onerror(); return; }
+    if (transparentBlend) keyOutLightBackground(image);
   };
   image.src = source.startsWith('data:') ? source : `${source}?v=309`;
 }
