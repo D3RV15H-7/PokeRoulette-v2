@@ -1381,6 +1381,18 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
   object-fit: contain;
   flex-shrink: 0;
 }
+/* v409: some user-supplied assets (notably W Stamp Promos) were uploaded as JPEGs,
+   so any white surround is baked into the artwork. Blend those specific assets into
+   the dark UI and remove the default symbol tile backing so they visually behave
+   like transparent logos. */
+.tcg-art-transparent-blend {
+  mix-blend-mode: multiply;
+  filter: brightness(1.14) contrast(1.06);
+}
+.tcg-set-symbol-slot.tcg-symbol-transparent-blend {
+  background: transparent !important;
+  padding: 0 !important;
+}
 .tcg-set-detail-logo { height: 52px; object-fit: contain; }
 .tcg-set-logo[data-logo-state]:not([data-logo-state="ready"]),
 .tcg-set-detail-logo[data-logo-state]:not([data-logo-state="ready"]) { opacity: 0; }
@@ -4975,7 +4987,7 @@ body.has-active #wheelWrap {
 #sList li:not(.smart-autocomplete-option) .suggestion-name{flex:0 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
-<body data-app-build="v396"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
+<body data-app-build="v409"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
   <header id="appRefreshHandle">
     <h1
@@ -8476,6 +8488,8 @@ function rememberSetLogoUrl(id, url) {
 
 function attachSetLogo(img, set, eager = false, recovery = 0) {
   if (!img) return;
+  const transparentBlend = String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim());
+  img.classList.toggle('tcg-art-transparent-blend', transparentBlend);
   clearTimeout(setLogoRecords.get(img)?.timer);
   const sources = getSetLogoSources(set);
   const record = { img, set, sources, index: 0, retried: false, timer: null };
@@ -13782,6 +13796,9 @@ function attachSetSymbol(slot, set) {
   if (!slot) return;
   const image = slot.querySelector('.tcg-set-symbol-image');
   if (!image) return;
+  const transparentBlend = String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim());
+  slot.classList.toggle('tcg-symbol-transparent-blend', transparentBlend);
+  image.classList.toggle('tcg-art-transparent-blend', transparentBlend);
   const codeElement = slot.querySelector('.tcg-unified-code');
   const code = unifiedLetterSetCode(set);
   if (codeElement) {
