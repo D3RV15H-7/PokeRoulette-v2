@@ -8377,6 +8377,9 @@ const V346_MCDONALDS_2024_CLEAN_LOGO = 'assets/embedded_images/05cec82e5c6c39fb.
 const V357_BW_PROMO_LOGO = 'assets/embedded_images/bw-black-star-promos.webp';
 const V357_HGSS_PROMO_LOGO = 'assets/embedded_images/hgss_promo_logo.webp';
 function getSetLogoSources(set) {
+  // v406: dedicated Wizards Black Star Promos main logo.
+  if (String(set?.id || '').toLowerCase().trim() === 'basep' || /^wizards black star promos$/i.test(String(set?.name || '').trim()))
+    return ['assets/embedded_images/wizards_black_star_promos.png'];
   // v404: Nintendo Black Star Promos main set artwork from repository assets.
   if (String(set?.id || '').toLowerCase().trim() === 'np' ||
       /^(?:np )?nintendo black star promos$/i.test(String(set?.name || '').trim()))
@@ -13657,6 +13660,9 @@ const LOCAL_SET_SYMBOL_ALIASES = {"scarletviolet151":"151","pokemon151":"151","m
 const LOCAL_SET_SYMBOL_IDS = {"mep":"mep-en.png","mee":"mee-en.png","me01":"mega-evolution.png","me02":"phantasmal-flames.png","me02.5":"ascended-heroes.png","me03":"perfect-order.png","me04":"chaos-rising.png","me05":"pitch-black.png","me06":"delta-reign.png","30th":"30th-celebration.png","30th-c":"30th-celebration-classic-collection.png","cel25":"celebrations.png","cel25cc":"celebrations-classic-collection.png","sve":"scarlet-violet-energies.png","svp":"scarlet-violet-black-star-promos.png","hgss2":"hs-unleashed.png","hgss3":"hs-undaunted.png","hgss4":"hs-triumphant.png","fut2020":"pokemon-futsal-collection.png","fut20":"pokemon-futsal-collection.png","swsh4.5sv":"shining-fates-shiny-vault.png","base1":"base.png","tk-bw-e":"black-white-trainer-kit-excadrill.png","tk-bw-z":"black-white-trainer-kit-zoroark.png","tk-dp-l":"diamond-pearl-trainer-kit-lucario.png","tk-dp-m":"diamond-pearl-trainer-kit-manaphy.png","tk-sm-l":"sun-moon-trainer-kit-lycanroc.png","tk-sm-r":"sun-moon-trainer-kit-alolan-raichu.png"};
 const SAMPLE_EREADER_EXTRACTED_SYMBOL = 'assets/embedded_images/233d2d32e569988c.png';
 function localSetSymbolSource(set) {
+  // v406: W Stamp Promos mini symbol, retaining its existing main logo.
+  if (String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim()))
+    return 'assets/embedded_images/w_stamp_symbol.JPG';
   // v403: Poké Card Creator Pack right-hand mini symbol.
   if (String(set?.id || '').toLowerCase().trim() === 'ex5.5') return 'assets/set-symbols/PCCP_symbol.PNG';
   // v358: Embedded corrected MEP/MEE symbols; no external asset or cache dependency.
