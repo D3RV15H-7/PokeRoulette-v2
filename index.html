@@ -8377,6 +8377,10 @@ const V346_MCDONALDS_2024_CLEAN_LOGO = 'assets/embedded_images/05cec82e5c6c39fb.
 const V357_BW_PROMO_LOGO = 'assets/embedded_images/bw-black-star-promos.webp';
 const V357_HGSS_PROMO_LOGO = 'assets/embedded_images/hgss_promo_logo.webp';
 function getSetLogoSources(set) {
+  // v404: Nintendo Black Star Promos main set artwork from repository assets.
+  if (String(set?.id || '').toLowerCase().trim() === 'np' ||
+      /^(?:np )?nintendo black star promos$/i.test(String(set?.name || '').trim()))
+    return ['assets/embedded_images/nintendo-black-star-promos.avif'];
   // v403: Poké Card Creator Pack left-hand expansion logo.
   if (String(set?.id || '').toLowerCase().trim() === 'ex5.5') return ['assets/embedded_images/PCCP_logo.PNG'];
   // v384: dedicated Diamond & Pearl Black Star Promos main set logo.
@@ -13307,6 +13311,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveTcgSeriesViewState();
 });
 function resolveTcgSetSeries(set) {
+  // v404: group Nintendo Black Star Promos with the E-Card releases.
+  if (String(set?.id || '').toLowerCase().trim() === 'np' ||
+      /^(?:np )?nintendo black star promos$/i.test(String(set?.name || '').trim()))
+    return 'E-Card';
   // Preserve the distinct 2002 e-Reader Sample promo group even if an API or
   // a cached record still categorises it elsewhere.
   const setId = String(set.id || '').toLowerCase();
