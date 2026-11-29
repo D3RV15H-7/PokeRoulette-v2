@@ -8377,6 +8377,11 @@ const V346_MCDONALDS_2024_CLEAN_LOGO = 'assets/embedded_images/05cec82e5c6c39fb.
 const V357_BW_PROMO_LOGO = 'assets/embedded_images/bw-black-star-promos.webp';
 const V357_HGSS_PROMO_LOGO = 'assets/embedded_images/hgss_promo_logo.webp';
 function getSetLogoSources(set) {
+  // v408: dedicated Best of Game and W Stamp Promos main logos.
+  if (String(set?.id || '').toLowerCase().trim() === 'bog' || /^best of game$/i.test(String(set?.name || '').trim()))
+    return ['assets/embedded_images/best-of-game.avif'];
+  if (String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim()))
+    return ['assets/embedded_images/w_stamp_symbol.jpeg'];
   // v406: dedicated Wizards Black Star Promos main logo.
   if (String(set?.id || '').toLowerCase().trim() === 'basep' || /^wizards black star promos$/i.test(String(set?.name || '').trim()))
     return ['assets/embedded_images/wizards_black_star_promos.png'];
