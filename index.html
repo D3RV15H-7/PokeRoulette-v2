@@ -13318,6 +13318,9 @@ function resolveTcgSetSeries(set) {
   // Preserve the distinct 2002 e-Reader Sample promo group even if an API or
   // a cached record still categorises it elsewhere.
   const setId = String(set.id || '').toLowerCase();
+  // v405: collector-specific series placement, without modifying source IDs.
+  if (['ex5.5','miscp','ru1','bog','si1'].includes(setId)) return 'Other';
+  if (['gym1','gym2'].includes(setId)) return 'Base';
   if (setId === 'fut2020' || setId === 'fut20') return 'Other';
   if (setId === 'sp' && /^(?:sample|sample set \(e-reader promos\))$/i.test(String(set.name || '')))
     return 'E-Card';
@@ -13420,8 +13423,10 @@ function groupTcgSetsBySeries(sets) {
   const dateKey = set => String(set.releaseDate || '').replace(/\//g, '-');
   const newestFirst = (a, b) => dateKey(b).localeCompare(dateKey(a));
   for (const group of groups.values()) {
-    group.sets = orderTcgSeriesCompanionSets(
-      group.sets.sort(newestFirst), group.name);
+    const dateSorted = group.sets.sort(newestFirst);
+    // E-Card and Other follow strict release-date order, including promos.
+    group.sets = ['ecard','other'].includes(group.name.toLowerCase().replace(/[^a-z]/g,''))
+      ? dateSorted : orderTcgSeriesCompanionSets(dateSorted, group.name);
   }
   const ordered = [...groups.values()].sort((a, b) => newestFirst(a.sets[0], b.sets[0]));
   // Keep this special collection near Black & White / HeartGold & SoulSilver,
