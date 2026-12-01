@@ -13401,7 +13401,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveTcgSeriesViewState();
 });
 function resolveTcgSetSeries(set) {
-  // v418: Collector groupings; preserve set IDs and original release dates.
+  // v419: Collector groupings; preserve set IDs and original release dates.
+  if (String(set?.id || '').toLowerCase() === 'col1' || /^call of legends$/i.test(String(set?.name || '').trim())) return 'Call of Legends';
+  if (String(set?.id || '').toLowerCase() === 'yellow-a-alternate' || /^yellow a alternate$/i.test(String(set?.name || '').trim())) return 'Other';
   const v418Id = String(set?.id || '').toLowerCase().trim();
   const v418Name = String(set?.name || '').toLowerCase().trim();
   if (v418Id === 'bkc08' || /^burger king collection 2008$/.test(v418Name)) return 'Diamond & Pearl';
@@ -13424,8 +13426,8 @@ function resolveTcgSetSeries(set) {
   // McDonald's collections share one section across both catalogue providers.
   const collectionName = [set.name, set.series, KNOWN_SETS[setId]] .join(' ').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (/^mcd\d+$/.test(setId) || collectionName.includes('mcdonald')) return 'McDonalds';
-  // Yellow A is a collection of Sun & Moon alternate printings.
-  if (set.id === YELLOW_A_SET_ID) return 'Sun & Moon';
+  // Yellow A is a cross-expansion collector set, displayed under Other.
+  if (set.id === YELLOW_A_SET_ID) return 'Other';
   const promoSeries = {
     mep: 'Mega Evolution', svp: 'Scarlet & Violet', swshp: 'Sword & Shield',
     smp: 'Sun & Moon', xyp: 'XY', bwp: 'Black & White',
@@ -13538,17 +13540,18 @@ function groupTcgSetsBySeries(sets) {
       heartGoldIndex !== -1 ? heartGoldIndex : olderIndex !== -1 ? olderIndex : ordered.length;
     ordered.splice(insertionIndex, 0, mcdonalds);
   }
-  // v418: Keep the two seasonal collections immediately before Other Series.
-  const seasonalGroups = [];
-  for (const seasonalKey of ['holiday calendar', 'trick or trade']) {
-    const index = ordered.findIndex(group => group.key === seasonalKey);
-    if (index !== -1) seasonalGroups.push(...ordered.splice(index, 1));
+  // v419: Explicit footer order: Base -> Holiday Calendar -> Trick or Trade -> Other.
+  // The remaining series, including Call of Legends (2011), retain their
+  // chronological positions based on their real set release dates.
+  const footerKeys = ['base', 'holiday calendar', 'trick or trade', 'other'];
+  const footerGroups = new Map();
+  for (const key of footerKeys) {
+    const index = ordered.findIndex(group => group.key === key);
+    if (index !== -1) footerGroups.set(key, ...ordered.splice(index, 1));
   }
-  const seasonalOtherIndex = ordered.findIndex(group => group.key === 'other');
-  ordered.splice(seasonalOtherIndex === -1 ? ordered.length : seasonalOtherIndex, 0, ...seasonalGroups);
-  // Keep Other Series after every named series, regardless of release dates.
-  const otherIndex = ordered.findIndex(group => group.key === 'other');
-  if (otherIndex !== -1) ordered.push(...ordered.splice(otherIndex, 1));
+  for (const key of footerKeys) {
+    if (footerGroups.has(key)) ordered.push(footerGroups.get(key));
+  }
   return ordered;
 }
 
