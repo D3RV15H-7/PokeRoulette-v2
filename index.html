@@ -8409,6 +8409,11 @@ function getV418McDonaldsLogo(set) {
   return V418_MCDONALDS_MAIN_LOGOS[key] ? 'assets/embedded_images/' + V418_MCDONALDS_MAIN_LOGOS[key] : '';
 }
 function getSetLogoSources(set) {
+  // v420: year-specific Holiday Calendar artwork; preserve existing Trick or Trade logos.
+  const promoId = String(set?.id || '').toLowerCase().trim();
+  const promoName = String(set?.name || '').trim();
+  const holidayYear = promoId.match(/^hc(22|23|24|25)$/)?.[1] || promoName.match(/^Holiday Calendar 20(22|23|24|25)$/i)?.[1];
+  if (holidayYear) return [`assets/embedded_images/Holiday-Calendar-20${holidayYear}.png`];
   const v418McDonaldsLogo = getV418McDonaldsLogo(set);
   if (v418McDonaldsLogo) return [v418McDonaldsLogo];
   // v413: shared main logo for both Burger King promotional collections.
@@ -13765,6 +13770,13 @@ const LOCAL_SET_SYMBOL_ALIASES = {"scarletviolet151":"151","pokemon151":"151","m
 const LOCAL_SET_SYMBOL_IDS = {"mep":"mep-en.png","mee":"mee-en.png","me01":"mega-evolution.png","me02":"phantasmal-flames.png","me02.5":"ascended-heroes.png","me03":"perfect-order.png","me04":"chaos-rising.png","me05":"pitch-black.png","me06":"delta-reign.png","30th":"30th-celebration.png","30th-c":"30th-celebration-classic-collection.png","cel25":"celebrations.png","cel25cc":"celebrations-classic-collection.png","sve":"scarlet-violet-energies.png","svp":"scarlet-violet-black-star-promos.png","hgss2":"hs-unleashed.png","hgss3":"hs-undaunted.png","hgss4":"hs-triumphant.png","fut2020":"pokemon-futsal-collection.png","fut20":"pokemon-futsal-collection.png","swsh4.5sv":"shining-fates-shiny-vault.png","base1":"base.png","tk-bw-e":"black-white-trainer-kit-excadrill.png","tk-bw-z":"black-white-trainer-kit-zoroark.png","tk-dp-l":"diamond-pearl-trainer-kit-lucario.png","tk-dp-m":"diamond-pearl-trainer-kit-manaphy.png","tk-sm-l":"sun-moon-trainer-kit-lycanroc.png","tk-sm-r":"sun-moon-trainer-kit-alolan-raichu.png"};
 const SAMPLE_EREADER_EXTRACTED_SYMBOL = 'assets/embedded_images/233d2d32e569988c.png';
 function localSetSymbolSource(set) {
+  // v420: use the dedicated shared symbol for each supplemental seasonal collection.
+  const seasonalId = String(set?.id || '').toLowerCase().trim();
+  const seasonalName = String(set?.name || '').trim();
+  if (/^hc(?:22|23|24|25)$/.test(seasonalId) || /^Holiday Calendar 20(?:22|23|24|25)$/i.test(seasonalName))
+    return 'assets/set-symbols/Holiday-Calendar-Symbol.png';
+  if (/^tot(?:22|23|24)$/.test(seasonalId) || /^Trick or Trade 20(?:22|23|24)$/i.test(seasonalName))
+    return 'assets/set-symbols/Trick-or-Trade-symbol.png';
   // v406: W Stamp Promos mini symbol, retaining its existing main logo.
   if (String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim()))
     return 'assets/embedded_images/w_stamp_symbol.jpeg';
