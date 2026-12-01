@@ -18061,18 +18061,39 @@ function getZoomReturnThumbnailRect() {
       }
     }
   }
-  // Dex temporarily hides its grid while the large preview is open. Use the
-  // exact thumbnail dimensions captured at opening, centrally positioned;
-  // when its grid is restored the current card will also be scrolled into view.
+  // Set card grids are separate from the small carousel. Return the preview
+  // to the matching tile, even after navigating between cards in the viewer.
+  if (!openedFromDexModal) {
+    const grid=document.getElementById('tcgSetCards');
+    const item=grid && Array.from(grid.querySelectorAll('.tcg-set-card[data-live-card-id]'))
+      .find(node=>node.dataset.liveCardId===String(card.id));
+    const thumb=item?.querySelector('.tcg-set-card-image-wrap img');
+    const body=document.querySelector('#setsModal .modal-body');
+    if (item && thumb && body) {
+      const bodyRect=body.getBoundingClientRect();
+      const itemRect=item.getBoundingClientRect();
+      // Bring the target tile into the viewport only if it is outside the
+      // scrollable set sheet; avoid shifting a tile already on screen.
+      if (itemRect.top < bodyRect.top || itemRect.bottom > bodyRect.bottom) {
+        const top=body.scrollTop+itemRect.top-bodyRect.top-
+          Math.max(8,(bodyRect.height-itemRect.height)/2);
+        body.scrollTo({top:Math.max(0,top),behavior:'instant'});
+      }
+      const measured=zoomMotionRect(thumb);
+      if (measured) {
+        zoomCardMotion.cardId=card.id;
+        zoomCardMotion.rect=measured;
+        zoomCardMotion.source=thumb;
+        return measured;
+      }
+    }
+  }
+  // Dex may temporarily hide its grid while the preview is open. Retain the
+  // original thumbnail's actual location instead of forcing a centre return.
   const existing=findVisibleZoomThumbnail(card.id);
   if (existing) return zoomMotionRect(existing);
-  const original=zoomCardMotion.rect;
-  if (original) {
-    return {left:(window.innerWidth-original.width)/2,
-      top:(window.innerHeight-original.height)/2,
-      width:original.width,height:original.height};
-  }
-  return null;
+  return zoomCardMotion.rect;
+
 }
 function openTcgZoom(index, fromModal = false, source = null) {
   stopZoomAutoplay();
