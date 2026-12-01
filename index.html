@@ -8388,7 +8388,29 @@ const V345_BW_PROMOS_LOGO = '';
 const V346_MCDONALDS_2024_CLEAN_LOGO = 'assets/embedded_images/05cec82e5c6c39fb.png';
 const V357_BW_PROMO_LOGO = 'assets/embedded_images/bw-black-star-promos.webp';
 const V357_HGSS_PROMO_LOGO = 'assets/embedded_images/hgss_promo_logo.webp';
+// v418: Use the uploaded McDonald's main-set logos; leave mini symbols unchanged.
+const V418_MCDONALDS_MAIN_LOGOS = Object.freeze({
+  mcd11: 'McDonalds-Promos-2011.png',
+  mcd12: 'McDonalds-Promos-2012.png',
+  mcd14: 'McDonalds-Collection-2014.png',
+  mcd15: 'McDonalds-Collection-2015.png',
+  mcd16: 'McDonalds-Collection-2016.png',
+  mcd17: 'McDonalds-Collection-2017.png',
+  mcd18: 'McDonalds-Collection-2018.png',
+  mcd19: 'McDonalds-Collection-2019.png',
+  mcd21: 'McDonalds-25th-Anniversary-2021.png'
+});
+function getV418McDonaldsLogo(set) {
+  const id = String(set?.id || '').toLowerCase().trim();
+  const alias = {'2011bw':'mcd11','2012bw':'mcd12','2014xy':'mcd14','2015xy':'mcd15',
+    '2016xy':'mcd16','2017sm':'mcd17','2018sm':'mcd18','2019sm':'mcd19','2021swsh':'mcd21'};
+  const byName = String(set?.name || '').match(/mc(?:donald.s|donalds).*?(20(?:11|12|14|15|16|17|18|19|21))/i);
+  const key = V418_MCDONALDS_MAIN_LOGOS[id] ? id : (alias[id] || (byName ? 'mcd' + byName[1].slice(2) : ''));
+  return V418_MCDONALDS_MAIN_LOGOS[key] ? 'assets/embedded_images/' + V418_MCDONALDS_MAIN_LOGOS[key] : '';
+}
 function getSetLogoSources(set) {
+  const v418McDonaldsLogo = getV418McDonaldsLogo(set);
+  if (v418McDonaldsLogo) return [v418McDonaldsLogo];
   // v413: shared main logo for both Burger King promotional collections.
   if (['bkc08', 'bkc09'].includes(String(set?.id || '').toLowerCase().trim()) ||
       /^burger king collection 200[89]$/i.test(String(set?.name || '').trim()))
@@ -13379,6 +13401,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveTcgSeriesViewState();
 });
 function resolveTcgSetSeries(set) {
+  // v418: Collector groupings; preserve set IDs and original release dates.
+  const v418Id = String(set?.id || '').toLowerCase().trim();
+  const v418Name = String(set?.name || '').toLowerCase().trim();
+  if (v418Id === 'bkc08' || /^burger king collection 2008$/.test(v418Name)) return 'Diamond & Pearl';
+  if (v418Id === 'bkc09' || /^burger king collection 2009$/.test(v418Name)) return 'Platinum';
+  if (/^hc(?:22|23|24|25)$/.test(v418Id) || /^holiday calendar\b/.test(v418Name)) return 'Holiday Calendar';
+  if (/^tot(?:22|23|24|25)$/.test(v418Id) || /^trick or trade\b/.test(v418Name)) return 'Trick or Trade';
   // v404: group Nintendo Black Star Promos with the E-Card releases.
   if (String(set?.id || '').toLowerCase().trim() === 'np' ||
       /^(?:np )?nintendo black star promos$/i.test(String(set?.name || '').trim()))
@@ -13493,7 +13522,7 @@ function groupTcgSetsBySeries(sets) {
   for (const group of groups.values()) {
     const dateSorted = group.sets.sort(newestFirst);
     // Base, E-Card and Other follow strict release-date order, including promos.
-    group.sets = ['base','ecard','other'].includes(group.name.toLowerCase().replace(/[^a-z]/g,''))
+    group.sets = ['base','ecard','other','holidaycalendar','trickortrade'].includes(group.name.toLowerCase().replace(/[^a-z]/g,''))
       ? dateSorted : orderTcgSeriesCompanionSets(dateSorted, group.name);
   }
   const ordered = [...groups.values()].sort((a, b) => newestFirst(a.sets[0], b.sets[0]));
@@ -13509,6 +13538,14 @@ function groupTcgSetsBySeries(sets) {
       heartGoldIndex !== -1 ? heartGoldIndex : olderIndex !== -1 ? olderIndex : ordered.length;
     ordered.splice(insertionIndex, 0, mcdonalds);
   }
+  // v418: Keep the two seasonal collections immediately before Other Series.
+  const seasonalGroups = [];
+  for (const seasonalKey of ['holiday calendar', 'trick or trade']) {
+    const index = ordered.findIndex(group => group.key === seasonalKey);
+    if (index !== -1) seasonalGroups.push(...ordered.splice(index, 1));
+  }
+  const seasonalOtherIndex = ordered.findIndex(group => group.key === 'other');
+  ordered.splice(seasonalOtherIndex === -1 ? ordered.length : seasonalOtherIndex, 0, ...seasonalGroups);
   // Keep Other Series after every named series, regardless of release dates.
   const otherIndex = ordered.findIndex(group => group.key === 'other');
   if (otherIndex !== -1) ordered.push(...ordered.splice(otherIndex, 1));
