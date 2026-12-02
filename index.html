@@ -1,3 +1,4 @@
+<!-- PokéRoulette v421: Holiday Calendar catalogue logo sizing matched to 2025. -->
 <!-- PokéRoulette v387: Smart Search three-column grid, reversible sorting and supplementary printed type recovery. -->
 <!-- PokéRoulette v373 (Sets fixed-header catalogue): Saved audit choices; Refined landscape spacing, controls and set names; Landscape right dock and responsive pages; Direct daily Cardmarket mappings, exact TCGplayer fallback and reviewed physical-printing evidence. Upload with the updated pricing setup ZIP. -->
 <!-- DIRECT_MARKETPLACE_BUILD_V324: all-unpriced review; refreshed primary sources, numbered mappings and strictly verified TCGplayer fallbacks. Upload with the matching pricing setup ZIP. -->
@@ -8558,6 +8559,48 @@ function keyOutLightBackground(img) {
   }
 }
 
+// v421: match the visible Holiday Calendar artwork to the unchanged 2025 logo.
+let holidayCalendarReferencePromise;
+function holidayCalendarLogoBounds(image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
+  for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
+    if (pixels[(y*canvas.width+x)*4+3] <= 16) continue;
+    left=Math.min(left,x); top=Math.min(top,y); right=Math.max(right,x); bottom=Math.max(bottom,y);
+  }
+  if (right<left) throw new Error('Empty logo');
+  return {left,top,width:right-left+1,height:bottom-top+1,canvas};
+}
+function normalizeHolidayCalendarLogo(img, set, record) {
+  const id=String(set?.id || '').toLowerCase().trim();
+  const name=String(set?.name || '').trim();
+  if (!img.classList.contains('tcg-set-logo') || !(/^hc(?:22|23|24)$/.test(id) || /^Holiday Calendar 20(?:22|23|24)$/i.test(name))) return;
+  if (!holidayCalendarReferencePromise) holidayCalendarReferencePromise=new Promise((resolve,reject)=>{
+    const reference=new Image();
+    reference.onload=()=>{try {resolve(holidayCalendarLogoBounds(reference));} catch(e){reject(e);}};
+    reference.onerror=reject;
+    reference.src='assets/embedded_images/Holiday-Calendar-2025.png';
+  });
+  let source;
+  try {source=holidayCalendarLogoBounds(img);} catch {return;}
+  holidayCalendarReferencePromise.then(reference=>{
+    if (setLogoRecords.get(img)!==record) return;
+    const canvas=document.createElement('canvas');
+    canvas.width=reference.canvas.width; canvas.height=reference.canvas.height;
+    const scale=Math.min(reference.width/source.width,reference.height/source.height);
+    const w=source.width*scale,h=source.height*scale;
+    canvas.getContext('2d').drawImage(source.canvas,source.left,source.top,source.width,source.height,
+      reference.left+(reference.width-w)/2,reference.top+(reference.height-h)/2,w,h);
+    const url=canvas.toDataURL('image/png');
+    img.onload=null; img.onerror=null;
+    img.src=url;
+  }).catch(()=>{}); // retain the original artwork if normalization is unavailable
+}
+
 function attachSetLogo(img, set, eager = false, recovery = 0) {
   if (!img) return;
   const transparentBlend = String(set?.id || '').toLowerCase().trim() === 'wp' || /^w stamp promos$/i.test(String(set?.name || '').trim());
@@ -8586,6 +8629,7 @@ function attachSetLogo(img, set, eager = false, recovery = 0) {
     const fallback = img.parentElement?.querySelector('.tcg-set-logo-fallback');
     if (fallback) fallback.hidden = true;
     rememberSetLogoUrl(set.id, record.sources[record.index]);
+    normalizeHolidayCalendarLogo(img, set, record);
   };
   img.onerror = () => {
     clearTimeout(record.timer);
