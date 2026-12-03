@@ -1,3 +1,4 @@
+<!-- PokéRoulette v425: seasonal and Burger King grid badges. -->
 <!-- PokéRoulette v424: compact catalogue refinements. -->
 <!-- PokéRoulette v423: Sets list/grid toggle and perimeter collection progress. -->
 <!-- PokéRoulette v422: SVP and MEP Black Star Promos display names. -->
@@ -8585,7 +8586,7 @@ function holidayCalendarLogoBounds(image) {
 function normalizeHolidayCalendarLogo(img, set, record) {
   const id=String(set?.id || '').toLowerCase().trim();
   const name=String(set?.name || '').trim();
-  if (!img.classList.contains('tcg-set-logo') || !(/^hc(?:22|23|24)$/.test(id) || /^Holiday Calendar 20(?:22|23|24)$/i.test(name))) return;
+  if (!(img.classList.contains('tcg-set-logo') || img.classList.contains('tcg-compact-main-logo')) || !(/^hc(?:22|23|24)$/.test(id) || /^Holiday Calendar 20(?:22|23|24)$/i.test(name))) return;
   if (!holidayCalendarReferencePromise) holidayCalendarReferencePromise=new Promise((resolve,reject)=>{
     const reference=new Image();
     reference.onload=()=>{try {resolve(holidayCalendarLogoBounds(reference));} catch(e){reject(e);}};
@@ -14355,12 +14356,19 @@ if (isComplete) item.classList.add('set-complete');
     square.prepend(logo, fallback);
     attachSetLogo(logo, set);
   } else attachSetSymbol(compact.querySelector('.tcg-set-symbol-slot'), set);
-  if (burger || trick) {
+  if (holiday || burger || trick) {
     const year = compactName.match(/20\d{2}/)?.[0] || String(set.releaseDate || '').match(/20\d{2}/)?.[0];
     if (year) {
       square.classList.add('tcg-compact-with-year');
       const label = document.createElement('span'); label.className = 'tcg-compact-year'; label.textContent = year;
-      square.prepend(label);
+      const badge = document.createElement('span');
+      badge.className = 'tcg-compact-white-badge';
+      const artwork = square.querySelector('.tcg-compact-main-logo, .tcg-set-symbol-slot');
+      badge.appendChild(artwork);
+      const fallback = square.querySelector('.tcg-compact-logo-fallback, .tcg-compact-fallback');
+      if (fallback) badge.appendChild(fallback);
+      badge.appendChild(label);
+      square.prepend(badge);
     }
   }
   updateCatalogueGridProgress(item, totalCount, collectedCount, percentage);
@@ -22645,6 +22653,13 @@ rarityLogoAssetKey = function(rarity){
 .tcg-compact-year{font-size:9px;line-height:1.1;font-weight:700;color:#fff;flex:none}
 .tcg-compact-with-year .tcg-compact-main-logo{height:62%;width:75%}
 #setsModal:not(.viewing-set) #setsGrid .tcg-compact-with-year .tcg-set-symbol-slot{height:62%!important;width:68%!important;padding:0!important;min-height:0!important}
+
+#setsGrid .tcg-compact-with-year{padding:0;gap:0;justify-content:center}
+#setsGrid .tcg-compact-white-badge{width:76%;height:76%;box-sizing:border-box;background:#f4f6fa;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;gap:1px;overflow:hidden}
+#setsGrid .tcg-compact-white-badge .tcg-compact-main-logo{width:100%;height:0;flex:1 1 0;object-fit:contain;min-height:0}
+#setsGrid .tcg-compact-white-badge .tcg-compact-year{color:#172033;font-size:9px;line-height:1.05;flex:none}
+#setsModal:not(.viewing-set) #setsGrid .tcg-compact-white-badge .tcg-set-symbol-slot{width:100%!important;height:0!important;flex:1 1 0;min-height:0!important;padding:0!important;background:transparent!important;border-radius:0!important}
+#setsGrid .tcg-compact-white-badge .tcg-compact-fallback,#setsGrid .tcg-compact-white-badge .tcg-compact-logo-fallback{color:#172033}
 </style>
 <script>
 function updateCatalogueGridProgress(item,total,collected,percentage){
