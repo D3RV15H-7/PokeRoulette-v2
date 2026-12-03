@@ -1,3 +1,4 @@
+<!-- PokéRoulette v429: read-only TCGCSV catalogue audit. -->
 <!-- PokéRoulette v428: Info legend colours and daily pricing line break. -->
 <!-- PokéRoulette v427: Collection, Battle and Prices info wording update. -->
 <!-- PokéRoulette v426: Info wording update. -->
@@ -5520,7 +5521,7 @@ body.has-active #wheelWrap {
       <details class="info-accordion-card info-card-3">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">£</span><span class="info-accordion-heading"><strong>Prices &amp; Card Data</strong><small>Understand values, sources and updates.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
         <div class="info-accordion-detail"><p>GBP estimates prioritise Cardmarket Trend, then TCGplayer Market and Cardmarket AVG when available.<br>Missing quotes display N/A.</p>
-        <p>Source dates reflect supplied pricing data.<br>Prices update daily.</p></div>
+        <p>Source dates reflect supplied pricing data.<br>Prices update daily.</p><p><strong>TCGCSV catalogue audit (experimental)</strong><br>Read-only comparison of the shared pricing catalogue. Candidate matches do not verify individual printings or change your collection or prices.</p><button type="button" id="audit429Run">Run catalogue audit</button> <button type="button" id="audit429Stop" disabled>Stop</button> <button type="button" id="audit429Download" disabled>Download report</button><p id="audit429Status" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere">Ready to audit.</p></div>
       </details>
       <details class="info-accordion-card info-card-4">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">ⓘ</span><span class="info-accordion-heading"><strong>Legal &amp; App Details</strong><small>Credits, licensing and app information.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
@@ -22687,6 +22688,29 @@ function updateCatalogueGridProgress(item,total,collected,percentage){
  requestAnimationFrame(()=>{fitSetOverviewTitles(grid);grid.dispatchEvent(new Event('scroll'));});}
  toggle.addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)apply(b.dataset.mode,true);});apply(mode,false);
 })();
+</script>
+<script>
+(()=>{
+'use strict';
+const root='https://tcgcsv.com/tcgplayer/3/';
+const norm=v=>String(v??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+const number=v=>norm(v).split('/')[0].replace(/^0+(?=\d)/,'');
+const key=(n,num)=>JSON.stringify([norm(n),number(num)]);
+function compare(cards,products,prices){
+ const idx=new Map(),quotes=new Map();
+ for(const p of products){const num=p.extendedData?.find(x=>x.name==='Number')?.value;if(!num||!p.name||!p.productId)continue;const k=key(p.name,num);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(p);}
+ for(const p of prices){if(!quotes.has(p.productId))quotes.set(p.productId,[]);quotes.get(p.productId).push(p);}
+ return cards.map(([id,c])=>{const matches=c.name&&c.number?idx.get(key(c.name,c.number))||[]:[];const p=matches.length===1?matches[0]:null;return {id,name:c.name,number:c.number,status:!matches.length?'unmatched':!p?'ambiguous':'candidate',productId:p?.productId??null,marketQuotes:p?(quotes.get(p.productId)||[]).filter(q=>typeof q.marketPrice==='number'&&Number.isFinite(q.marketPrice)&&q.marketPrice>0).map(q=>({finish:q.subTypeName,usd:q.marketPrice})):[],existingQuote:c.quote||null};});
+}
+async function get(url,signal){const r=await fetch(url,{signal,credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j.results))throw Error('Invalid TCGCSV response');return j.results;}
+const btn=document.getElementById('audit429Run'),out=document.getElementById('audit429Status'),download=document.getElementById('audit429Download'),stop=document.getElementById('audit429Stop');let controller,report;
+stop.onclick=()=>controller?.abort();
+btn.onclick=async()=>{btn.disabled=true;stop.disabled=false;download.disabled=true;controller=new AbortController();const signal=controller.signal;report={source:'TCGCSV',createdAt:new Date().toISOString(),scope:'Shared pricing snapshot; exact set name, card name and printed number candidates only; finishes not verified',sets:[],unmappedSets:[],errors:[],complete:false};let checked=0,candidates=0,ambiguous=0,unmatched=0,quoted=0,missing=0;const show=()=>out.textContent=`Sets checked: ${report.sets.length}\nCards checked: ${checked}\nIdentity candidates: ${candidates}\nAmbiguous: ${ambiguous}\nUnmatched: ${unmatched}\nCandidates with market quotes: ${quoted}\nCandidates with quotes but no existing shared quote: ${missing}\nUnmapped sets: ${report.unmappedSets.length}\nRequest failures: ${report.errors.length}`;
+try{const data=await loadSharedPrices();if(!validSharedPriceDocument(data))throw Error('Shared pricing catalogue unavailable');report.snapshot=data.generatedAt;const groups=await get(root+'groups',signal);const bySet=new Map();for(const [id,c] of Object.entries(data.cards)){if(!bySet.has(c.setId))bySet.set(c.setId,[]);bySet.get(c.setId).push([id,c]);}report.snapshotCards=Object.keys(data.cards).length;
+for(const [id,cards] of bySet){if(signal.aborted)break;const name=data.sets[id]?.name;const matches=name?groups.filter(g=>norm(g.name)===norm(name)):[];if(matches.length!==1){report.unmappedSets.push({id,name,count:cards.length});show();continue;}const g=matches[0];try{const [p,q]=await Promise.all([get(root+g.groupId+'/products',signal),get(root+g.groupId+'/prices',signal)]);const rows=compare(cards,p,q);report.sets.push({id,name,groupId:g.groupId,rows});checked+=rows.length;for(const r of rows){if(r.status==='candidate')candidates++;else if(r.status==='ambiguous')ambiguous++;else unmatched++;if(r.marketQuotes.length){quoted++;if(!r.existingQuote)missing++;}}}catch(e){if(signal.aborted)break;report.errors.push({id,name,error:String(e.message)});}show();}report.complete=!signal.aborted&&report.errors.length===0;show();out.textContent+='\n'+(signal.aborted?'Stopped; partial report.':report.complete?'Scan finished; unmapped sets still require review.':'Scan finished with request failures.');}catch(e){out.textContent='Audit unavailable: '+e.message;}finally{btn.disabled=false;stop.disabled=true;download.disabled=false;}};
+download.onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pokeroulette-v429-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};
+})();
+
 </script>
 </body>
 </html>
