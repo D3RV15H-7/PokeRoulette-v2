@@ -44,5 +44,13 @@ def audit(data,fetch=get):
     report['summary']={k:totals[k] for k in ['checked','candidate','ambiguous','unmatched','quoted','missing']}; report['summary'].update(sets=len(report['sets']),unmappedSets=len(report['unmappedSets']))
     return report
 if __name__=='__main__':
-    report=audit(json.loads(pathlib.Path('data/prices-v1.json').read_text()))
+        with urllib.request.urlopen(
+        'https://pokeroulette.co.uk/data/prices-v1.json',
+        timeout=120
+    ) as response:
+            with urllib.request.urlopen(
+        'https://pokeroulette.co.uk/data/prices-v1.json',
+        timeout=120
+    ) as response:
+        report = audit(json.load(response))
     target=pathlib.Path('data/catalogue-audit.json'); tmp=target.with_suffix('.tmp'); tmp.write_text(json.dumps(report,ensure_ascii=False,separators=(',',':'))); os.replace(tmp,target)
