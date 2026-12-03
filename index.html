@@ -1,3 +1,4 @@
+<!-- PokéRoulette v423: Sets list/grid toggle and perimeter collection progress. -->
 <!-- PokéRoulette v422: SVP and MEP Black Star Promos display names. -->
 <!-- PokéRoulette v421: Holiday Calendar catalogue logo sizing matched to 2025. -->
 <!-- PokéRoulette v387: Smart Search three-column grid, reversible sorting and supplementary printed type recovery. -->
@@ -5396,6 +5397,10 @@ body.has-active #wheelWrap {
       Loading card sets...
     </div>
 
+    <div id="tcgCatalogueViewToggle" role="group" aria-label="Sets display mode">
+      <button type="button" data-mode="list" aria-pressed="true">List</button>
+      <button type="button" data-mode="grid" aria-pressed="false">Grid</button>
+    </div>
     <div class="tcg-set-catalogue-controls">
     <div class="tcg-expanding-search opens-right">
     <div id="tcgSetSearchPanel" class="tcg-set-search-wrap tcg-set-search-panel" aria-hidden="false">
@@ -14006,6 +14011,7 @@ function refreshVisibleSetOverviewProgress() {
     if (fill) fill.style.width = `${percentage}%`;
     const complete = total > 0 && collected >= total;
     item.classList.toggle('set-complete', complete);
+    updateCatalogueGridProgress(item, total, collected, percentage);
     // The symbol is displayed on every set, not gated on 100% completion.
     // Legacy completion ticks or code badges are removed when refreshing.
     item.querySelectorAll('.tcg-set-complete-tick, .tcg-set-complete-badge')
@@ -14326,6 +14332,13 @@ if (isComplete) item.classList.add('set-complete');
   attachSetLogo(item.querySelector('.tcg-set-logo'), set.id === YELLOW_A_SET_ID ? YELLOW_A_VIRTUAL_SET : set,
     !list.hidden && eagerLogoCount++ < 4);
   attachSetSymbol(item.querySelector('.tcg-set-symbol-slot'), set);
+  const compact = document.createElement('div');
+  compact.className = 'tcg-compact-set';
+  compact.innerHTML = `<span class="tcg-compact-square">${getSetSymbolMarkup(set)}<span class="tcg-compact-fallback"></span><svg viewBox="0 0 48 48" aria-hidden="true"><path class="tcg-compact-track" d="M24 2 H36 Q46 2 46 12 V36 Q46 46 36 46 H12 Q2 46 2 36 V12 Q2 2 12 2 H24"/><path class="tcg-compact-ring" pathLength="100" d="M24 2 H36 Q46 2 46 12 V36 Q46 46 36 46 H12 Q2 46 2 36 V12 Q2 2 12 2 H24"/></svg></span><span class="tcg-compact-percent"></span>`;
+  compact.querySelector('.tcg-compact-fallback').textContent = getSetCompletionBadgeCode(set);
+  item.appendChild(compact);
+  attachSetSymbol(compact.querySelector('.tcg-set-symbol-slot'), set);
+  updateCatalogueGridProgress(item, totalCount, collectedCount, percentage);
   item.onclick = () => {
     openTcgSet(set);
   };
@@ -22572,6 +22585,49 @@ rarityLogoAssetKey = function(rarity){
   if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);ro.observe(body);ro.observe(grid);}
   if(typeof MutationObserver==='function'){const mo=new MutationObserver(schedule);mo.observe(modal,{attributes:true,attributeFilter:['style','class']});mo.observe(grid,{childList:true,subtree:true});}
   schedule();
+})();
+</script>
+<style id="v423-catalogue-grid">
+#tcgCatalogueViewToggle{display:flex;flex:none;gap:4px;padding:4px;border:1px solid #3b4658;border-radius:12px;background:#202939;margin:6px 0 4px}
+#tcgCatalogueViewToggle button{flex:1;border:0;border-radius:8px;background:transparent;color:var(--sub);font:inherit;font-weight:700;padding:7px;cursor:pointer}
+#tcgCatalogueViewToggle button[aria-pressed="true"]{background:#287b59;color:#fff}
+#setsModal.viewing-set #tcgCatalogueViewToggle{display:none!important}
+.tcg-compact-set{display:none}
+#setsGrid.catalogue-compact .tcg-series-sets:not([hidden]){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px 7px;padding:10px 2px 15px}
+#setsGrid.catalogue-compact .tcg-series-sets[hidden]{display:none!important}
+#setsModal:not(.viewing-set) #setsGrid.catalogue-compact .tcg-set-item{display:block!important;min-width:0!important;width:100%!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#setsModal:not(.viewing-set) #setsGrid.catalogue-compact .tcg-set-item[hidden]{display:none!important}
+#setsGrid.catalogue-compact .tcg-set-item > :not(.tcg-compact-set){display:none!important}
+#setsGrid.catalogue-compact .tcg-compact-set{display:flex;flex-direction:column;align-items:center;gap:5px}
+.tcg-compact-square{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:64px;aspect-ratio:1;background:#1c2536;border-radius:12px}
+.tcg-compact-square svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:3}
+.tcg-compact-track{stroke:#465165}.tcg-compact-ring{stroke:#54bb8b;stroke-linecap:round}
+#setsModal:not(.viewing-set) #setsGrid .tcg-compact-square .tcg-set-symbol-slot{position:static!important;width:76%!important;height:76%!important;min-width:0!important;max-width:none!important;align-self:center!important;justify-self:center!important;padding:3px!important;box-sizing:border-box!important;display:flex;align-items:center;justify-content:center}
+#setsModal #setsGrid .tcg-compact-square .tcg-set-symbol-slot[hidden]{display:none!important}
+#setsModal:not(.viewing-set) #setsGrid .tcg-compact-square .tcg-unified-code{width:100%!important;min-width:0!important;height:auto!important;aspect-ratio:120/70;background-size:100% 100%!important}
+.tcg-compact-fallback{font-size:10px;font-weight:700;color:#fff}.tcg-compact-square .tcg-set-symbol-slot:not([hidden]) + .tcg-compact-fallback{display:none}
+.tcg-compact-percent{font-size:11px;color:var(--sub);font-weight:600}.set-complete .tcg-compact-percent{color:#54bb8b}
+@media(min-width:650px){#setsGrid.catalogue-compact .tcg-series-sets:not([hidden]){grid-template-columns:repeat(auto-fill,minmax(62px,1fr))!important}}
+</style>
+<script>
+function updateCatalogueGridProgress(item,total,collected,percentage){
+ const ring=item.querySelector('.tcg-compact-ring'); if(!ring)return;
+ const exact=total>0?Math.max(0,Math.min(100,collected/total*100)):0;
+ ring.style.strokeDasharray=exact+' 100'; ring.style.visibility=exact>0?'visible':'hidden';
+ item.querySelector('.tcg-compact-percent').textContent=total?percentage+'%':'—';
+ const name=item._progressSet?.name||'Set';
+ item.setAttribute('aria-label',name+', '+(total?collected+' of '+total+' collected, '+percentage+' percent':'checklist pending'));
+ item.title=name;
+}
+(function(){
+ const toggle=document.getElementById('tcgCatalogueViewToggle'), grid=document.getElementById('setsGrid');
+ if(!toggle||!grid)return;
+ let mode='list';try{if(localStorage.getItem('pokeroulette.catalogueView')==='grid')mode='grid';}catch(e){}
+ function apply(next,save){mode=next;grid.classList.toggle('catalogue-compact',mode==='grid');
+ toggle.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ if(save){try{localStorage.setItem('pokeroulette.catalogueView',mode);}catch(e){}grid.scrollTop=0;}
+ requestAnimationFrame(()=>{fitSetOverviewTitles(grid);grid.dispatchEvent(new Event('scroll'));});}
+ toggle.addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)apply(b.dataset.mode,true);});apply(mode,false);
 })();
 </script>
 </body>
