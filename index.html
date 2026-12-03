@@ -1,3 +1,4 @@
+<!-- PokéRoulette v424: compact catalogue refinements. -->
 <!-- PokéRoulette v423: Sets list/grid toggle and perimeter collection progress. -->
 <!-- PokéRoulette v422: SVP and MEP Black Star Promos display names. -->
 <!-- PokéRoulette v421: Holiday Calendar catalogue logo sizing matched to 2025. -->
@@ -14337,7 +14338,31 @@ if (isComplete) item.classList.add('set-complete');
   compact.innerHTML = `<span class="tcg-compact-square">${getSetSymbolMarkup(set)}<span class="tcg-compact-fallback"></span><svg viewBox="0 0 48 48" aria-hidden="true"><path class="tcg-compact-track" d="M24 2 H36 Q46 2 46 12 V36 Q46 46 36 46 H12 Q2 46 2 36 V12 Q2 2 12 2 H24"/><path class="tcg-compact-ring" pathLength="100" d="M24 2 H36 Q46 2 46 12 V36 Q46 46 36 46 H12 Q2 46 2 36 V12 Q2 2 12 2 H24"/></svg></span><span class="tcg-compact-percent"></span>`;
   compact.querySelector('.tcg-compact-fallback').textContent = getSetCompletionBadgeCode(set);
   item.appendChild(compact);
-  attachSetSymbol(compact.querySelector('.tcg-set-symbol-slot'), set);
+  const compactId = String(set.id || '').toLowerCase();
+  const compactName = String(set.name || '');
+  const holiday = /^hc(?:22|23|24|25)$/.test(compactId) || /^Holiday Calendar 20\d{2}$/i.test(compactName);
+  const burger = /^bkc0[89]$/.test(compactId) || /^Burger King Collection 200[89]$/i.test(compactName);
+  const trick = /^tot(?:22|23|24|25)$/.test(compactId) || /^Trick or Trade 20\d{2}$/i.test(compactName);
+  const square = compact.querySelector('.tcg-compact-square');
+  if (holiday || burger) {
+    square.querySelector('.tcg-set-symbol-slot')?.remove();
+    square.querySelector('.tcg-compact-fallback')?.remove();
+    const logo = document.createElement('img');
+    logo.className = 'tcg-compact-main-logo';
+    const fallback = document.createElement('span');
+    fallback.className = 'tcg-set-logo-fallback tcg-compact-logo-fallback';
+    fallback.textContent = holiday ? 'Holiday' : 'BK'; fallback.hidden = true;
+    square.prepend(logo, fallback);
+    attachSetLogo(logo, set);
+  } else attachSetSymbol(compact.querySelector('.tcg-set-symbol-slot'), set);
+  if (burger || trick) {
+    const year = compactName.match(/20\d{2}/)?.[0] || String(set.releaseDate || '').match(/20\d{2}/)?.[0];
+    if (year) {
+      square.classList.add('tcg-compact-with-year');
+      const label = document.createElement('span'); label.className = 'tcg-compact-year'; label.textContent = year;
+      square.prepend(label);
+    }
+  }
   updateCatalogueGridProgress(item, totalCount, collectedCount, percentage);
   item.onclick = () => {
     openTcgSet(set);
@@ -22608,6 +22633,18 @@ rarityLogoAssetKey = function(rarity){
 .tcg-compact-fallback{font-size:10px;font-weight:700;color:#fff}.tcg-compact-square .tcg-set-symbol-slot:not([hidden]) + .tcg-compact-fallback{display:none}
 .tcg-compact-percent{font-size:11px;color:var(--sub);font-weight:600}.set-complete .tcg-compact-percent{color:#54bb8b}
 @media(min-width:650px){#setsGrid.catalogue-compact .tcg-series-sets:not([hidden]){grid-template-columns:repeat(auto-fill,minmax(62px,1fr))!important}}
+
+#tcgCatalogueViewToggle{padding:2px;margin:3px 0 3px;border-radius:9px}
+#tcgCatalogueViewToggle button{padding:3px 6px;line-height:1.15;font-size:13px;border-radius:6px;min-height:0!important}
+#setsModal:not(.viewing-set) #setsGrid.catalogue-compact .tcg-set-item.set-complete{outline:none!important}
+.tcg-compact-main-logo{display:block;width:82%;height:82%;object-fit:contain;min-width:0;min-height:0}
+.tcg-compact-main-logo[data-logo-state="failed"]{display:none}
+#setsGrid .tcg-compact-logo-fallback:not([hidden]){display:block!important;font-size:9px;position:static!important}
+#setsGrid .tcg-compact-logo-fallback[hidden]{display:none!important}
+.tcg-compact-with-year{flex-direction:column;gap:1px;padding:5px 3px;box-sizing:border-box}
+.tcg-compact-year{font-size:9px;line-height:1.1;font-weight:700;color:#fff;flex:none}
+.tcg-compact-with-year .tcg-compact-main-logo{height:62%;width:75%}
+#setsModal:not(.viewing-set) #setsGrid .tcg-compact-with-year .tcg-set-symbol-slot{height:62%!important;width:68%!important;padding:0!important;min-height:0!important}
 </style>
 <script>
 function updateCatalogueGridProgress(item,total,collected,percentage){
