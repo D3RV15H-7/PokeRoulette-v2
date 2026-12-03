@@ -45,11 +45,11 @@ def audit(data,fetch=get):
     return report
 
 if __name__ == '__main__':
-    with urllib.request.urlopen(
-        'https://pokeroulette.co.uk/data/prices-v1.json',
-        timeout=120
-    ) as response:
-        report = audit(json.load(response))
+    snapshot = pathlib.Path('_app/data/prices-v1.json')
+    if not snapshot.is_file():
+        raise SystemExit('Pricing cache unavailable. Run Daily PokeRoulette prices successfully first, then retry the audit.')
+    print(f'Using cached pricing snapshot: {snapshot.stat().st_size} bytes', flush=True)
+    report = audit(json.loads(snapshot.read_text(encoding='utf-8')))
     target = pathlib.Path('data/catalogue-audit.json')
     tmp = target.with_suffix('.tmp')
     tmp.write_text(json.dumps(report, ensure_ascii=False, separators=(',', ':')))
