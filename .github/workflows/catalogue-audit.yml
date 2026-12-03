@@ -14,6 +14,18 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Restore saved prices (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            _app/data/prices-v1.json
+            _app/.price-state/checkpoint.json
+          key: shared-prices-v266-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            shared-prices-v266-
+            shared-prices-v265-
+            shared-prices-v264-
+            shared-prices-v241-
       - name: Compare catalogue
         run: python3 scripts/catalogue-audit.py
       - name: Publish report
