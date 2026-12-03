@@ -15,16 +15,71 @@ def get(path):
             if attempt==2: raise RuntimeError(f'{path}: {e}') from e
             time.sleep(2**attempt)
 
+# Only deterministic set aliases; never use fuzzy similarity to assign a group.
+import re
+
+def setnorm(value):
+    value = unicodedata.normalize('NFKD', str(value or '')).casefold()
+    value = ''.join(c for c in value if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9]', '', value.replace('&', ' and '))
+
+SERIES = {'ex': ['EX'], 'dp': ['DP', 'Diamond and Pearl'],
+          'bw': ['BW', 'Black and White'], 'xy': ['XY'],
+          'sm': ['SM', 'Sun and Moon'], 'swsh': ['SWSH', 'Sword and Shield'],
+          'sv': ['SV', 'Scarlet and Violet'], 'me': ['ME', 'Mega Evolution']}
+PROMOS = {'basep': ['Wizards Black Star Promos', 'WotC Promo', 'WotC Promos'],
+          'np': ['Nintendo Promos', 'Nintendo Black Star Promos'],
+          'hgssp': ['HGSS Promos', 'HGSS Black Star Promos', 'HeartGold SoulSilver Promos']}
+SUBSETS = {'exu': ['Unseen Forces Unown', 'Unseen Forces Unown Collection'],
+           'cel25cc': ['Celebrations Classic Collection', 'Celebrations: Classic Collection'],
+           'sma': ['Hidden Fates Shiny Vault'], 'swsh4.5sv': ['Shining Fates Shiny Vault'],
+           'swsh12.5gg': ['Crown Zenith Galarian Gallery'],
+           '30th-c': ['30th Classic Collection', '30th Celebration Classic Collection']}
+
+def aliases(sid, name):
+    sid = str(sid or '')
+    names = [name] + PROMOS.get(sid, []) + SUBSETS.get(sid, [])
+    match = re.fullmatch(r'(swsh|sv|sm|xy|bw|dp|ex|me)(\d+(?:\.\d+)?[bw]?)', sid)
+    if match:
+        prefix, number = match.groups()
+        for series in SERIES[prefix]:
+            names.extend([f'{series} {name}', f'{series} {number} {name}',
+                          f'{series} {number.zfill(2)} {name}'])
+    for prefix, series_names in SERIES.items():
+        if sid == prefix+'p':
+            for series in series_names:
+                names.extend([f'{series} Promos', f'{series} Black Star Promos', f'{series} Promo Cards'])
+    if re.fullmatch(r'20\d{2}(?:bw|xy|sm|swsh|sv)', sid):
+        year = sid[:4]
+        names.extend([f"McDonald's {year}", f"McDonald's Promos {year}", f"McDonald's {year} Collection"])
+    if sid.endswith('tg') and sid.startswith('swsh'):
+        names.extend([f'SWSH {name}', f'Sword and Shield {name}'])
+    return {setnorm(n) for n in names if n}
+
+def resolve_group(sid, name, groups, all_groups):
+    exact = groups.get(norm(name), []) if name else []
+    if len(exact) == 1:
+        return exact, 'exact'
+    if len(exact) > 1:
+        return exact, 'ambiguous_exact'
+    keys = aliases(sid, name)
+    matches = [g for g in all_groups if setnorm(g['name']) in keys]
+    return matches, 'alias' if len(matches)==1 else 'ambiguous_alias' if matches else 'unresolved'
+
 def audit(data,fetch=get):
     if data.get('schemaVersion')!=1 or not data.get('cards') or not isinstance(data.get('sets'),dict): raise ValueError('Invalid shared pricing snapshot')
     groups=collections.defaultdict(list)
-    for g in fetch('groups'): groups[norm(g['name'])].append(g)
+    all_groups = fetch('groups')
+    for g in all_groups: groups[norm(g['name'])].append(g)
     byset=collections.defaultdict(list)
     for cid,c in data['cards'].items(): byset[c.get('setId')].append((cid,c))
     report={'schemaVersion':1,'source':'TCGCSV','createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'snapshot':data.get('generatedAt'),'snapshotCards':len(data['cards']),'scope':'Shared pricing snapshot; identity candidates only, finishes not verified','sets':[],'unmappedSets':[],'complete':True}
     totals=collections.Counter()
+    report['setMatching'] = []
+    report['sourceGroups'] = [{'groupId':g['groupId'],'name':g['name']} for g in all_groups]
     for sid,cards in byset.items():
-        name=data['sets'].get(sid,{}).get('name'); matches=groups.get(norm(name),[]) if name else []
+        name=data['sets'].get(sid,{}).get('name'); matches, method = resolve_group(sid,name,groups,all_groups)
+        report['setMatching'].append({'id':sid,'name':name,'count':len(cards),'method':method,'groups':[{'groupId':g['groupId'],'name':g['name']} for g in matches], 'excludedByAppPolicy':str(sid).startswith('tk-') or sid=='mfb'})
         if len(matches)!=1:
             report['unmappedSets'].append({'id':sid,'name':name,'count':len(cards)}); continue
         gid=str(matches[0]['groupId']); idx=collections.defaultdict(list); quotes=collections.defaultdict(list)
@@ -39,7 +94,7 @@ def audit(data,fetch=get):
             status='candidate' if len(m)==1 else 'ambiguous' if m else 'unmatched'; pid=m[0]['productId'] if len(m)==1 else None; q=quotes.get(pid,[]) if pid else []
             totals['checked']+=1; totals[status]+=1; totals['quoted']+=bool(q); totals['missing']+=bool(q and not c.get('quote'))
             rows.append({'id':cid,'name':c.get('name'),'number':c.get('number'),'status':status,'productId':pid,'marketQuotes':q,'existingQuote':c.get('quote')})
-        report['sets'].append({'id':sid,'name':name,'groupId':gid,'rows':rows}); print(f'{name}: {len(rows)} cards',flush=True)
+        report['sets'].append({'id':sid,'name':name,'groupId':gid,'groupName':matches[0]['name'],'matchMethod':method,'rows':rows}); print(f'{name}: {len(rows)} cards',flush=True)
     if not totals['checked']: raise ValueError('No cards compared; refusing to publish')
     report['summary']={k:totals[k] for k in ['checked','candidate','ambiguous','unmatched','quoted','missing']}; report['summary'].update(sets=len(report['sets']),unmappedSets=len(report['unmappedSets']))
     return report
