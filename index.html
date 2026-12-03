@@ -1,3 +1,4 @@
+<!-- PokéRoulette v422: SVP and MEP Black Star Promos display names. -->
 <!-- PokéRoulette v421: Holiday Calendar catalogue logo sizing matched to 2025. -->
 <!-- PokéRoulette v387: Smart Search three-column grid, reversible sorting and supplementary printed type recovery. -->
 <!-- PokéRoulette v373 (Sets fixed-header catalogue): Saved audit choices; Refined landscape spacing, controls and set names; Landscape right dock and responsive pages; Direct daily Cardmarket mappings, exact TCGplayer fallback and reviewed physical-printing evidence. Upload with the updated pricing setup ZIP. -->
@@ -5792,7 +5793,7 @@ const KNOWN_SETS = {
   'ru1': 'Pokémon Rumble', 'rumble': 'Pokémon Rumble',
   'pop1': 'POP Series 1', 'pop2': 'POP Series 2', 'pop3': 'POP Series 3', 'pop4': 'POP Series 4', 'pop5': 'POP Series 5',
   'pop6': 'POP Series 6', 'pop7': 'POP Series 7', 'pop8': 'POP Series 8', 'pop9': 'POP Series 9',
-  'smp': 'SM Promos', 'swshp': 'SWSH Promos', 'svp': 'SV Promos', 'mep': 'Mega Evolution Promos',
+  'smp': 'SM Promos', 'swshp': 'SWSH Promos', 'svp': 'SVP Black Star Promos', 'mep': 'MEP Black Star Promos',
   'xyp': 'XY Promos', 'bwp': 'BW Promos', 'dpp': 'DP Promos', 'np': 'Nintendo Promos', 'pop': 'POP Series'
 };
 const DIGITAL_SET_BLACKLIST = new Set([
@@ -8712,7 +8713,9 @@ function normalizeSpecialCollectorReleases(sets) {
       // TCGdex's promo detail may omit releaseDate even when its bundled set
       // catalogue supplies the verified September 2025 series start date.
       // Preserve ID, counts and artwork: never overwrite card/ownership data.
-      set = { ...set, releaseDate: '2025/09/26', series:'Mega Evolution' };
+      set = { ...set, name:'MEP Black Star Promos', releaseDate: '2025/09/26', series:'Mega Evolution' };
+    } else if (id === 'svp') {
+      set = { ...set, name:'SVP Black Star Promos' };
     } else if (id === 'rc' || name === 'radiant collection') {
       set = { ...set, id:'rc', name:'Radiant Collection', series:'Black & White', releaseDate:'2013/11/06', total:25, printedTotal:25 };
     }
@@ -8939,7 +8942,7 @@ function loadSupplementalPromoCards(setId, forceRefresh = false) {
 
 const PHYSICAL_PROMO_SET_IDS = new Set(['mep','svp','swshp','smp','xyp','bwp','dpp','hgssp','np','basep','wp','miscp']);
 const MEP_PROMO_SET = {
-  id: 'mep', name: 'Mega Evolution Promos', series: 'Mega Evolution',
+  id: 'mep', name: 'MEP Black Star Promos', series: 'Mega Evolution',
   releaseDate: '2025/09/26', total: MEP_PROMO_CARDS.length,
   printedTotal: MEP_PROMO_CARDS.length,
   images: { logo: 'https://images.pokemontcg.io/swshp/logo.png', symbol: '' }
@@ -14154,7 +14157,7 @@ function collectorDisplaySetName(card) {
   const id=String(card?.setId||card?.set?.id||'').toLowerCase() || Object.keys(COLLECTOR_SUBSET_PARENTS).find(child=>String(card?.id||'').toLowerCase().startsWith(child+'-')) || '';
   const original=String(card?.setName||card?.set?.name||'');
   const named=COLLECTOR_CHILD_NAME_TO_PARENT[original.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()];
-  return collectorParentSetName(id||named) || original;
+  return ({svp:'SVP Black Star Promos',mep:'MEP Black Star Promos'})[id] || collectorParentSetName(id||named) || original;
 }
 async function fetchPhysicalTcgSets(forceRefresh = false) {
   const original=await fetchPhysicalTcgSetsOriginal(forceRefresh);
