@@ -56,7 +56,35 @@ def aliases(sid, name):
         names.extend([f'SWSH {name}', f'Sword and Shield {name}'])
     return {setnorm(n) for n in names if n}
 
+GROUP_OVERRIDES = {'2021swsh': (2782, "McDonald's 25th Anniversary Promos"),
+ '30th': (24722, 'ME: 30th Celebration'),
+ '30th-c': (24837, 'ME: 30th Celebration Classic Collection'),
+ 'bog': (1455, 'Best of Promos'),
+ 'ecard1': (1375, 'Expedition'),
+ 'exu': (1398, 'EX Unseen Forces'),
+ 'mee': (24461, 'MEE: Mega Evolution Energies'),
+ 'mep': (24451, 'ME: Mega Evolution Promo'),
+ 'ru1': (1433, 'Rumble'),
+ 'sm1': (1863, 'SM Base Set'),
+ 'sv01': (22873, 'SV01: Scarlet & Violet Base Set'),
+ 'sv03.5': (23237, 'SV: Scarlet & Violet 151'),
+ 'sve': (24382, 'SVE: Scarlet & Violet Energies'),
+ 'svp': (22872, 'SV: Scarlet & Violet Promo Cards'),
+ 'swsh1': (2585, 'SWSH01: Sword & Shield Base Set'),
+ 'swsh10tg': (3068, 'SWSH10: Astral Radiance Trainer Gallery'),
+ 'swsh11tg': (3172, 'SWSH11: Lost Origin Trainer Gallery'),
+ 'swsh12.5gg': (17689, 'SWSH: Crown Zenith: Galarian Gallery'),
+ 'swsh12tg': (17674, 'SWSH12: Silver Tempest Trainer Gallery'),
+ 'swsh9tg': (3020, 'SWSH09: Brilliant Stars Trainer Gallery'),
+ 'swshp': (2545, 'SWSH: Sword & Shield Promo Cards'),
+ 'xy1': (1387, 'XY Base Set')}
+
+
 def resolve_group(sid, name, groups, all_groups):
+    if sid in GROUP_OVERRIDES:
+        gid, expected = GROUP_OVERRIDES[sid]
+        matches = [g for g in all_groups if str(g['groupId']) == str(gid) and setnorm(g['name']) == setnorm(expected)]
+        return matches, 'explicit_group' if len(matches)==1 else 'explicit_group_unavailable'
     exact = groups.get(norm(name), []) if name else []
     if len(exact) == 1:
         return exact, 'exact'
