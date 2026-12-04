@@ -94,6 +94,32 @@ def resolve_group(sid, name, groups, all_groups):
     matches = [g for g in all_groups if setnorm(g['name']) in keys]
     return matches, 'alias' if len(matches)==1 else 'ambiguous_alias' if matches else 'unresolved'
 
+# Conservative normalization: preserve gameplay suffixes and collector prefixes.
+PROMO_PREFIX = {'swshp':'swsh','smp':'sm','xyp':'xy','bwp':'bw','dpp':'dp','hgssp':'hgss','svp':'svp','mep':'mep'}
+
+def number_key(value, sid):
+    v = norm(value).split('/')[0].strip()
+    v = re.sub(r'\s+', '', v)
+    m = re.fullmatch(r'([a-z]*)(\d+)([a-z]*)', v)
+    if not m: return v
+    prefix, digits, suffix = m.groups()
+    if prefix == PROMO_PREFIX.get(sid): prefix = ''
+    return prefix + str(int(digits)) + suffix
+
+def name_key(value):
+    v = unicodedata.normalize('NFKD', str(value or '')).casefold()
+    v = ''.join(c for c in v if not unicodedata.combining(c))
+    v = v.replace('♀',' female ').replace('♂',' male ')
+    # Only explicit artwork descriptions, never arbitrary parenthetical text.
+    v = re.sub(r'\s*\((?:full art|alternate art|alt art|illustration rare|special illustration rare|ultra rare|secret rare|hyper rare|double rare|rainbow rare)\)\s*$', '', v)
+    v = re.sub(r'\s+-\s+(?:full art|alternate art|alt art|illustration rare|special illustration rare|ultra rare|secret rare|hyper rare|double rare|rainbow rare)$', '', v)
+    v = re.sub(r"[’'`.]", '', v)
+    return re.sub(r'[\s‐‑–—-]+', ' ', v).strip()
+
+def normalized_key(name, number, sid):
+    return name_key(name), number_key(number, sid)
+
+
 def audit(data,fetch=get):
     if data.get('schemaVersion')!=1 or not data.get('cards') or not isinstance(data.get('sets'),dict): raise ValueError('Invalid shared pricing snapshot')
     groups=collections.defaultdict(list)
@@ -104,24 +130,40 @@ def audit(data,fetch=get):
     report={'schemaVersion':1,'source':'TCGCSV','createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'snapshot':data.get('generatedAt'),'snapshotCards':len(data['cards']),'scope':'Shared pricing snapshot; identity candidates only, finishes not verified','sets':[],'unmappedSets':[],'complete':True}
     totals=collections.Counter()
     report['setMatching'] = []
+    report['cardMatchingVersion'] = 3
+    report['cardMatchingMethods'] = {}
     report['sourceGroups'] = [{'groupId':g['groupId'],'name':g['name']} for g in all_groups]
     for sid,cards in byset.items():
         name=data['sets'].get(sid,{}).get('name'); matches, method = resolve_group(sid,name,groups,all_groups)
         report['setMatching'].append({'id':sid,'name':name,'count':len(cards),'method':method,'groups':[{'groupId':g['groupId'],'name':g['name']} for g in matches], 'excludedByAppPolicy':str(sid).startswith('tk-') or sid=='mfb'})
         if len(matches)!=1:
             report['unmappedSets'].append({'id':sid,'name':name,'count':len(cards)}); continue
-        gid=str(matches[0]['groupId']); idx=collections.defaultdict(list); quotes=collections.defaultdict(list)
+        gid=str(matches[0]['groupId']); idx=collections.defaultdict(list); normalized=collections.defaultdict(list); bynumber=collections.defaultdict(list); quotes=collections.defaultdict(list)
         for p in fetch(gid+'/products'):
             num=next((x.get('value') for x in p.get('extendedData',[]) if x.get('name')=='Number'),None)
-            if num and p.get('name') and p.get('productId'): idx[key(p['name'],num)].append(p)
+            if num and p.get('name') and p.get('productId'):
+                idx[key(p['name'],num)].append(p)
+                normalized[normalized_key(p['name'],num,sid)].append(p)
+                bynumber[number_key(num,sid)].append({'productId':p['productId'],'name':p['name'],'number':num})
         for q in fetch(gid+'/prices'):
             if isinstance(q.get('marketPrice'),(int,float)) and q['marketPrice']>0: quotes[q.get('productId')].append({'finish':q.get('subTypeName'),'usd':q['marketPrice']})
         rows=[]
         for cid,c in cards:
             m=idx.get(key(c.get('name'),c.get('number')),[]) if c.get('name') and c.get('number') else []
+            match_method = 'exact' if m else 'unmatched'
+            if not m and c.get('name') and c.get('number'):
+                m = normalized.get(normalized_key(c['name'],c['number'],sid),[])
+                match_method = 'normalized' if m else 'unmatched'
+            m = list({p['productId']:p for p in m}.values())
+            if len(m)>1: match_method = 'ambiguous'
+            report['cardMatchingMethods'][match_method] = report['cardMatchingMethods'].get(match_method,0)+1
             status='candidate' if len(m)==1 else 'ambiguous' if m else 'unmatched'; pid=m[0]['productId'] if len(m)==1 else None; q=quotes.get(pid,[]) if pid else []
             totals['checked']+=1; totals[status]+=1; totals['quoted']+=bool(q); totals['missing']+=bool(q and not c.get('quote'))
-            rows.append({'id':cid,'name':c.get('name'),'number':c.get('number'),'status':status,'productId':pid,'marketQuotes':q,'existingQuote':c.get('quote')})
+            rows.append({'id':cid,'name':c.get('name'),'number':c.get('number'),'status':status,'productId':pid,'marketQuotes':q,'existingQuote':c.get('quote'),'matchMethod':match_method,'sourceName':m[0]['name'] if len(m)==1 else None,'sameNumberProducts':bynumber.get(number_key(c.get('number'),sid),[]) if status!='candidate' else []})
+        reuse=collections.Counter(r['productId'] for r in rows if r['productId'] is not None)
+        for row in rows:
+            if row['productId'] is not None and reuse[row['productId']]>1:
+                row['sharedProductCandidate']=True
         report['sets'].append({'id':sid,'name':name,'groupId':gid,'groupName':matches[0]['name'],'matchMethod':method,'rows':rows}); print(f'{name}: {len(rows)} cards',flush=True)
     if not totals['checked']: raise ValueError('No cards compared; refusing to publish')
     report['summary']={k:totals[k] for k in ['checked','candidate','ambiguous','unmatched','quoted','missing']}; report['summary'].update(sets=len(report['sets']),unmappedSets=len(report['unmappedSets']))
