@@ -1,3 +1,4 @@
+<!-- PokéRoulette v436: continuous full-viewport card preview backdrop. -->
 <!-- PokéRoulette v435: aligned adaptive scroll arrows and full viewport preview backdrop. -->
 <!-- PokéRoulette v434: floating collection panels and dock-aware jump controls. -->
 <!-- PokéRoulette v433: transparent dock artwork backgrounds. -->
@@ -793,8 +794,9 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
 .tcg-zoom-modal {
   position: fixed;
   inset: 0;
-  background: rgba(9, 13, 22, 0.94);
-  backdrop-filter: blur(12px);
+  background: rgba(9, 13, 22, 0.24);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   z-index: 200;
   display: none;
   align-items: center;
@@ -18227,8 +18229,8 @@ function animateZoomPanel(opening, thumbnailRect, done) {
   zoomCardMotion.panelAnimation=panelAnimation;
   // Reveal the actual page as the card shrinks (and darken it as it opens).
   const dimAnimation=modal.animate(opening?
-    [{backgroundColor:'rgba(9,13,22,0)',backdropFilter:'blur(0px)'},{backgroundColor:'rgba(9,13,22,.94)',backdropFilter:'blur(12px)'}]:
-    [{backgroundColor:'rgba(9,13,22,.94)',backdropFilter:'blur(12px)'},{backgroundColor:'rgba(9,13,22,0)',backdropFilter:'blur(0px)'}],
+    [{backgroundColor:'rgba(9,13,22,0)',backdropFilter:'blur(0px)'},{backgroundColor:'rgba(9,13,22,.24)',backdropFilter:'blur(5px)'}]:
+    [{backgroundColor:'rgba(9,13,22,.24)',backdropFilter:'blur(5px)'},{backgroundColor:'rgba(9,13,22,0)',backdropFilter:'blur(0px)'}],
     {duration,easing,fill:'both'});
   zoomCardMotion.backdropAnimation=dimAnimation;
   const finish=()=>{
@@ -18975,9 +18977,9 @@ const zoomDismissClamp = n => Math.max(0,Math.min(1,n));
 function zoomDismissBackdrop(progress) {
   const modal=document.getElementById('tcgZoomModal');
   if (!modal) return;
-  modal.style.background=`rgba(9, 13, 22, ${(.94*(1-progress)).toFixed(3)})`;
-  modal.style.backdropFilter=`blur(${(12*(1-progress)).toFixed(2)}px)`;
-  modal.style.webkitBackdropFilter=`blur(${(12*(1-progress)).toFixed(2)}px)`;
+  modal.style.background=`rgba(9, 13, 22, ${(.24*(1-progress)).toFixed(3)})`;
+  modal.style.backdropFilter=`blur(${(5*(1-progress)).toFixed(2)}px)`;
+  modal.style.webkitBackdropFilter=`blur(${(5*(1-progress)).toFixed(2)}px)`;
 }
 function clearZoomInteractiveDismiss() {
   zoomInteractiveDismiss.animation?.cancel();
@@ -19077,8 +19079,8 @@ function zoomDragGeometry(panel, image, source) {
     const anim=panel.animate(frames,{duration,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
     zoomInteractiveDismiss.animation=anim;
     const shade=modal.animate([
-      {backgroundColor:`rgba(9,13,22,${.94*(1-from)})`,backdropFilter:`blur(${12*(1-from)}px)`},
-      {backgroundColor:`rgba(9,13,22,${.94*(1-to)})`,backdropFilter:`blur(${12*(1-to)}px)`}
+      {backgroundColor:`rgba(9,13,22,${.24*(1-from)})`,backdropFilter:`blur(${5*(1-from)}px)`},
+      {backgroundColor:`rgba(9,13,22,${.24*(1-to)})`,backdropFilter:`blur(${5*(1-to)}px)`}
     ],{duration,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
     zoomInteractiveDismiss.backdropAnimation=shade;
     anim.finished.then(()=>{
@@ -22818,10 +22820,7 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
     top:var(--v435-arrow-top,auto)!important; bottom:auto!important; margin:0!important;
     z-index:120!important; width:44px!important; height:44px!important;
   }
-  #tcgZoomModal {box-sizing:border-box!important; height:var(--app-visible-height,100dvh)!important;
-    padding-bottom:calc(var(--measured-dock-height,78px) + 6px)!important;
-    background:rgba(9,13,22,.42)!important; backdrop-filter:blur(8px)!important;
-    -webkit-backdrop-filter:blur(8px)!important;}
+
 }
 </style>
 <script id="v435-arrow-position">
@@ -22838,6 +22837,34 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
  dock.addEventListener('transitionend',position);position();
 })();
 </script>
+<style id="v436-full-viewport-preview">
+/* Separate the full-screen backdrop from the available panel height. */
+#tcgZoomModal {
+  box-sizing:border-box!important;
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  background:rgba(9,13,22,.24);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  padding:calc(var(--app-viewport-top,0px) + var(--popup-top-clearance,16px)) 12px 0!important;
+  align-items:flex-start!important;
+}
+#tcgZoomModal > #zoomContainer {
+  box-sizing:border-box!important;
+  height:calc(var(--app-content-height,100dvh) - var(--popup-top-clearance,16px) - 12px)!important;
+  max-height:calc(var(--app-content-height,100dvh) - var(--popup-top-clearance,16px) - 12px)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+@media (orientation:landscape) and (min-width:600px) {
+ #tcgZoomModal {padding:8px calc(var(--landscape-dock-width) + 10px) 8px 10px!important;align-items:center!important;}
+ #tcgZoomModal > #zoomContainer {height:100%!important;max-height:100%!important;}
+}
+</style>
 </body>
 </html>
 
