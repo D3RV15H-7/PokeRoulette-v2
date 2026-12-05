@@ -23008,6 +23008,24 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
   }
 }
 </style>
+
+<style id="v445-scrollbar-free-layout">
+/* Hide scroll indicators without disabling native touch or keyboard scrolling. */
+html, body, body * { scrollbar-width:none!important; -ms-overflow-style:none!important; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, body *::-webkit-scrollbar { display:none!important; width:0!important; height:0!important; }
+#setsDragRail, #dexDragRail, #battleOwnedOverlay .battle-roster-slider-wrap { display:none!important; visibility:hidden!important; pointer-events:none!important; }
+/* Reclaim the custom rail gutters; keep the existing panel edge padding. */
+html body #setsModal:not(.viewing-set) #setsGrid,
+html body #dexModal #dexGrid { padding-left:0!important; padding-right:0!important; width:100%!important; box-sizing:border-box!important; }
+html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!important; padding-right:0!important; }
+@media not all and (orientation:landscape) and (min-width:600px) {
+  #setsModal > .modal-body, #dexModal > .modal-body,
+  #dexCardsModal > .dex-cards-content, #battleModal:not(.battle-editing) > .modal-body,
+  #accountModal:not(.auth-editing) > .modal-body, #infoModal > .modal-body {
+    width:100%!important; max-width:none!important; box-sizing:border-box!important;
+  }
+}
+</style>
 </body>
 </html>
 
