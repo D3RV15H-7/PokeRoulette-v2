@@ -16490,6 +16490,33 @@ function updateDexCardsTitle(cleanName, cards = null, status = null) {
 }
 
 let zoomDexReturnCardId=null;
+let dexPreviewReturnState = null;
+function restoreDexPreviewGrid(state, selectedId) {
+  const modal = document.getElementById('dexCardsModal');
+  const grid = document.getElementById('dexCardsGrid');
+  if (!state || !modal || !grid || !state.cards.length) return false;
+  ++dexCardsRequestId;
+  activeDexModalPoke = state.pokemon;
+  currentCardsList = state.cards;
+  resetHubModalPull(modal);
+  modal.style.display = 'flex';
+  updateDexCardsTitle(getCleanNationalDexName(state.pokemon.name, state.pokemon.species?.name), state.cards, tcgCardListStatus.get(state.cards));
+  renderDexCardsGrid(state.cards);
+  grid.scrollTop = state.scrollTop;
+  const requestId = dexCardsRequestId;
+  requestAnimationFrame(() => {
+    if (requestId !== dexCardsRequestId || modal.style.display !== 'flex') return;
+    const cell = Array.from(grid.querySelectorAll('.dex-card-thumb-cell')).find(node => node.dataset.liveCardId === String(selectedId));
+    if (cell) {
+      const box = cell.getBoundingClientRect(), viewport = grid.getBoundingClientRect();
+      if (box.top < viewport.top || box.bottom > viewport.bottom - 100) {
+        grid.scrollTop += box.top - viewport.top - Math.max(0, (grid.clientHeight - box.height) / 2);
+      }
+    }
+    updateDexCardsBackTop();
+  });
+  return true;
+}
 async function openDexCardsModal(p, bypassCache = false) {
   cancelDexCardsTopScroll();
   const requestId = ++dexCardsRequestId;
@@ -16907,6 +16934,7 @@ function renderDexCardsGrid(cardsList) {
       if (e.target.closest('.card-check-circle')) return;
       const source = cell.querySelector('.tcg-card-thumb');
       const sourceRect = source?.getBoundingClientRect();
+      dexPreviewReturnState = { pokemon: activeDexModalPoke, cards: cardsList, scrollTop: grid.scrollTop };
       closeDexCardsModal();
       currentCardsList = cardsList;
       openTcgZoom(index, true, sourceRect);
@@ -19159,10 +19187,15 @@ function finishCloseTcgZoom() {
     img._tcgCard = null;
     img._tcgArtworkFallbacks = [];
   });
+  const returnState = dexPreviewReturnState;
+  dexPreviewReturnState = null;
   if(smartSearchReturn){smartRestoreResults();return;}
   if (openedFromDexModal && activeDexModalPoke) {
-    zoomDexReturnCardId=currentCardsList[currentZoomIndex]?.id || null;
-    openDexCardsModal(activeDexModalPoke);
+    const selectedId = currentCardsList[currentZoomIndex]?.id || null;
+    if (!restoreDexPreviewGrid(returnState, selectedId)) {
+      zoomDexReturnCardId = selectedId;
+      openDexCardsModal(activeDexModalPoke);
+    }
   }
 }
 // One live wheel becomes the encounter's re-spin ball. A temporary visual
