@@ -1,3 +1,4 @@
+<!-- PokéRoulette v437: directional dock and background knockout. -->
 <!-- PokéRoulette v436: continuous full-viewport card preview backdrop. -->
 <!-- PokéRoulette v435: aligned adaptive scroll arrows and full viewport preview backdrop. -->
 <!-- PokéRoulette v434: floating collection panels and dock-aware jump controls. -->
@@ -5048,11 +5049,11 @@ body.has-active #wheelWrap {
 }
 </style>
 <style id="v433-dock-transparent-artwork">
-.hub svg.dock-artwork-icon.nav-artwork { background:transparent!important; filter:url(#dockArtworkAlpha433) contrast(1.4)!important; mix-blend-mode:normal!important; }
+.hub svg.dock-artwork-icon.nav-artwork { background:transparent!important; filter:url(#dockArtworkAlpha433)!important; mix-blend-mode:normal!important; }
 .hub.has-active-tab .hub-item-wrap:not(.is-active-tab) svg.dock-artwork-icon.nav-artwork { opacity:.4; }
 </style>
 </head>
-<body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="dockArtworkAlpha433" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.8 1.8 1.8 0 -0.58" result="maskRaw"/><feComposite in="SourceGraphic" in2="maskRaw" operator="in"/></filter><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
+<body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="dockArtworkAlpha433" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.8 2.8 2.8 0 -1.25" result="maskRaw"/><feComposite in="SourceGraphic" in2="maskRaw" operator="in"/></filter><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
   <header id="appRefreshHandle">
     <h1
@@ -22764,6 +22765,10 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
  const hub=document.querySelector('.hub'); if(!hub)return;
  const landscape=matchMedia('(orientation:landscape) and (min-width:600px)');
  const positions=new WeakMap(); let lastTarget=null, distance=0, direction=0, active=null, settlingUntil=0;
+ let touchY=null, upwardIntent=false, intentUntil=0;
+ document.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY??null;upwardIntent=false;intentUntil=0;},{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{const y=e.touches[0]?.clientY;if(y==null||touchY==null)return;const d=y-touchY;if(Math.abs(d)>=3){upwardIntent=d>0;intentUntil=performance.now()+900;touchY=y;}},{capture:true,passive:true});
+ document.addEventListener('wheel',e=>{upwardIntent=e.deltaY<0;intentUntil=performance.now()+500;},{capture:true,passive:true});
  const expand=()=>{hub.classList.remove('dock-compact');distance=0;direction=0;lastTarget=null;};
  const current=()=>hub.querySelector('[aria-current="page"]')?.dataset.hubModal||null;
  const sync=()=>{const next=current();if(next!==active){active=next;expand();}};
@@ -22771,13 +22776,12 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
  hub.addEventListener('click',expand,true); landscape.addEventListener?.('change',expand);
  document.addEventListener('scroll',event=>{
    const el=event.target; if(!(el instanceof Element)||!el.closest('.modal,.dex-cards-modal,.viewport'))return;
-   const y=Math.max(0,el.scrollTop), old=positions.get(el); positions.set(el,y);
+   const max=Math.max(0,el.scrollHeight-el.clientHeight); const y=Math.min(max,Math.max(0,el.scrollTop)), old=positions.get(el); positions.set(el,y);
    if(landscape.matches||!current()||document.body.classList.contains('account-auth-focused'))return;
-   if(y<=2){if(hub.classList.contains('dock-compact'))expand();return;}
    if(old===undefined||lastTarget!==el){lastTarget=el;distance=0;direction=0;return;}
    if(performance.now()<settlingUntil)return;
-   const delta=y-old;if(Math.abs(delta)<1)return;
-   const sign=Math.sign(delta);if(sign!==direction){distance=0;direction=sign;}distance+=Math.abs(delta);
+   const delta=y-old;if(Math.abs(delta)<1)return; if(delta<0 && max-y<16)return;
+   const sign=Math.sign(delta);if(sign<0 && (!upwardIntent || performance.now()>intentUntil))return;if(sign!==direction){distance=0;direction=sign;}distance+=Math.abs(delta);
    if(distance>=12){const compact=sign>0;if(hub.classList.contains('dock-compact')!==compact){hub.classList.toggle('dock-compact',compact);settlingUntil=performance.now()+260;}distance=0;}
  },{capture:true,passive:true});
  sync();
