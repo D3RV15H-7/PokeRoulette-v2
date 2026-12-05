@@ -1,3 +1,4 @@
+<!-- PokéRoulette v434: floating collection panels and dock-aware jump controls. -->
 <!-- PokéRoulette v433: transparent dock artwork backgrounds. -->
 <!-- PokéRoulette v432: translucent overlay dock and full-height scrolling pages. -->
 <!-- PokéRoulette v431: adaptive floating dock. -->
@@ -22771,6 +22772,35 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
  sync();
 })();
 </script>
+
+<style id="v434-floating-collection-panels">
+@media not all and (orientation:landscape) and (min-width:600px) {
+  #setsModal, #dexModal, #dexCardsModal {
+    box-sizing:border-box!important;
+    padding-left:7px!important; padding-right:7px!important;
+    padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+    background:rgba(9,13,22,.32)!important;
+    backdrop-filter:blur(5px)!important; -webkit-backdrop-filter:blur(5px)!important;
+  }
+  #setsModal > .modal-body, #dexModal > .modal-body, #dexCardsModal > .dex-cards-content {
+    border-radius:24px!important; width:100%!important; min-width:0;
+    box-sizing:border-box!important; overflow:hidden;
+    box-shadow:0 8px 28px rgba(0,0,0,.35);
+  }
+  #setsModal.viewing-set > .modal-body {overflow-y:auto!important;}
+  #setsModal #setCardsBackTop, #setsModal #setCardsToBottom,
+  #dexModal #dexBackTop, #dexModal #dexToBottom {
+    bottom:calc(var(--measured-dock-height,78px) + 8px)!important;
+    z-index:120;
+  }
+  #setCardsToBottom, #dexToBottom {left:auto!important;right:max(16px,calc(50% - 220px))!important;}
+  #setCardsBackTop, #dexBackTop {left:max(16px,calc(50% - 220px))!important;}
+  #dexCardsModal {height:var(--app-visible-height,100dvh)!important;}
+  #dexCardsModal > .dex-cards-content {height:100%;max-height:100%!important;}
+  #dexCardsGrid {flex:1 1 auto;min-height:0;max-height:none!important;padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:108px;}
+  #dexCardsBackTop {bottom:calc(var(--measured-dock-height,78px) + 8px)!important;}
+}
+</style>
 </body>
 </html>
 
