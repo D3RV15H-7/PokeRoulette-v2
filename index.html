@@ -5052,6 +5052,27 @@ body.has-active #wheelWrap {
 .hub svg.dock-artwork-icon.nav-artwork { background:transparent!important; filter:url(#dockArtworkAlpha433)!important; mix-blend-mode:normal!important; }
 .hub.has-active-tab .hub-item-wrap:not(.is-active-tab) svg.dock-artwork-icon.nav-artwork { opacity:.4; }
 </style>
+
+<style id="v440-continuous-hub-bottom">
+@media not all and (orientation:landscape) and (min-width:600px) {
+  #setsModal, #dexModal, #dexCardsModal, #battleModal:not(.battle-editing) {
+    padding-bottom:0!important;
+    bottom:auto!important;
+    height:var(--app-visible-height,100dvh)!important;
+  }
+  #setsModal > .modal-body, #dexModal > .modal-body,
+  #dexCardsModal > .dex-cards-content, #battleModal:not(.battle-editing) > .modal-body {
+    height:100%!important; max-height:100%!important;
+    border-radius:24px 24px 0 0!important;
+    border-bottom:0!important;
+    box-shadow:none!important;
+  }
+  #battleModal:not(.battle-editing) > .modal-body {
+    padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;
+    scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px));
+  }
+}
+</style>
 </head>
 <body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="dockArtworkAlpha433" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.8 2.8 2.8 0 -1.25" result="maskRaw"/><feComposite in="SourceGraphic" in2="maskRaw" operator="in"/></filter><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
