@@ -22933,6 +22933,28 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
   }
 }
 </style>
+
+<style id="v442-scroll-edge">
+/* Keep the scroll viewport flush with the panel bottom; clearance belongs inside the scroll content. */
+@media not all and (orientation:landscape) and (min-width:600px) {
+  html body #setsModal:not(.viewing-set) > .modal-body,
+  html body #dexModal > .modal-body,
+  html body #dexCardsModal > .dex-cards-content {
+    padding-bottom:0!important;
+  }
+  html body #setsModal:not(.viewing-set) #setsGrid,
+  html body #dexModal #dexGrid,
+  html body #dexCardsModal #dexCardsGrid {
+    flex:1 1 0!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin-bottom:0!important;
+    box-sizing:border-box!important;
+    padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;
+    scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+</style>
 </body>
 </html>
 
