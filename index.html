@@ -16935,7 +16935,9 @@ function renderDexCardsGrid(cardsList) {
       const source = cell.querySelector('.tcg-card-thumb');
       const sourceRect = source?.getBoundingClientRect();
       dexPreviewReturnState = { pokemon: activeDexModalPoke, cards: cardsList, scrollTop: grid.scrollTop };
-      closeDexCardsModal();
+      // Keep the parent sheet mounted beneath the preview throughout its motion.
+      cancelDexCardsTopScroll();
+      ++dexCardsRequestId;
       currentCardsList = cardsList;
       openTcgZoom(index, true, sourceRect);
     };
@@ -18355,6 +18357,19 @@ function getZoomReturnThumbnailRect() {
       }
     }
   }
+  if (openedFromDexModal && dexPreviewReturnState) {
+    const grid=document.getElementById('dexCardsGrid');
+    const cell=grid && Array.from(grid.querySelectorAll('.dex-card-thumb-cell')).find(node=>node.dataset.liveCardId===String(card.id));
+    const thumb=cell?.querySelector('.tcg-card-thumb');
+    if (thumb && grid) {
+      const box=cell.getBoundingClientRect(), viewport=grid.getBoundingClientRect();
+      if (box.top<viewport.top || box.bottom>viewport.bottom-100) {
+        grid.scrollTop += box.top-viewport.top-Math.max(0,(grid.clientHeight-box.height)/2);
+      }
+      const measured=zoomMotionRect(thumb);
+      if (measured) return measured;
+    }
+  }
   // Dex may temporarily hide its grid while the preview is open. Retain the
   // original thumbnail's actual location instead of forcing a centre return.
   const existing=findVisibleZoomThumbnail(card.id);
@@ -19192,6 +19207,11 @@ function finishCloseTcgZoom() {
   if(smartSearchReturn){smartRestoreResults();return;}
   if (openedFromDexModal && activeDexModalPoke) {
     const selectedId = currentCardsList[currentZoomIndex]?.id || null;
+    const parent=document.getElementById('dexCardsModal');
+    if (returnState && parent?.style.display === 'flex') {
+      updateDexCardsBackTop();
+      return;
+    }
     if (!restoreDexPreviewGrid(returnState, selectedId)) {
       zoomDexReturnCardId = selectedId;
       openDexCardsModal(activeDexModalPoke);
