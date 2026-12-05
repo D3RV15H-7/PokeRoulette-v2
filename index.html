@@ -1,3 +1,4 @@
+<!-- PokéRoulette v432: translucent overlay dock and full-height scrolling pages. -->
 <!-- PokéRoulette v431: adaptive floating dock. -->
 <!-- PokéRoulette v430: server-generated catalogue audit. -->
 <!-- PokéRoulette v429: read-only TCGCSV catalogue audit. -->
@@ -5018,6 +5019,28 @@ body.has-active #wheelWrap {
   .hub.dock-compact .is-active-tab .btn-hub {border-color:rgba(74,222,128,.65);}
 }
 @media(prefers-reduced-motion:reduce){.hub .hub-item-label{transition:none!important;}}
+</style>
+<style id="v432-glass-overlay">
+@media not all and (orientation:landscape) and (min-width:600px) {
+  html body .hub, html body.has-active .hub {
+    background:rgba(22,30,47,.58)!important;
+    backdrop-filter:blur(9px) saturate(135%)!important;
+    -webkit-backdrop-filter:blur(9px) saturate(135%)!important;
+    border-color:rgba(180,195,215,.40)!important;
+  }
+  html body .hub-outer-wrap, html body.has-active .hub-outer-wrap {isolation:auto!important;}
+  /* Extend scrolling pages beneath the dock, not just to its upper edge. */
+  #setsModal, #dexModal, #infoModal, #accountModal:not(.auth-editing) {
+    bottom:auto!important; height:var(--app-visible-height,100dvh)!important;
+  }
+  #setsModal:not(.viewing-set) #setsGrid, #dexModal #dexGrid,
+  #infoModal .info-content, #setsModal.viewing-set .modal-body,
+  #accountModal:not(.auth-editing) .modal-body {
+    padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;
+    scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px));
+  }
+  /* Keep battle controls and full-screen card previews clear of the dock. */
+}
 </style>
 </head>
 <body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
