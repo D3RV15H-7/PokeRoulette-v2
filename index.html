@@ -22820,7 +22820,7 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
 @media not all and (orientation:landscape) and (min-width:600px) {
   #setsModal #setCardsBackTop, #setsModal #setCardsToBottom,
   #dexModal #dexBackTop, #dexModal #dexToBottom, #dexCardsModal #dexCardsBackTop {
-    position:fixed!important; left:auto!important; right:var(--v435-arrow-right,18px)!important;
+    position:fixed!important; left:var(--v435-arrow-left,18px)!important; right:auto!important;
     top:var(--v435-arrow-top,auto)!important; bottom:auto!important; margin:0!important;
     z-index:120!important; width:44px!important; height:44px!important;
   }
@@ -22833,7 +22833,7 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
  if(!dock)return;
  function position(){const r=dock.getBoundingClientRect();if(!r.height)return;
  root.style.setProperty('--v435-arrow-top',Math.max(0,r.top-54)+'px');
- root.style.setProperty('--v435-arrow-right',Math.max(12,innerWidth-r.right+4)+'px');}
+ root.style.setProperty('--v435-arrow-left',Math.max(12,r.left+4)+'px');}
  if(typeof ResizeObserver==='function')new ResizeObserver(position).observe(dock);
  window.addEventListener('resize',position,{passive:true});
  window.visualViewport?.addEventListener('resize',position,{passive:true});
