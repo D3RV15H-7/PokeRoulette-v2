@@ -22814,14 +22814,14 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
   #setsModal, #dexModal, #dexCardsModal {
     box-sizing:border-box!important;
     padding-left:7px!important; padding-right:7px!important;
-    padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:0!important;
     background:rgba(9,13,22,.32)!important;
     backdrop-filter:blur(5px)!important; -webkit-backdrop-filter:blur(5px)!important;
   }
   #setsModal > .modal-body, #dexModal > .modal-body, #dexCardsModal > .dex-cards-content {
-    border-radius:24px!important; width:100%!important; min-width:0;
+    border-radius:24px 24px 0 0!important; width:100%!important; min-width:0;
     box-sizing:border-box!important; overflow:hidden;
-    box-shadow:0 8px 28px rgba(0,0,0,.35);
+    box-shadow:none!important;
   }
   #setsModal.viewing-set > .modal-body {overflow-y:auto!important;}
   #setsModal #setCardsBackTop, #setsModal #setCardsToBottom,
@@ -22894,7 +22894,7 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
 @media not all and (orientation:landscape) and (min-width:600px) {
   #setsModal, #dexModal, #dexCardsModal, #battleModal:not(.battle-editing) {
     padding-left:0!important; padding-right:0!important;
-    padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:0!important;
     box-sizing:border-box!important;
     background:rgba(9,13,22,.32)!important;
     backdrop-filter:blur(5px)!important; -webkit-backdrop-filter:blur(5px)!important;
@@ -22902,7 +22902,7 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
   #setsModal > .modal-body, #dexModal > .modal-body, #dexCardsModal > .dex-cards-content,
   #battleModal:not(.battle-editing) > .modal-body {
     width:100%!important; max-width:500px!important; box-sizing:border-box!important;
-    border-radius:24px!important; border-bottom:1px solid #334155;
+    border-radius:24px 24px 0 0!important; border-bottom:0!important;
   }
   #battleModal:not(.battle-editing) {
     bottom:auto!important; height:var(--app-visible-height,100dvh)!important;
@@ -22911,6 +22911,25 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
     height:100%!important; max-height:100%!important;
     padding-bottom:max(8px,calc(var(--app-visible-height,100dvh) - var(--app-content-height,80dvh)))!important;
     overflow-y:auto!important; overscroll-behavior:contain;
+  }
+}
+</style>
+<style id="v441-continuous-page-final">
+@media not all and (orientation:landscape) and (min-width:600px) {
+  #setsModal, #dexModal, #dexCardsModal, #battleModal:not(.battle-editing) {
+    top:var(--app-viewport-top,0px)!important;
+    bottom:auto!important; height:var(--app-visible-height,100dvh)!important;
+    max-height:none!important; padding-bottom:0!important;
+    align-items:stretch!important;
+  }
+  #setsModal > .modal-body, #dexModal > .modal-body,
+  #dexCardsModal > .dex-cards-content, #battleModal:not(.battle-editing) > .modal-body {
+    height:100%!important; max-height:100%!important; min-height:0!important;
+    border-radius:24px 24px 0 0!important; border-bottom:0!important;
+    box-shadow:none!important; margin-bottom:0!important;
+  }
+  #battleModal:not(.battle-editing) > .modal-body {
+    padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;
   }
 }
 </style>
