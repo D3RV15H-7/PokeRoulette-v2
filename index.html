@@ -1,3 +1,4 @@
+<!-- PokéRoulette v435: aligned adaptive scroll arrows and full viewport preview backdrop. -->
 <!-- PokéRoulette v434: floating collection panels and dock-aware jump controls. -->
 <!-- PokéRoulette v433: transparent dock artwork backgrounds. -->
 <!-- PokéRoulette v432: translucent overlay dock and full-height scrolling pages. -->
@@ -12944,13 +12945,13 @@ function updateCurrentSetProgress() {
 let setCardsTopScrollFrame = null;
 function updateSetCardsBackTop() {
   const modal = document.getElementById('setsModal');
-  const body = modal?.querySelector('.modal-body');
+  const body = modal?.classList.contains('viewing-set') ? modal.querySelector('.modal-body') : document.getElementById('setsGrid');
   const button = document.getElementById('setCardsBackTop');
   const downButton = document.getElementById('setCardsToBottom');
   if (!button || !downButton || !body) return;
   const scrollableDistance = Math.max(0, body.scrollHeight - body.clientHeight);
   const canScroll = modal.style.display === 'flex' && scrollableDistance > 0;
-  const pastFirstEighth = body.scrollTop > scrollableDistance / 8;
+  const pastFirstEighth = body.scrollTop >= scrollableDistance / 2;
   button.hidden = !(canScroll && pastFirstEighth);
   downButton.hidden = !(canScroll && !pastFirstEighth);
 }
@@ -12959,6 +12960,7 @@ function updateSetCardsBackTop() {
   const body = document.querySelector('#setsModal .modal-body');
   const grid = document.getElementById('setsGrid');
   body?.addEventListener('scroll', updateSetCardsBackTop, { passive: true });
+  grid?.addEventListener('scroll', updateSetCardsBackTop, { passive: true });
   window.addEventListener('resize', updateSetCardsBackTop, { passive: true });
   if (typeof ResizeObserver === 'function' && body && grid) {
     const observer = new ResizeObserver(updateSetCardsBackTop);
@@ -12976,7 +12978,8 @@ function scrollSetCardsToTop() { scrollSetCardsToEdge(false); }
 function scrollSetCardsToBottom() { scrollSetCardsToEdge(true); }
 
 function scrollSetCardsToEdge(toBottom) {
-  const body = document.querySelector('#setsModal .modal-body');
+  const modal = document.getElementById('setsModal');
+  const body = modal?.classList.contains('viewing-set') ? modal.querySelector('.modal-body') : document.getElementById('setsGrid');
   if (!body) return;
   if (setCardsTopScrollFrame !== null) cancelAnimationFrame(setCardsTopScrollFrame);
   setCardsTopScrollFrame = null;
@@ -16217,7 +16220,7 @@ function updateDexScrollArrows() {
   const distance = positions.reduce((sum, p) => sum + p.distance, 0);
   const top = positions.reduce((sum, p) => sum + Math.min(p.distance, Math.max(0, p.top)), 0);
   const canScroll = modal?.style.display === 'flex' && distance > 0;
-  const pastFirstEighth = top > distance / 8;
+  const pastFirstEighth = top >= distance / 2;
   up.hidden = !(canScroll && pastFirstEighth);
   down.hidden = !(canScroll && !pastFirstEighth);
 }
@@ -16396,16 +16399,22 @@ function updateDexCardsBackTop() {
   const button = document.getElementById('dexCardsBackTop');
   if (!grid || !button) return;
   const distance = Math.max(0, grid.scrollHeight - grid.clientHeight);
+  const up = grid.scrollTop >= distance / 2;
+  button.setAttribute('aria-label', up ? 'Back to top' : 'Jump to bottom');
+  button.title = up ? 'Back to top' : 'Jump to bottom';
+  button.querySelector('svg').style.transform = up ? '' : 'rotate(180deg)';
   button.hidden = !(document.getElementById('dexCardsModal')?.style.display === 'flex' &&
-    grid.querySelector('.dex-card-thumb-cell') && distance > 0 && grid.scrollTop > distance / 8);
+    grid.querySelector('.dex-card-thumb-cell') && distance > 0);
 }
 function scrollDexCardsToTop() {
   const grid = document.getElementById('dexCardsGrid');
   if (!grid) return;
   cancelDexCardsTopScroll();
   const startTop = grid.scrollTop;
-  if (!startTop || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    grid.scrollTop = 0;
+  const max = Math.max(0, grid.scrollHeight - grid.clientHeight);
+  const target = startTop >= max / 2 ? 0 : max;
+  if (startTop === target || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    grid.scrollTop = target;
     updateDexCardsBackTop();
     return;
   }
@@ -16416,7 +16425,7 @@ function scrollDexCardsToTop() {
       return;
     }
     const progress = Math.min(1, Math.max(0, (now - startedAt) / 320));
-    grid.scrollTop = startTop * Math.pow(1 - progress, 3);
+    grid.scrollTop = target + (startTop - target) * Math.pow(1 - progress, 3);
     updateDexCardsBackTop();
     dexCardsTopScrollFrame = progress < 1 ? requestAnimationFrame(animate) : null;
   };
@@ -22801,6 +22810,34 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
   #dexCardsBackTop {bottom:calc(var(--measured-dock-height,78px) + 8px)!important;}
 }
 </style>
+<style id="v435-scroll-and-preview">
+@media not all and (orientation:landscape) and (min-width:600px) {
+  #setsModal #setCardsBackTop, #setsModal #setCardsToBottom,
+  #dexModal #dexBackTop, #dexModal #dexToBottom, #dexCardsModal #dexCardsBackTop {
+    position:fixed!important; left:auto!important; right:var(--v435-arrow-right,18px)!important;
+    top:var(--v435-arrow-top,auto)!important; bottom:auto!important; margin:0!important;
+    z-index:120!important; width:44px!important; height:44px!important;
+  }
+  #tcgZoomModal {box-sizing:border-box!important; height:var(--app-visible-height,100dvh)!important;
+    padding-bottom:calc(var(--measured-dock-height,78px) + 6px)!important;
+    background:rgba(9,13,22,.42)!important; backdrop-filter:blur(8px)!important;
+    -webkit-backdrop-filter:blur(8px)!important;}
+}
+</style>
+<script id="v435-arrow-position">
+(()=>{
+ const dock=document.querySelector('.hub'), root=document.documentElement;
+ if(!dock)return;
+ function position(){const r=dock.getBoundingClientRect();if(!r.height)return;
+ root.style.setProperty('--v435-arrow-top',Math.max(0,r.top-54)+'px');
+ root.style.setProperty('--v435-arrow-right',Math.max(12,innerWidth-r.right+4)+'px');}
+ if(typeof ResizeObserver==='function')new ResizeObserver(position).observe(dock);
+ window.addEventListener('resize',position,{passive:true});
+ window.visualViewport?.addEventListener('resize',position,{passive:true});
+ window.visualViewport?.addEventListener('scroll',position,{passive:true});
+ dock.addEventListener('transitionend',position);position();
+})();
+</script>
 </body>
 </html>
 
