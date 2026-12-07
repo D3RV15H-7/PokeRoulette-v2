@@ -6,7 +6,7 @@ from collections import Counter
 def build(audit, corpus):
     if corpus.get('status') != 'complete' or not audit.get('complete'):
         raise ValueError('Both complete audits required')
-    rows = [r for s in audit['sets'] for r in s['rows']]
+    rows = [dict(r, setId=s['id']) for s in audit['sets'] for r in s['rows']]
     refs = {r['id']: r for r in corpus['rows']}
     if len(refs) != len(corpus['rows']) or len({r['id'] for r in rows}) != len(rows):
         raise ValueError('Duplicate audit identities')
@@ -27,7 +27,7 @@ def build(audit, corpus):
         entry = {}
         pid = str(r.get('productId'))
         if r.get('status') == 'candidate' and not r.get('sharedProductCandidate') and tc == {pid} and owners[pid] == 1:
-            entry['tcgplayer'] = pid
+            entry.update(tcgplayer=pid, setId=r['setId'], name=r['name'], number=r['number'])
         # Cardmarket references are not independently verified by TCGCSV.
         if cm and c.get('cardmarketStatus') in ('no_existing_id','disagrees'):
             review.append({'id':r['id'],'market':'cardmarket','ids':sorted(cm),'reason':c['cardmarketStatus']})
