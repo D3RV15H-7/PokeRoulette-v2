@@ -1,0 +1,439 @@
+{
+  "identities": {
+    "schemaVersion": 1,
+    "sourceSha256": "1bb2ec034f7f8539e06aa6e40fccea756152faf0c2fdfff520fb66c2aeb106d1",
+    "cards": {
+      "30th-010": {
+        "name": "Ninetales",
+        "setId": "30th",
+        "number": "010",
+        "expansionId": 6601,
+        "variants": [
+          {
+            "type": "normal",
+            "stamp": [
+              "30th-anniversary"
+            ],
+            "thirdParty": {
+              "cardmarket": 907736,
+              "tcgplayer": 716444
+            }
+          }
+        ]
+      },
+      "30th-011": {
+        "name": "Moltres",
+        "setId": "30th",
+        "number": "011",
+        "expansionId": 6601,
+        "variants": [
+          {
+            "type": "normal",
+            "stamp": [
+              "30th-anniversary"
+            ],
+            "thirdParty": {
+              "cardmarket": 907617,
+              "tcgplayer": 716445
+            }
+          }
+        ]
+      },
+      "30th-015": {
+        "name": "Fuecoco ex",
+        "setId": "30th",
+        "number": "015",
+        "expansionId": 6601,
+        "variants": [
+          {
+            "type": "holo",
+            "stamp": [
+              "30th-anniversary"
+            ],
+            "thirdParty": {
+              "cardmarket": 907621,
+              "tcgplayer": 716448
+            }
+          }
+        ]
+      },
+      "30th-130": {
+        "name": "Moltres",
+        "setId": "30th",
+        "number": "130",
+        "expansionId": 6601,
+        "variants": [
+          {
+            "type": "holo",
+            "stamp": [
+              "30th-anniversary"
+            ],
+            "thirdParty": {
+              "cardmarket": 907738,
+              "tcgplayer": 716219
+            }
+          }
+        ]
+      },
+      "30th-147": {
+        "name": "Fuecoco ex",
+        "setId": "30th",
+        "number": "147",
+        "expansionId": 6601,
+        "variants": [
+          {
+            "type": "holo",
+            "stamp": [
+              "30th-anniversary"
+            ],
+            "thirdParty": {
+              "cardmarket": 907754,
+              "tcgplayer": 716229
+            }
+          }
+        ]
+      }
+    }
+  },
+  "products": {
+    "products": [
+      {
+        "idProduct": 907617,
+        "name": "Moltres [Fiery Flapping | Fire Spin]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6601,
+        "idMetacard": 465156,
+        "dateAdded": "2026-09-10 08:37:44"
+      },
+      {
+        "idProduct": 907621,
+        "name": "Fuecoco ex [Singe | Cheerful Flame]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6601,
+        "idMetacard": 468388,
+        "dateAdded": "2026-09-10 08:39:45"
+      },
+      {
+        "idProduct": 907736,
+        "name": "Ninetales [Flame Tail | 30]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6601,
+        "idMetacard": 468485,
+        "dateAdded": "2026-09-10 09:37:11"
+      },
+      {
+        "idProduct": 907738,
+        "name": "Moltres [Fiery Flapping | Fire Spin]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6601,
+        "idMetacard": 465156,
+        "dateAdded": "2026-09-10 10:05:41"
+      },
+      {
+        "idProduct": 907754,
+        "name": "Fuecoco ex [Singe | Cheerful Flame]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6601,
+        "idMetacard": 468388,
+        "dateAdded": "2026-09-10 10:09:13"
+      }
+    ]
+  },
+  "prices": {
+    "version": 1,
+    "createdAt": "2026-10-28T02:45:21+0100",
+    "priceGuides": [
+      {
+        "idProduct": 907617,
+        "idCategory": 51,
+        "avg": 0.11,
+        "low": 0.02,
+        "trend": 0.13,
+        "avg1": 0.11,
+        "avg7": 0.16,
+        "avg30": 0.11,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      {
+        "idProduct": 907621,
+        "idCategory": 51,
+        "avg": 0.5,
+        "low": 0.02,
+        "trend": 0.42,
+        "avg1": 0.39,
+        "avg7": 0.44,
+        "avg30": 0.42,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      {
+        "idProduct": 907736,
+        "idCategory": 51,
+        "avg": 0.09,
+        "low": 0.02,
+        "trend": 0.06,
+        "avg1": 0.06,
+        "avg7": 0.07,
+        "avg30": 0.09,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      {
+        "idProduct": 907738,
+        "idCategory": 51,
+        "avg": 9.2,
+        "low": 2.4,
+        "trend": 4.89,
+        "avg1": 5.6,
+        "avg7": 5.61,
+        "avg30": 6.78,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      {
+        "idProduct": 907754,
+        "idCategory": 51,
+        "avg": 17.82,
+        "low": 11,
+        "trend": 13.61,
+        "avg1": 13.45,
+        "avg7": 14.25,
+        "avg30": 15.36,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      }
+    ]
+  },
+  "cards": {
+    "30th-010": {
+      "category": "Pokemon",
+      "id": "30th-010",
+      "illustrator": "kodama",
+      "image": "https://assets.tcgdex.net/en/me/30th/010",
+      "localId": "010",
+      "name": "Ninetales",
+      "rarity": "Common",
+      "set": {
+        "cardCount": {
+          "official": 128,
+          "total": 158
+        },
+        "id": "30th",
+        "name": "30th Celebration"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "hp": 110,
+      "types": [
+        "Fire"
+      ],
+      "stage": "Stage1",
+      "attacks": [
+        {
+          "cost": [
+            "Fire"
+          ],
+          "name": "Flame Tail",
+          "damage": 60
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "retreat": 1,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2026-09-17T00:45:22+02:00",
+      "pricing": {
+        "cardmarket": null,
+        "tcgplayer": null
+      }
+    },
+    "30th-011": {
+      "category": "Pokemon",
+      "id": "30th-011",
+      "illustrator": "HYOGONOSUKE",
+      "image": "https://assets.tcgdex.net/en/me/30th/011",
+      "localId": "011",
+      "name": "Moltres",
+      "rarity": "Common",
+      "set": {
+        "cardCount": {
+          "official": 128,
+          "total": 158
+        },
+        "id": "30th",
+        "name": "30th Celebration"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "hp": 120,
+      "types": [
+        "Fire"
+      ],
+      "stage": "Basic",
+      "abilities": [
+        {
+          "type": "Ability",
+          "name": "Fiery Flapping",
+          "effect": "Once during your turn, if you have Articuno and Zapdos in play, you may use this Ability. Attach a Basic Fire Energy card from your hand to this Pokémon."
+        }
+      ],
+      "attacks": [
+        {
+          "cost": [
+            "Fire",
+            "Fire",
+            "Colorless"
+          ],
+          "name": "Fire Spin",
+          "effect": "Discard 2 Energy from this Pokémon.",
+          "damage": 130
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "retreat": 1,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2026-09-17T00:45:22+02:00",
+      "pricing": {
+        "cardmarket": null,
+        "tcgplayer": null
+      }
+    },
+    "30th-015": {
+      "category": "Pokemon",
+      "id": "30th-015",
+      "illustrator": "5ban Graphics",
+      "image": "https://assets.tcgdex.net/en/me/30th/015",
+      "localId": "015",
+      "name": "Fuecoco ex",
+      "rarity": "Double rare",
+      "set": {
+        "cardCount": {
+          "official": 128,
+          "total": 158
+        },
+        "id": "30th",
+        "name": "30th Celebration"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "hp": 210,
+      "types": [
+        "Fire"
+      ],
+      "stage": "Basic",
+      "suffix": "EX",
+      "attacks": [
+        {
+          "cost": [
+            "Fire"
+          ],
+          "name": "Singe",
+          "effect": "Your opponent's Active Pokémon is now Burned."
+        },
+        {
+          "cost": [
+            "Fire",
+            "Fire",
+            "Colorless"
+          ],
+          "name": "Cheerful Flame",
+          "effect": "This attack does 70 damage for each Prize card you have taken.",
+          "damage": "70×"
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "retreat": 2,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2026-09-17T00:45:22+02:00",
+      "pricing": {
+        "cardmarket": null,
+        "tcgplayer": null
+      }
+    }
+  }
+}

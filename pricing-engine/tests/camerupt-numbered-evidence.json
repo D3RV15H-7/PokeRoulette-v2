@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-10-31",
+  "note": "Identity evidence only. Historical prices in the external review are not imported. The mapping-review publisher reports extracting idProduct from each numbered Cardmarket listing; exact URLs and product IDs agree with the current Cardmarket catalogue.",
+  "mappingSource": "https://github.com/northproxy/pokemon-card-wishlist/blob/main/data/fixtures/primal-clash/mapping-review.csv",
+  "independentNumberedReferences": [
+    "https://limitlesstcg.com/cards/PRC/29",
+    "https://limitlesstcg.com/cards/en/prc/146"
+  ],
+  "cards": [
+    {
+      "cardId": "xy5-29",
+      "number": "29",
+      "printing": "regular artwork, Holo",
+      "productId": 273560,
+      "expansionId": 1585,
+      "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Singles/Primal-Clash/Camerupt-EX-PRC29"
+    },
+    {
+      "cardId": "xy5-146",
+      "number": "146",
+      "printing": "Full Art, Holo",
+      "productId": 273677,
+      "expansionId": 1585,
+      "cardmarketUrl": "https://www.cardmarket.com/en/Pokemon/Products/Singles/Primal-Clash/Camerupt-EX-PRC146"
+    }
+  ],
+  "sourceRows": [
+    "xy5-29,29,Camerupt-EX,Camerupt EX,https://www.cardmarket.com/en/Pokemon/Products/Singles/Primal-Clash/Camerupt-EX-PRC29,,273560,Camerupt EX [Tumbling Attack | Explosive Jet],339721,candidate,collector_number_and_direct_listing_product_id,\"Canonical card matched by collector number. Cardmarket product matched by direct id_product extracted from the individual listing page. Direct idProduct relationship validated; canonical_name='camerupt ex'; canonical_terms=['tumbling attack', 'explosive jet']; product_terms=['tumbling attack', 'explosive jet'].\",3.12,2.66,2026-07-26T02:44:32+0200",
+    "xy5-146,146,Camerupt-EX,Camerupt EX,https://www.cardmarket.com/en/Pokemon/Products/Singles/Primal-Clash/Camerupt-EX-PRC146,,273677,Camerupt EX [Tumbling Attack | Explosive Jet],339721,candidate,collector_number_and_direct_listing_product_id,\"Canonical card matched by collector number. Cardmarket product matched by direct id_product extracted from the individual listing page. Direct idProduct relationship validated; canonical_name='camerupt ex'; canonical_terms=['tumbling attack', 'explosive jet']; product_terms=['tumbling attack', 'explosive jet'].\",24.35,7.55,2026-07-26T02:44:32+0200"
+  ]
+}

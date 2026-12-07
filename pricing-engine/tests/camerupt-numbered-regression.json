@@ -1,0 +1,240 @@
+{
+  "cards": {
+    "xy5-29": {
+      "thirdParty": {
+        "cardmarket": 273560,
+        "tcgplayer": 95921
+      },
+      "hp": 180,
+      "rarity": "Ultra Rare",
+      "category": "Pokemon",
+      "stage": "Basic",
+      "id": "xy5-29",
+      "name": "Camerupt EX",
+      "localId": "29",
+      "set": {
+        "id": "xy5",
+        "name": "Primal Clash"
+      },
+      "abilities": [],
+      "attacks": [
+        {
+          "name": "Tumbling Attack"
+        },
+        {
+          "name": "Explosive Jet"
+        }
+      ]
+    },
+    "xy5-146": {
+      "thirdParty": {
+        "cardmarket": 273560,
+        "tcgplayer": 96044
+      },
+      "hp": 180,
+      "rarity": "Ultra Rare",
+      "category": "Pokemon",
+      "stage": "Basic",
+      "id": "xy5-146",
+      "name": "Camerupt EX",
+      "localId": "146",
+      "set": {
+        "id": "xy5",
+        "name": "Primal Clash"
+      },
+      "abilities": [],
+      "attacks": [
+        {
+          "name": "Tumbling Attack"
+        },
+        {
+          "name": "Explosive Jet"
+        }
+      ]
+    }
+  },
+  "identities": {
+    "schemaVersion": 1,
+    "source": "TCGdex cards-database",
+    "sourceUrl": "https://github.com/tcgdex/cards-database",
+    "sourceSha256": "166d86eee6d5a4a16c4066db7a0894174c3faba0a8c4661796562a21b68cf6f6",
+    "generatedAt": "2026-10-31T10:30:33.773032+00:00",
+    "cards": {
+      "xy5-29": {
+        "name": "Camerupt EX",
+        "setId": "xy5",
+        "number": "29",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 95921
+        }
+      },
+      "xy5-146": {
+        "name": "Camerupt EX",
+        "setId": "xy5",
+        "number": "146",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 96044
+        }
+      }
+    },
+    "parsedCards": 19256,
+    "skipped": 0
+  },
+  "metadata": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-10-31T10:30:47.661879+00:00",
+    "sourceSha256": "166d86eee6d5a4a16c4066db7a0894174c3faba0a8c4661796562a21b68cf6f6",
+    "cards": {
+      "xy5-29": {
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 95921
+        },
+        "hp": 180,
+        "rarity": "Ultra Rare",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy5-29",
+        "name": "Camerupt EX",
+        "localId": "29",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Tumbling Attack"
+          },
+          {
+            "name": "Explosive Jet"
+          }
+        ]
+      },
+      "xy5-146": {
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 96044
+        },
+        "hp": 180,
+        "rarity": "Ultra Rare",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy5-146",
+        "name": "Camerupt EX",
+        "localId": "146",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Tumbling Attack"
+          },
+          {
+            "name": "Explosive Jet"
+          }
+        ]
+      }
+    }
+  },
+  "names": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-10-31T10:30:47.661879+00:00",
+    "source": "PokemonTCG/pokemon-tcg-data English cards",
+    "sourceSha256": "3cfacced13de15b0f85d7351dada03db8d7180b2eb88320115775e19a92cdc8c",
+    "cards": {
+      "xy5-29": {
+        "name": "Camerupt-EX",
+        "number": "29",
+        "sourceId": "xy5-29",
+        "sourceSetId": "xy5",
+        "foilOnly": true,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json"
+      },
+      "xy5-146": {
+        "name": "Camerupt-EX",
+        "number": "146",
+        "sourceId": "xy5-146",
+        "sourceSetId": "xy5",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json"
+      }
+    },
+    "conflicts": [
+      "cel25cc-15",
+      "me55c-106",
+      "me55c-11",
+      "sv10.5b-60"
+    ]
+  },
+  "products": {
+    "version": 1,
+    "createdAt": "2026-10-30T13:18:51+0100",
+    "products": [
+      {
+        "idProduct": 273560,
+        "name": "Camerupt EX [Tumbling Attack | Explosive Jet]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 339721,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273677,
+        "name": "Camerupt EX [Tumbling Attack | Explosive Jet]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 339721,
+        "dateAdded": "0000-00-00 00:00:00"
+      }
+    ]
+  },
+  "prices": {
+    "version": 1,
+    "createdAt": "2026-10-31T02:42:33+0100",
+    "priceGuides": [
+      {
+        "idProduct": 273560,
+        "idCategory": 51,
+        "avg": 3.89,
+        "low": 0.99,
+        "trend": 3.97,
+        "avg1": 4.85,
+        "avg7": 3.85,
+        "avg30": 3.34,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 3.28,
+        "avg1-holo": 6,
+        "avg7-holo": 3.17,
+        "avg30-holo": 2.66
+      },
+      {
+        "idProduct": 273677,
+        "idCategory": 51,
+        "avg": 36.48,
+        "low": 8,
+        "trend": 29.93,
+        "avg1": 22.99,
+        "avg7": 25.11,
+        "avg30": 25.63,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 8.74,
+        "avg1-holo": 9.75,
+        "avg7-holo": 8.72,
+        "avg30-holo": 7.55
+      }
+    ]
+  }
+}
