@@ -117,10 +117,20 @@ def name_key(value):
     return re.sub(r'[\s‐‑–—-]+', ' ', v).strip()
 
 def descriptor_key(name, number):
-    # Remove only documented marketplace descriptors, preserving gameplay names.
     v = name_key(name)
     n = norm(number).split('/')[0]
-    m = re.search(r'\s*\((\d+)\)
+    m = re.search(r'\s*\((\d+)\)$', v)
+    if m and n.isdigit() and int(m.group(1)) == int(n):
+        v = v[:m.start()]
+    v = re.sub(r'\s*\((?:secret|prime|special)\)$', '', v)
+    if re.search(r'\s+' + re.escape(n) + r'/\d+$', v):
+        v = re.sub(r'\s+\d+/\d+$', '', v)
+    v = re.sub(r'^nidoran\s+(?:f|female)$', 'nidoran female', v)
+    v = re.sub(r'^nidoran\s+(?:m|male)$', 'nidoran male', v)
+    v = re.sub(r'\s*(?:◇| prism star)$', ' prism star', v)
+    return v.strip()
+
+def normalized_key(name, number, sid):
     return name_key(name), number_key(number, sid)
 
 
