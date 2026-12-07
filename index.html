@@ -23026,6 +23026,17 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
   }
 }
 </style>
+
+<!-- v446: remove baked-in neutral checkerboard from shared Trick or Trade symbol only. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<filter id="v446-trick-symbol-alpha" color-interpolation-filters="sRGB">
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 -2 0 1"/>
+<feComponentTransfer><feFuncA type="linear" slope="8" intercept="-3.2"/></feComponentTransfer>
+<feComposite in="SourceGraphic" operator="in"/>
+</filter></defs></svg>
+<style id="v446-trick-symbol-cleanup">
+img[src*="Trick-or-Trade-symbol.png" i] { filter:url(#v446-trick-symbol-alpha)!important; }
+</style>
 </body>
 </html>
 
