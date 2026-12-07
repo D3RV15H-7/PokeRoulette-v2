@@ -62,3 +62,54 @@ jobs:
           git commit -m 'Update read-only catalogue audit'
           git pull --rebase origin main
           git push origin HEAD:main
+  prepare:
+    needs: audit
+    if: github.ref == 'refs/heads/feature/pricing-engine-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract version-controlled engine
+        run: |
+          mkdir -p _app
+          unzip -oq PokeRoulette_v275_Rarity_Enrichment_Setup.zip -d _app
+          mkdir -p pricing-engine
+          cp -R _app/scripts _app/tests pricing-engine/
+          cp scripts/development-fallback.mjs pricing-engine/scripts/
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('pricing-engine/scripts/update-prices.mjs')
+          s=p.read_text()
+          old="import {applyVerifiedProviderFallback} from './verified-provider-fallback.mjs';"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\nimport {applyDevelopmentFallback} from './development-fallback.mjs';")
+          old=" record=applyVerifiedProviderFallback(record,originalCard,now);"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n record=applyDevelopmentFallback(record,originalCard,now,directData?.developmentMapping,policy|| (card._identityMapRejected ? {kind:'conflict'} : null));")
+          old="  snapshot=await buildSnapshot({previous,manifest,directData,directError,"
+          assert s.count(old)==1
+          s=s.replace(old,"  if(directData && process.env.POKEROULETTE_DEVELOPMENT_MAP){\n   const map=await readJson(process.env.POKEROULETTE_DEVELOPMENT_MAP);\n   if(map?.schemaVersion!==1 || !map.mappings)throw new Error('Invalid development map');\n   directData.developmentMapping=map;\n  }\n"+old)
+          p.write_text(s)
+          PY
+          cp -R pricing-engine/scripts/. _app/scripts/
+          cp -R pricing-engine/tests/. _app/tests/
+      - name: Run existing regression tests
+        working-directory: _app
+        run: |
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Commit extracted engine to development branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add pricing-engine
+          git diff --cached --quiet && exit 0
+          git commit -m 'Extract v275 pricing engine and integrate guarded development fallback'
+          git push origin HEAD:feature/pricing-engine-v2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: development-pricing-engine-source
+          path: pricing-engine/
