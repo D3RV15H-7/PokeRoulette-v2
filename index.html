@@ -14032,6 +14032,25 @@ function pokerouletteCodeSymbolUri(code) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="9" fill="#050505" stroke="#ffffff" stroke-width="4"/><rect x="8" y="8" width="104" height="54" rx="5" fill="none" stroke="#ffffff" stroke-width="2"/><text x="60" y="47" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" text-anchor="middle" textLength="91" lengthAdjust="spacingAndGlyphs">${safe}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
+// v447: remove neutral checkerboard pixels from the actual seasonal bitmap.
+function cleanTrickOrTradeSymbol(image) {
+  if (image.src.startsWith('data:')) return;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(image,0,0);
+    const pixels = ctx.getImageData(0,0,canvas.width,canvas.height);
+    const d = pixels.data;
+    for (let i=0;i<d.length;i+=4) {
+      const hi=Math.max(d[i],d[i+1],d[i+2]), lo=Math.min(d[i],d[i+1],d[i+2]);
+      if (lo>=105 && hi-lo<=28) d[i+3]=0;
+      else if (lo>=85 && hi-lo<45) d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(hi-lo-15)/30)));
+    }
+    ctx.putImageData(pixels,0,0);
+    image.src=canvas.toDataURL('image/png');
+  } catch (error) { console.warn('Trick or Trade symbol cleanup failed',error); }
+}
 function attachSetSymbol(slot, set) {
   if (!slot) return;
   const image = slot.querySelector('.tcg-set-symbol-image');
@@ -14079,8 +14098,9 @@ function attachSetSymbol(slot, set) {
   image.onload = () => {
     if (!image.naturalWidth || !image.naturalHeight) { image.onerror(); return; }
     if (transparentBlend) keyOutLightBackground(image);
+    if (source.includes('Trick-or-Trade-symbol.png')) cleanTrickOrTradeSymbol(image);
   };
-  image.src = source.startsWith('data:') ? source : `${source}?v=309`;
+  image.src = source.startsWith('data:') ? source : `${source}?v=${source.includes('Trick-or-Trade-symbol.png') ? 447 : 309}`;
 }
 
 // Repaint the existing tiles when Firebase ownership arrives; don't re-fetch
@@ -23027,16 +23047,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 }
 </style>
 
-<!-- v446: remove baked-in neutral checkerboard from shared Trick or Trade symbol only. -->
-<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs>
-<filter id="v446-trick-symbol-alpha" color-interpolation-filters="sRGB">
-<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 -2 0 1"/>
-<feComponentTransfer><feFuncA type="linear" slope="8" intercept="-3.2"/></feComponentTransfer>
-<feComposite in="SourceGraphic" operator="in"/>
-</filter></defs></svg>
-<style id="v446-trick-symbol-cleanup">
-img[src*="Trick-or-Trade-symbol.png" i] { filter:url(#v446-trick-symbol-alpha)!important; }
-</style>
+
 </body>
 </html>
 
