@@ -6720,8 +6720,20 @@ function getVerifiedTrickOrTradeCosmosPrinting(card) {
       sharedPriceCanonicalNumber(card.number ?? card.localId) !== sharedPriceCanonicalNumber(entry.number)) return null;
   return normaliseNamedPrinting({type:'holo', foil:'cosmos', stamp:['trick-or-trade']});
 }
+const HOLIDAY_CALENDAR_FOILS = Object.freeze({"hc22-283285":"cosmos","hc22-283287":"cosmos","hc22-283289":"","hc22-283290":"","hc22-283291":"cosmos","hc22-283292":"cosmos","hc22-283298":"","hc22-283301":"cosmos","hc23-514447":"","hc23-514441":"","hc23-514442":"","hc23-514443":"cosmos","hc23-514446":"cosmos","hc23-514448":"cosmos","hc23-514444":"cosmos","hc23-514445":"cosmos","hc24-565449":"cosmos","hc24-579994":"","hc24-565448":"cosmos","hc24-565438":"cosmos","hc24-565439":"cosmos","hc24-565431":"","hc24-565434":"cosmos","hc24-565437":"","hc25-650942":"cosmos","hc25-650960":"","hc25-650961":"cosmos","hc25-650941":"cosmos","hc25-650959":"cosmos","hc25-650951":"cosmos","hc25-650958":"","hc25-650957":""});
+function getVerifiedHolidayCalendarPrinting(card) {
+  const entry = getSupplementalPromoCard(card);
+  if (!entry || !Object.hasOwn(HOLIDAY_CALENDAR_FOILS, entry.id) ||
+      sharedPriceCanonicalNumber(card.number ?? card.localId) !== sharedPriceCanonicalNumber(entry.number)) return null;
+  return normaliseNamedPrinting({type:'holo', foil:HOLIDAY_CALENDAR_FOILS[entry.id], stamp:['snowflake']});
+}
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
+  const calendarPrinting = getVerifiedHolidayCalendarPrinting(card);
+  if (calendarPrinting) {
+    const label = (calendarPrinting.foil === 'cosmos' ? 'Cosmos Holo' : 'Holo') + ' · Stamp (Snowflake)';
+    return [{key:'standard', label, printing:calendarPrinting, requiresExactBaseQuote:true}];
+  }
   const trickOrTradeCosmos = getVerifiedTrickOrTradeCosmosPrinting(card);
   if (trickOrTradeCosmos) {
     return [{key:'standard', label:'Cosmos Holo', printing:trickOrTradeCosmos, requiresExactBaseQuote:true}];
@@ -6890,7 +6902,7 @@ function isExcludedJumboVariantOption(option) {
 function getAvailableSetCardVariants(card) {
   let definitions = getNamedCardVariantDefinitions(card).filter(option => !isExcludedJumboVariantOption(option));
   // Stale generic variant flags are not evidence of a second seasonal printing.
-  if (getVerifiedTrickOrTradeCosmosPrinting(card)) return definitions;
+  if (getVerifiedTrickOrTradeCosmosPrinting(card) || getVerifiedHolidayCalendarPrinting(card)) return definitions;
   const isRebelButterfree = /butterfree/i.test(String(card?.name || '')) &&
     /^(?:0*3)$/i.test(String(card?.localId || card?.number || '').replace(/^0+/, '') || '0') &&
     (/swsh2/i.test(String(card?.id || '')) || /rebel clash/i.test(String(activeTcgSet?.name || '')));
