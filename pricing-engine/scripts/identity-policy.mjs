@@ -7,6 +7,13 @@ const cache=new WeakMap();
 // Product page: https://www.cardmarket.com/en/Pokemon/Products/Singles/Generations/Pikachu-V2-GENRC29
 // Independent product-number corroboration: https://recollectibles.de/products/pikachu-gen-rc29-ultra-rare-englisch
 export const CORRECTIONS={
+ // These 25th-anniversary reprints have separate Cardmarket products from
+ // regular CEL 002/010. Match the catalogue's move signature as well as the
+ // app identity; use the verified stamped printing and current guide Trend.
+ // https://www.cardmarket.com/en/Pokemon/Products/Singles/Celebrations/Reshiram-V2
+ 'cel25cc-CC020':{name:'Reshiram',setId:'cel25cc',number:'CC020',productId:576790,expansionId:4347,finish:'holo',catalogueName:'Reshiram [Outrage | Blue Flare]',basePrinting:{stamp:['25th-celebration']}},
+ // https://www.cardmarket.com/en/Pokemon/Products/Singles/Celebrations/Zekrom-V2
+ 'cel25cc-CC021':{name:'Zekrom',setId:'cel25cc',number:'CC021',productId:576791,expansionId:4347,finish:'holo',catalogueName:'Zekrom [Outrage | Bolt Strike]',basePrinting:{stamp:['25th-celebration']}},
  // Separate numbered Cardmarket listings: PRC29 and PRC146. The upstream
  // source currently assigns 273560 to both; neither guide bucket identifies
  // the Full Art. Evidence: tests/camerupt-numbered-evidence.json.
@@ -77,7 +84,7 @@ export function identityPolicy(card,data){
  }
  if(p.kind==='corrected'){
   const product=data?.catalogue.get(p.productId);
-  if(card.set?.id!==p.setId||normalNumber(card.localId||card.number)!==normalNumber(p.number)||clean(card.name)!==clean(p.name)||product?.idExpansion!==p.expansionId||clean(product.name.replace(/\s*\[[^\]]+\]\s*$/,''))!==clean(p.name))return {...p,kind:'conflict'};
+  if(card.set?.id!==p.setId||normalNumber(card.localId||card.number)!==normalNumber(p.number)||clean(card.name)!==clean(p.name)||product?.idExpansion!==p.expansionId||(p.catalogueName&&clean(product.name)!==clean(p.catalogueName))||clean(product.name.replace(/\s*\[[^\]]+\]\s*$/,''))!==clean(p.name))return {...p,kind:'conflict'};
  }
  return p;
 }
