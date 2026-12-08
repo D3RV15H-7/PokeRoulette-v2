@@ -6712,8 +6712,20 @@ function getAuditedStampedBasePrintings(card){
     sharedPriceCanonicalNumber(card.number||card.localId)!==sharedPriceCanonicalNumber(row.number))return [];
   return row.printings.map(p=>({...p,stamp:[...p.stamp]}));
 }
+// Trick or Trade's checked 2024 checklist has one physical print per card.
+// All ten holo entries use Cosmos foil, even before the price feed loads.
+function getVerifiedTrickOrTradeCosmosPrinting(card) {
+  const entry = getSupplementalPromoCard(card);
+  if (entry?.setId !== 'tot24' || entry.finish !== 'holo' ||
+      sharedPriceCanonicalNumber(card.number ?? card.localId) !== sharedPriceCanonicalNumber(entry.number)) return null;
+  return normaliseNamedPrinting({type:'holo', foil:'cosmos', stamp:['trick-or-trade']});
+}
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
+  const trickOrTradeCosmos = getVerifiedTrickOrTradeCosmosPrinting(card);
+  if (trickOrTradeCosmos) {
+    return [{key:'standard', label:'Cosmos Holo', printing:trickOrTradeCosmos, requiresExactBaseQuote:true}];
+  }
   const verifiedSve = getScarletVioletEnergyVariantDefinitions(card);
   if (verifiedSve) return verifiedSve;
   // SVE card identifiers include later product-distributed printings (e.g. 151 or
@@ -6877,6 +6889,8 @@ function isExcludedJumboVariantOption(option) {
 }
 function getAvailableSetCardVariants(card) {
   let definitions = getNamedCardVariantDefinitions(card).filter(option => !isExcludedJumboVariantOption(option));
+  // Stale generic variant flags are not evidence of a second seasonal printing.
+  if (getVerifiedTrickOrTradeCosmosPrinting(card)) return definitions;
   const isRebelButterfree = /butterfree/i.test(String(card?.name || '')) &&
     /^(?:0*3)$/i.test(String(card?.localId || card?.number || '').replace(/^0+/, '') || '0') &&
     (/swsh2/i.test(String(card?.id || '')) || /rebel clash/i.test(String(activeTcgSet?.name || '')));
