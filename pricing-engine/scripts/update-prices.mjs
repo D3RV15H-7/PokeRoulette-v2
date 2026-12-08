@@ -96,11 +96,15 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  const briefs=catalogue.filter(c=>c?.id&&c.name&&!/^(?:[ab]\d|p-[ab]-)/i.test(c.id));
  const releaseNameCounts=new Map();for(const brief of briefs)if(brief.id.startsWith('30th-'))releaseNameCounts.set(clean(brief.name),(releaseNameCounts.get(clean(brief.name))||0)+1);
  const cards=validSnapshot(previous)?{...previous.cards}:{};
+ const invalidatedQuotes=new Set();
  // Invalidate suspect saved quotes before network requests so a failed
  // refresh cannot resurrect them from the checkpoint or published snapshot.
  for(const [id,old] of Object.entries(cards)){
   const c={id,name:old.name,localId:old.number,set:{id:old.setId}};
-  if(identityPolicy(c,directData)||(directData?.updated&&hydrateCardmarketIdentity(c,directData)._identityMapRejected))cards[id]={...priceRecord(c,null,now,directData),lastAttemptAt:old.lastAttemptAt};
+  if(identityPolicy(c,directData)||(directData?.updated&&hydrateCardmarketIdentity(c,directData)._identityMapRejected)){
+   cards[id]={...priceRecord(c,null,now,directData),lastAttemptAt:old.lastAttemptAt};
+   if(old.quote&&!cards[id].quote)invalidatedQuotes.add(id);
+  }
  }
  const snapshot={schemaVersion:1,generatedAt:now,status:'building',provider:'TCGdex + Cardmarket daily extracts',cardmarketExtract:directData?{updated:directData.updated}:null,pricingModelVersion:PRICING_MODEL_VERSION,marketplaceMappingVersion:324,diagnostics:{failedRequests:[],unpriced:[],cardmarketExtract:{available:!!directData,error:directError}},sets:setMetadata(sets,manifest),cards,fx:previous?.fx||null,
   summary:{catalogueCards:briefs.length,requested:0,succeeded:0,failed:0,reused:0,priced:0,unpriced:0,retained:0,pending:0}};
@@ -135,7 +139,9 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
   if(record.quote?.via!=='Cardmarket daily extract'||record.retained||record.printingQuotes.some(r=>!r.quote))continue;
   cards[brief.id]=record;summary.bulkCardmarketRefreshed++;
  }
- const pending=briefs.filter(brief=>{const old=cards[brief.id];if(old?.lastAttemptAt&&!old.error&&(!directData||(old.cardmarketExtractChecked===directData.updated&&old.identityMapVersion===(directData.identities?.sourceSha256||null)))&&(old.pricingModelVersion===PRICING_MODEL_VERSION||(!directData&&old.quote))&&day(old.lastAttemptAt)===day(now)){summary.reused++;return false;}return true;});
+ // A cache invalidation is not a provider attempt. Fetch the full card if
+ // the bulk Cardmarket pass did not restore its price.
+ const pending=briefs.filter(brief=>{const old=cards[brief.id];if(invalidatedQuotes.has(brief.id)&&!old?.quote)return true;if(old?.lastAttemptAt&&!old.error&&(!directData||(old.cardmarketExtractChecked===directData.updated&&old.identityMapVersion===(directData.identities?.sourceSha256||null)))&&(old.pricingModelVersion===PRICING_MODEL_VERSION||(!directData&&old.quote))&&day(old.lastAttemptAt)===day(now)){summary.reused++;return false;}return true;});
  // First fetch new cards; an interrupted initial build can resume next run.
  pending.sort((a,b)=>Number(!!cards[a.id])-Number(!!cards[b.id])||String(cards[a.id]?.checkedAt||'').localeCompare(String(cards[b.id]?.checkedAt||'')));
  let next=0,completedSinceCheckpoint=0;
