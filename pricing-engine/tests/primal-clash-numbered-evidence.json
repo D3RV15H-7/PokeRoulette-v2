@@ -1,0 +1,142 @@
+{
+  "mappingEvidenceUrl": "https://github.com/northproxy/pokemon-card-wishlist/blob/main/data/fixtures/primal-clash/mapping-review.csv",
+  "accepted": [
+    {
+      "cardId": "xy5-24",
+      "productId": 273555,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-26",
+      "productId": 273557,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-29",
+      "productId": 273560,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-37",
+      "productId": 273568,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-38",
+      "productId": 273569,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-41",
+      "productId": 273572,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-52",
+      "productId": 273583,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-60",
+      "productId": 273591,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-64",
+      "productId": 273595,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-69",
+      "productId": 273600,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-71",
+      "productId": 273602,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-81",
+      "productId": 273612,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-91",
+      "productId": 273622,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-97",
+      "productId": 273628,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-104",
+      "productId": 273635,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-117",
+      "productId": 273648,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-121",
+      "productId": 273652,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-124",
+      "productId": 273655,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-134",
+      "productId": 273665,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-142",
+      "productId": 273673,
+      "finish": "normal"
+    },
+    {
+      "cardId": "xy5-146",
+      "productId": 273677,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-147",
+      "productId": 273678,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-152",
+      "productId": 273683,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-157",
+      "productId": 273688,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-159",
+      "productId": 273690,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-160",
+      "productId": 273691,
+      "finish": "holo"
+    },
+    {
+      "cardId": "xy5-164",
+      "productId": 273695,
+      "finish": "holo"
+    }
+  ],
+  "sourceMethod": "direct numbered listing product ID extraction, independently revalidated against the current catalogue",
+  "date": "2026-10-31"
+}

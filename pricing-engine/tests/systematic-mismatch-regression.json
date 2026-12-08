@@ -1,0 +1,1937 @@
+{
+  "live": {
+    "base3-16": {
+      "category": "Pokemon",
+      "id": "base3-16",
+      "illustrator": "Kagemaru Himeno",
+      "image": "https://assets.tcgdex.net/en/base/base3/16",
+      "localId": "16",
+      "name": "Aerodactyl",
+      "rarity": "Rare",
+      "set": {
+        "cardCount": {
+          "official": 62,
+          "total": 62
+        },
+        "id": "base3",
+        "logo": "https://assets.tcgdex.net/en/base/base3/logo",
+        "name": "Fossil",
+        "symbol": "https://assets.tcgdex.net/univ/base/base3/symbol"
+      },
+      "variants": {
+        "firstEdition": true,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "foil": "galaxy",
+          "thirdParty": {
+            "cardmarket": 273862,
+            "tcgplayer": 106526
+          },
+          "variantId": "4liram37qwxxpcj21gcs9m",
+          "pricing": {
+            "cardmarket": {
+              "updated": "2026-10-30T22:54:33.166Z",
+              "unit": "EUR",
+              "idProduct": 273862,
+              "avg": 41.97,
+              "low": 6.99,
+              "trend": 50.34,
+              "avg1": 27.72,
+              "avg7": 36.04,
+              "avg30": 42.95,
+              "avg-holo": null,
+              "low-holo": null,
+              "trend-holo": 20.44,
+              "avg1-holo": 17.25,
+              "avg7-holo": 24.69,
+              "avg30-holo": 16.04
+            },
+            "tcgplayer": {
+              "unit": "USD",
+              "updated": "2026-10-14T22:54:34.477Z",
+              "1st-edition": {
+                "productId": 106526,
+                "lowPrice": 10.51,
+                "midPrice": 26.11,
+                "highPrice": 308.96,
+                "marketPrice": 26.05,
+                "directLowPrice": null
+              },
+              "unlimited": {
+                "productId": 106526,
+                "lowPrice": 3.99,
+                "midPrice": 6.85,
+                "highPrice": 95.96,
+                "marketPrice": 7.97,
+                "directLowPrice": null
+              }
+            }
+          }
+        },
+        {
+          "type": "normal",
+          "size": "standard",
+          "stamp": [
+            "1st-edition"
+          ],
+          "foil": "galaxy",
+          "thirdParty": {
+            "cardmarket": 273862,
+            "tcgplayer": 106526
+          },
+          "variantId": "riiya83ugrmyblv79w0lex10n7b7wxt9v",
+          "pricing": {
+            "cardmarket": {
+              "updated": "2026-10-30T22:54:33.166Z",
+              "unit": "EUR",
+              "idProduct": 273862,
+              "avg": 41.97,
+              "low": 6.99,
+              "trend": 50.34,
+              "avg1": 27.72,
+              "avg7": 36.04,
+              "avg30": 42.95,
+              "avg-holo": null,
+              "low-holo": null,
+              "trend-holo": 20.44,
+              "avg1-holo": 17.25,
+              "avg7-holo": 24.69,
+              "avg30-holo": 16.04
+            },
+            "tcgplayer": {
+              "unit": "USD",
+              "updated": "2026-10-14T22:54:34.477Z",
+              "1st-edition": {
+                "productId": 106526,
+                "lowPrice": 10.51,
+                "midPrice": 26.11,
+                "highPrice": 308.96,
+                "marketPrice": 26.05,
+                "directLowPrice": null
+              },
+              "unlimited": {
+                "productId": 106526,
+                "lowPrice": 3.99,
+                "midPrice": 6.85,
+                "highPrice": 95.96,
+                "marketPrice": 7.97,
+                "directLowPrice": null
+              }
+            }
+          }
+        },
+        {
+          "type": "normal",
+          "subtype": "1999-2000-copyright",
+          "size": "standard",
+          "variantId": "qi4g3e7tzbkcyhfflvx7zmvunxwjcq3pvp"
+        }
+      ],
+      "dexId": [
+        142
+      ],
+      "hp": 60,
+      "types": [
+        "Fighting"
+      ],
+      "description": "A ferocious prehistoric Pokémon that goes for the enemy's throat with its serrated saw-like fangs.",
+      "stage": "Stage1",
+      "abilities": [
+        {
+          "type": "Pokemon Power",
+          "name": "Prehistoric Power",
+          "effect": "No more Evolution cards can be played. This power stops working while Aerodactyl is Asleep, Confused, or Paralyzed."
+        }
+      ],
+      "attacks": [
+        {
+          "cost": [
+            "Colorless",
+            "Colorless",
+            "Colorless"
+          ],
+          "name": "Wing Attack",
+          "damage": 30
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Grass",
+          "value": "×2"
+        }
+      ],
+      "resistances": [
+        {
+          "type": "Fighting",
+          "value": "-30"
+        }
+      ],
+      "retreat": 2,
+      "legal": {
+        "standard": false,
+        "expanded": false
+      },
+      "updated": "2026-08-19T20:52:03Z",
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-10-30T22:54:33.166Z",
+          "unit": "EUR",
+          "idProduct": 273862,
+          "avg": 41.97,
+          "low": 6.99,
+          "trend": 50.34,
+          "avg1": 27.72,
+          "avg7": 36.04,
+          "avg30": 42.95,
+          "avg-holo": null,
+          "low-holo": null,
+          "trend-holo": 20.44,
+          "avg1-holo": 17.25,
+          "avg7-holo": 24.69,
+          "avg30-holo": 16.04
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-10-14T22:54:34.477Z",
+          "1st-edition": {
+            "productId": 106526,
+            "lowPrice": 10.51,
+            "midPrice": 26.11,
+            "highPrice": 308.96,
+            "marketPrice": 26.05,
+            "directLowPrice": null
+          },
+          "unlimited": {
+            "productId": 106526,
+            "lowPrice": 3.99,
+            "midPrice": 6.85,
+            "highPrice": 95.96,
+            "marketPrice": 7.97,
+            "directLowPrice": null
+          }
+        }
+      }
+    },
+    "neo2-33": {
+      "category": "Pokemon",
+      "id": "neo2-33",
+      "illustrator": "CR CG gangs",
+      "image": "https://assets.tcgdex.net/en/neo/neo2/33",
+      "localId": "33",
+      "name": "Unown [A]",
+      "rarity": "Rare",
+      "set": {
+        "cardCount": {
+          "official": 75,
+          "total": 75
+        },
+        "id": "neo2",
+        "logo": "https://assets.tcgdex.net/en/neo/neo2/logo",
+        "name": "Neo Discovery",
+        "symbol": "https://assets.tcgdex.net/univ/neo/neo2/symbol"
+      },
+      "variants": {
+        "firstEdition": true,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "thirdParty": {
+            "cardmarket": 274525,
+            "tcgplayer": 90197
+          },
+          "variantId": "endfynwn4n10gzq",
+          "pricing": {
+            "cardmarket": {
+              "updated": "2026-10-30T22:54:33.145Z",
+              "unit": "EUR",
+              "idProduct": 274525,
+              "avg": 14.23,
+              "low": 1,
+              "trend": 5.12,
+              "avg1": 7.45,
+              "avg7": 6.57,
+              "avg30": 12.67,
+              "avg-holo": null,
+              "low-holo": null,
+              "trend-holo": 7.83,
+              "avg1-holo": 3.99,
+              "avg7-holo": 9.32,
+              "avg30-holo": 6.76
+            },
+            "tcgplayer": {
+              "unit": "USD",
+              "updated": "2026-10-14T22:54:36.138Z",
+              "1st-edition": {
+                "productId": 90197,
+                "lowPrice": 13,
+                "midPrice": 17.1,
+                "highPrice": 223.48,
+                "marketPrice": 20.24,
+                "directLowPrice": null
+              },
+              "unlimited": {
+                "productId": 90197,
+                "lowPrice": 7.37,
+                "midPrice": 11.15,
+                "highPrice": 79.62,
+                "marketPrice": 9.58,
+                "directLowPrice": null
+              }
+            }
+          }
+        },
+        {
+          "type": "normal",
+          "size": "standard",
+          "stamp": [
+            "1st-edition"
+          ],
+          "thirdParty": {
+            "cardmarket": 274525,
+            "tcgplayer": 90197
+          },
+          "variantId": "2fnyg4g532wu2uft0spaa3eefrz",
+          "pricing": {
+            "cardmarket": {
+              "updated": "2026-10-30T22:54:33.145Z",
+              "unit": "EUR",
+              "idProduct": 274525,
+              "avg": 14.23,
+              "low": 1,
+              "trend": 5.12,
+              "avg1": 7.45,
+              "avg7": 6.57,
+              "avg30": 12.67,
+              "avg-holo": null,
+              "low-holo": null,
+              "trend-holo": 7.83,
+              "avg1-holo": 3.99,
+              "avg7-holo": 9.32,
+              "avg30-holo": 6.76
+            },
+            "tcgplayer": {
+              "unit": "USD",
+              "updated": "2026-10-14T22:54:36.138Z",
+              "1st-edition": {
+                "productId": 90197,
+                "lowPrice": 13,
+                "midPrice": 17.1,
+                "highPrice": 223.48,
+                "marketPrice": 20.24,
+                "directLowPrice": null
+              },
+              "unlimited": {
+                "productId": 90197,
+                "lowPrice": 7.37,
+                "midPrice": 11.15,
+                "highPrice": 79.62,
+                "marketPrice": 9.58,
+                "directLowPrice": null
+              }
+            }
+          }
+        }
+      ],
+      "dexId": [
+        201
+      ],
+      "hp": 40,
+      "types": [
+        "Psychic"
+      ],
+      "description": "Their shapes look like hieroglyphs on ancient tablets. It is said that the two are somehow related.",
+      "stage": "Basic",
+      "abilities": [
+        {
+          "type": "Pokemon Power",
+          "name": "Anger",
+          "effect": "Whenever 1 of your Pokémon with Unown in its name uses its Hidden Power attack, that attack does 10 more damage for each damage counter on Unown A. If you have more than 1 Unown A in play, use only 1 Anger for each attack."
+        }
+      ],
+      "attacks": [
+        {
+          "cost": [
+            "Psychic"
+          ],
+          "name": "Hidden Power",
+          "damage": 10
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Psychic",
+          "value": "×2"
+        }
+      ],
+      "retreat": 1,
+      "legal": {
+        "standard": false,
+        "expanded": false
+      },
+      "updated": "2026-08-11T23:59:19+01:00",
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-10-30T22:54:33.145Z",
+          "unit": "EUR",
+          "idProduct": 274525,
+          "avg": 14.23,
+          "low": 1,
+          "trend": 5.12,
+          "avg1": 7.45,
+          "avg7": 6.57,
+          "avg30": 12.67,
+          "avg-holo": null,
+          "low-holo": null,
+          "trend-holo": 7.83,
+          "avg1-holo": 3.99,
+          "avg7-holo": 9.32,
+          "avg30-holo": 6.76
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-10-14T22:54:36.138Z",
+          "1st-edition": {
+            "productId": 90197,
+            "lowPrice": 13,
+            "midPrice": 17.1,
+            "highPrice": 223.48,
+            "marketPrice": 20.24,
+            "directLowPrice": null
+          },
+          "unlimited": {
+            "productId": 90197,
+            "lowPrice": 7.37,
+            "midPrice": 11.15,
+            "highPrice": 79.62,
+            "marketPrice": 9.58,
+            "directLowPrice": null
+          }
+        }
+      }
+    },
+    "xy5-24": {
+      "category": "Pokemon",
+      "id": "xy5-24",
+      "illustrator": "Kagemaru Himeno",
+      "image": "https://assets.tcgdex.net/en/xy/xy5/24",
+      "localId": "24",
+      "name": "Magcargo",
+      "rarity": "Rare",
+      "set": {
+        "cardCount": {
+          "official": 160,
+          "total": 164
+        },
+        "id": "xy5",
+        "logo": "https://assets.tcgdex.net/en/xy/xy5/logo",
+        "name": "Primal Clash",
+        "symbol": "https://assets.tcgdex.net/univ/xy/xy5/symbol"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "dexId": [
+        219
+      ],
+      "hp": 110,
+      "types": [
+        "Fire"
+      ],
+      "evolveFrom": "Slugma",
+      "description": "Its body is as hot as lava and is always billowing. Flames will occasionally burst from its shell.",
+      "stage": "Stage1",
+      "abilities": [
+        {
+          "type": "Ancient Trait",
+          "name": "Ω Barrier",
+          "effect": "Whenever your opponent plays a Trainer card (excluding Pokémon Tools and Stadium cards), prevent all effects of that card done to this Pokémon."
+        }
+      ],
+      "attacks": [
+        {
+          "cost": [
+            "Fire",
+            "Colorless"
+          ],
+          "name": "Ram",
+          "damage": 30
+        },
+        {
+          "cost": [
+            "Fire",
+            "Colorless",
+            "Colorless"
+          ],
+          "name": "Indomitable Blaze",
+          "effect": "If your opponent's Active Pokémon is a Pokémon-EX, this attack does 60 more damage.",
+          "damage": "60+"
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "retreat": 3,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2026-05-27T21:48:55+01:00",
+      "thirdParty": {
+        "cardmarket": 273554,
+        "tcgplayer": 95908
+      },
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-10-30T22:54:33.139Z",
+          "unit": "EUR",
+          "idProduct": 273554,
+          "avg": 0.28,
+          "low": 0.05,
+          "trend": 0.42,
+          "avg1": 0.34,
+          "avg7": 0.58,
+          "avg30": 0.37,
+          "avg-holo": 2,
+          "low-holo": 0.25,
+          "trend-holo": 1.28,
+          "avg1-holo": 2,
+          "avg7-holo": 1.06,
+          "avg30-holo": 0.65
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-10-14T22:54:55.382Z",
+          "normal": {
+            "productId": 95908,
+            "lowPrice": 0.5,
+            "midPrice": 0.92,
+            "highPrice": 16.88,
+            "marketPrice": 0.9,
+            "directLowPrice": 2.55
+          },
+          "reverse-holofoil": {
+            "productId": 95908,
+            "lowPrice": 1,
+            "midPrice": 2.28,
+            "highPrice": 25.66,
+            "marketPrice": 2.28,
+            "directLowPrice": 2.75
+          }
+        }
+      }
+    },
+    "xy5-26": {
+      "category": "Pokemon",
+      "id": "xy5-26",
+      "illustrator": "5ban Graphics",
+      "image": "https://assets.tcgdex.net/en/xy/xy5/26",
+      "localId": "26",
+      "name": "Torchic",
+      "rarity": "Uncommon",
+      "set": {
+        "cardCount": {
+          "official": 160,
+          "total": 164
+        },
+        "id": "xy5",
+        "logo": "https://assets.tcgdex.net/en/xy/xy5/logo",
+        "name": "Primal Clash",
+        "symbol": "https://assets.tcgdex.net/univ/xy/xy5/symbol"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "dexId": [
+        255
+      ],
+      "hp": 50,
+      "types": [
+        "Fire"
+      ],
+      "description": "A fire burns inside, so it feels very warm to hug. It launches fireballs of 1,800 degrees Fahrenheit.",
+      "stage": "Basic",
+      "abilities": [
+        {
+          "type": "Ancient Trait",
+          "name": "Ω Barrage",
+          "effect": "This Pokémon may attack twice a turn. (If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.)"
+        }
+      ],
+      "attacks": [
+        {
+          "cost": [
+            "Fire"
+          ],
+          "name": "Flare Bonus",
+          "effect": "Discard a Fire Energy card from your hand. If you do, draw 2 cards."
+        },
+        {
+          "cost": [
+            "Fire"
+          ],
+          "name": "Claw",
+          "effect": "Flip a coin. If tails, this attack does nothing.",
+          "damage": 20
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "retreat": 1,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2026-05-27T21:48:55+01:00",
+      "thirdParty": {
+        "cardmarket": 273556,
+        "tcgplayer": 95918
+      },
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-10-30T22:54:33.139Z",
+          "unit": "EUR",
+          "idProduct": 273556,
+          "avg": 0.17,
+          "low": 0.02,
+          "trend": 0.4,
+          "avg1": 1.5,
+          "avg7": 0.46,
+          "avg30": 0.24,
+          "avg-holo": 2.53,
+          "low-holo": 0.3,
+          "trend-holo": 1.96,
+          "avg1-holo": 0.99,
+          "avg7-holo": 1.92,
+          "avg30-holo": 1.57
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-10-14T22:54:55.382Z",
+          "normal": {
+            "productId": 95918,
+            "lowPrice": 1.5,
+            "midPrice": 3.31,
+            "highPrice": 37.92,
+            "marketPrice": 3.31,
+            "directLowPrice": null
+          },
+          "reverse-holofoil": {
+            "productId": 95918,
+            "lowPrice": 8,
+            "midPrice": 11.94,
+            "highPrice": 134.99,
+            "marketPrice": 16.36,
+            "directLowPrice": 49.97
+          }
+        }
+      }
+    },
+    "xy5-146": {
+      "category": "Pokemon",
+      "id": "xy5-146",
+      "illustrator": "Ryo Ueda",
+      "image": "https://assets.tcgdex.net/en/xy/xy5/146",
+      "localId": "146",
+      "name": "Camerupt EX",
+      "rarity": "Ultra Rare",
+      "set": {
+        "cardCount": {
+          "official": 160,
+          "total": 164
+        },
+        "id": "xy5",
+        "logo": "https://assets.tcgdex.net/en/xy/xy5/logo",
+        "name": "Primal Clash",
+        "symbol": "https://assets.tcgdex.net/univ/xy/xy5/symbol"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "dexId": [
+        323
+      ],
+      "hp": 180,
+      "types": [
+        "Fire"
+      ],
+      "stage": "Basic",
+      "suffix": "EX",
+      "attacks": [
+        {
+          "cost": [
+            "Fire",
+            "Colorless"
+          ],
+          "name": "Tumbling Attack",
+          "effect": "Flip a coin. If heads, this attack does 30 more damage.",
+          "damage": "30+"
+        },
+        {
+          "cost": [
+            "Fire",
+            "Fire",
+            "Colorless",
+            "Colorless"
+          ],
+          "name": "Explosive Jet",
+          "effect": "Discard as many Fire Energy attached to your Pokémon as you like. This attack does 50 damage times the number of Energy cards you discarded.",
+          "damage": "50×"
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "retreat": 4,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2025-08-16T20:39:55Z",
+      "thirdParty": {
+        "cardmarket": 273560,
+        "tcgplayer": 96044
+      },
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-10-30T22:54:33.139Z",
+          "unit": "EUR",
+          "idProduct": 273560,
+          "avg": 3.89,
+          "low": 0.99,
+          "trend": 3.99,
+          "avg1": 4.85,
+          "avg7": 3.85,
+          "avg30": 3.34,
+          "avg-holo": null,
+          "low-holo": null,
+          "trend-holo": 3.28,
+          "avg1-holo": 6,
+          "avg7-holo": 3.17,
+          "avg30-holo": 2.66
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-10-14T22:54:55.382Z",
+          "holofoil": {
+            "productId": 96044,
+            "lowPrice": 12,
+            "midPrice": 25.19,
+            "highPrice": 204.53,
+            "marketPrice": 28.91,
+            "directLowPrice": 204.28
+          }
+        }
+      }
+    },
+    "xy6-28": {
+      "category": "Pokemon",
+      "id": "xy6-28",
+      "illustrator": "Kagemaru Himeno",
+      "image": "https://assets.tcgdex.net/en/xy/xy6/28",
+      "localId": "28",
+      "name": "Natu",
+      "rarity": "Common",
+      "set": {
+        "cardCount": {
+          "official": 108,
+          "total": 112
+        },
+        "id": "xy6",
+        "logo": "https://assets.tcgdex.net/en/xy/xy6/logo",
+        "name": "Roaring Skies",
+        "symbol": "https://assets.tcgdex.net/univ/xy/xy6/symbol"
+      },
+      "variants": {
+        "firstEdition": false,
+        "holo": false,
+        "normal": true,
+        "reverse": false,
+        "wPromo": false
+      },
+      "variants_detailed": [
+        {
+          "type": "normal",
+          "size": "standard",
+          "variantId": "generated"
+        }
+      ],
+      "dexId": [
+        177
+      ],
+      "hp": 40,
+      "types": [
+        "Psychic"
+      ],
+      "description": "It usually forages for food on the ground but may, on rare occasions, hop onto branches to peck at shoots.",
+      "stage": "Basic",
+      "abilities": [
+        {
+          "type": "Ancient Trait",
+          "name": "Δ Plus",
+          "effect": "If your opponent's Pokémon is Knocked Out by damage from an attack of this Pokémon, take 1 more Prize card."
+        }
+      ],
+      "attacks": [
+        {
+          "cost": [
+            "Psychic",
+            "Colorless"
+          ],
+          "name": "Psywave",
+          "effect": "This attack does 10 damage times the amount of Energy attached to your opponent's Active Pokémon.",
+          "damage": "10×"
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Psychic",
+          "value": "×2"
+        }
+      ],
+      "retreat": 1,
+      "legal": {
+        "standard": false,
+        "expanded": true
+      },
+      "updated": "2026-05-27T21:48:55+01:00",
+      "thirdParty": {
+        "cardmarket": 282695,
+        "tcgplayer": 98064
+      },
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-10-30T22:54:33.139Z",
+          "unit": "EUR",
+          "idProduct": 282695,
+          "avg": 0.18,
+          "low": 0.02,
+          "trend": 0.18,
+          "avg1": 0.02,
+          "avg7": 0.17,
+          "avg30": 0.16,
+          "avg-holo": null,
+          "low-holo": 0.05,
+          "trend-holo": 0.38,
+          "avg1-holo": 0.44,
+          "avg7-holo": 0.4,
+          "avg30-holo": 0.35
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-10-14T22:54:56.042Z",
+          "normal": {
+            "productId": 98064,
+            "lowPrice": 0.2,
+            "midPrice": 0.38,
+            "highPrice": 24,
+            "marketPrice": 0.36,
+            "directLowPrice": 0.35
+          },
+          "reverse-holofoil": {
+            "productId": 98064,
+            "lowPrice": 0.7,
+            "midPrice": 1.81,
+            "highPrice": 19.8,
+            "marketPrice": 1.78,
+            "directLowPrice": null
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-10-31T17:17:45.381845+00:00",
+    "sourceSha256": "166d86eee6d5a4a16c4066db7a0894174c3faba0a8c4661796562a21b68cf6f6",
+    "cards": {
+      "xy5-25": {
+        "thirdParty": {
+          "cardmarket": 273556,
+          "tcgplayer": 95909
+        },
+        "hp": 60,
+        "rarity": "Common",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy5-25",
+        "name": "Torchic",
+        "localId": "25",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Ember"
+          }
+        ]
+      },
+      "base3-16": {
+        "variants": {},
+        "hp": 60,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "id": "base3-16",
+        "name": "Aerodactyl",
+        "localId": "16",
+        "set": {
+          "id": "base3",
+          "name": "Fossil"
+        },
+        "abilities": [
+          {
+            "name": "Prehistoric Power",
+            "type": "Pokemon Power"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Wing Attack"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "normal",
+            "subtype": "1999-2000-copyright",
+            "thirdParty": {
+              "cardmarket": 273877,
+              "tcgplayer": 106526
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "normal",
+            "thirdParty": {
+              "cardmarket": 273877,
+              "tcgplayer": 106526
+            },
+            "variantId": "published-full-1"
+          },
+          {
+            "type": "normal",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 273877,
+              "tcgplayer": 106526
+            },
+            "variantId": "published-full-2"
+          }
+        ]
+      },
+      "xy5-29": {
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 95921
+        },
+        "hp": 180,
+        "rarity": "Ultra Rare",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy5-29",
+        "name": "Camerupt EX",
+        "localId": "29",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Tumbling Attack"
+          },
+          {
+            "name": "Explosive Jet"
+          }
+        ]
+      },
+      "xy6-28": {
+        "thirdParty": {
+          "cardmarket": 282695,
+          "tcgplayer": 98064
+        },
+        "hp": 40,
+        "rarity": "Common",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy6-28",
+        "name": "Natu",
+        "localId": "28",
+        "set": {
+          "id": "xy6",
+          "name": "Roaring Skies"
+        },
+        "abilities": [
+          {
+            "name": "Δ Plus",
+            "type": "Ancient Trait"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Psywave"
+          }
+        ]
+      },
+      "xy5-26": {
+        "thirdParty": {
+          "cardmarket": 273556,
+          "tcgplayer": 95918
+        },
+        "hp": 50,
+        "rarity": "Uncommon",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy5-26",
+        "name": "Torchic",
+        "localId": "26",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [
+          {
+            "name": "Ω Barrage",
+            "type": "Ancient Trait"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Flare Bonus"
+          },
+          {
+            "name": "Claw"
+          }
+        ]
+      },
+      "base3-1": {
+        "variants": {},
+        "hp": 60,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "id": "base3-1",
+        "name": "Aerodactyl",
+        "localId": "1",
+        "set": {
+          "id": "base3",
+          "name": "Fossil"
+        },
+        "abilities": [
+          {
+            "name": "Prehistoric Power",
+            "type": "Pokemon Power"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Wing Attack"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 273862,
+              "tcgplayer": 44418
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "holo",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 273862,
+              "tcgplayer": 44418
+            },
+            "variantId": "published-full-1"
+          },
+          {
+            "type": "holo",
+            "foil": "cosmos",
+            "stamp": [
+              "pre-release"
+            ],
+            "variantId": "published-full-2"
+          },
+          {
+            "type": "holo",
+            "foil": "starlight",
+            "stamp": [
+              "pre-release"
+            ],
+            "variantId": "published-full-3"
+          },
+          {
+            "type": "holo",
+            "stamp": [
+              "pre-release"
+            ],
+            "thirdParty": {
+              "cardmarket": 275573
+            },
+            "variantId": "published-full-4"
+          }
+        ]
+      },
+      "neo2-33": {
+        "variants": {},
+        "hp": 40,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "neo2-33",
+        "name": "Unown [A]",
+        "localId": "33",
+        "set": {
+          "id": "neo2",
+          "name": "Neo Discovery"
+        },
+        "abilities": [
+          {
+            "name": "[Anger]",
+            "type": "Pokemon Power"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Hidden Power"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "normal",
+            "thirdParty": {
+              "cardmarket": 274544,
+              "tcgplayer": 90197
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "normal",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 274544,
+              "tcgplayer": 90197
+            },
+            "variantId": "published-full-1"
+          }
+        ]
+      },
+      "xy5-146": {
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 96044
+        },
+        "hp": 180,
+        "rarity": "Ultra Rare",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xy5-146",
+        "name": "Camerupt EX",
+        "localId": "146",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Tumbling Attack"
+          },
+          {
+            "name": "Explosive Jet"
+          }
+        ]
+      },
+      "neo2-14": {
+        "variants": {},
+        "hp": 40,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "neo2-14",
+        "name": "Unown [A]",
+        "localId": "14",
+        "set": {
+          "id": "neo2",
+          "name": "Neo Discovery"
+        },
+        "abilities": [
+          {
+            "name": "[Anger]",
+            "type": "Pokemon Power"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Hidden Power"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 274525,
+              "tcgplayer": 90196
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "holo",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 274525,
+              "tcgplayer": 90196
+            },
+            "variantId": "published-full-1"
+          }
+        ]
+      },
+      "xy5-23": {
+        "thirdParty": {
+          "cardmarket": 273554,
+          "tcgplayer": 95907
+        },
+        "hp": 120,
+        "rarity": "Uncommon",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "id": "xy5-23",
+        "name": "Magcargo",
+        "localId": "23",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Flame Burst"
+          },
+          {
+            "name": "Flamethrower"
+          }
+        ]
+      },
+      "xy5-24": {
+        "thirdParty": {
+          "cardmarket": 273554,
+          "tcgplayer": 95908
+        },
+        "hp": 110,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "stage": "Stage1",
+        "id": "xy5-24",
+        "name": "Magcargo",
+        "localId": "24",
+        "set": {
+          "id": "xy5",
+          "name": "Primal Clash"
+        },
+        "abilities": [
+          {
+            "name": "Ω Barrier",
+            "type": "Ancient Trait"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Ram"
+          },
+          {
+            "name": "Indomitable Blaze"
+          }
+        ]
+      }
+    }
+  },
+  "names": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-10-31T17:17:45.381845+00:00",
+    "source": "PokemonTCG/pokemon-tcg-data English cards",
+    "sourceSha256": "3cfacced13de15b0f85d7351dada03db8d7180b2eb88320115775e19a92cdc8c",
+    "cards": {
+      "base3-1": {
+        "name": "Aerodactyl",
+        "number": "1",
+        "sourceId": "base3-1",
+        "sourceSetId": "base3",
+        "foilOnly": true,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/base3.json"
+      },
+      "base3-16": {
+        "name": "Aerodactyl",
+        "number": "16",
+        "sourceId": "base3-16",
+        "sourceSetId": "base3",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/base3.json"
+      },
+      "neo2-14": {
+        "name": "Unown [A]",
+        "number": "14",
+        "sourceId": "neo2-14",
+        "sourceSetId": "neo2",
+        "foilOnly": true,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/neo2.json"
+      },
+      "neo2-33": {
+        "name": "Unown [A]",
+        "number": "33",
+        "sourceId": "neo2-33",
+        "sourceSetId": "neo2",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/neo2.json"
+      },
+      "xy5-23": {
+        "name": "Magcargo",
+        "number": "23",
+        "sourceId": "xy5-23",
+        "sourceSetId": "xy5",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json"
+      },
+      "xy5-24": {
+        "name": "Magcargo",
+        "number": "24",
+        "sourceId": "xy5-24",
+        "sourceSetId": "xy5",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json",
+        "ancientTraitName": "Ω Barrier"
+      },
+      "xy5-25": {
+        "name": "Torchic",
+        "number": "25",
+        "sourceId": "xy5-25",
+        "sourceSetId": "xy5",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json"
+      },
+      "xy5-26": {
+        "name": "Torchic",
+        "number": "26",
+        "sourceId": "xy5-26",
+        "sourceSetId": "xy5",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json",
+        "ancientTraitName": "Ω Barrage"
+      },
+      "xy5-29": {
+        "name": "Camerupt-EX",
+        "number": "29",
+        "sourceId": "xy5-29",
+        "sourceSetId": "xy5",
+        "foilOnly": true,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json"
+      },
+      "xy5-146": {
+        "name": "Camerupt-EX",
+        "number": "146",
+        "sourceId": "xy5-146",
+        "sourceSetId": "xy5",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy5.json"
+      },
+      "xy6-28": {
+        "name": "Natu",
+        "number": "28",
+        "sourceId": "xy6-28",
+        "sourceSetId": "xy6",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xy6.json",
+        "ancientTraitName": "Δ Plus"
+      }
+    },
+    "conflicts": [
+      "cel25cc-15",
+      "me55c-106",
+      "me55c-11",
+      "sv10.5b-60"
+    ]
+  },
+  "identities": {
+    "schemaVersion": 1,
+    "source": "TCGdex cards-database",
+    "sourceUrl": "https://github.com/tcgdex/cards-database",
+    "sourceSha256": "166d86eee6d5a4a16c4066db7a0894174c3faba0a8c4661796562a21b68cf6f6",
+    "generatedAt": "2026-10-31T10:30:33.773032+00:00",
+    "cards": {
+      "xy5-25": {
+        "name": "Torchic",
+        "setId": "xy5",
+        "number": "25",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273556,
+          "tcgplayer": 95909
+        }
+      },
+      "base3-16": {
+        "name": "Aerodactyl",
+        "setId": "base3",
+        "number": "16",
+        "expansionId": 1526,
+        "variants": [
+          {
+            "type": "normal",
+            "subtype": "1999-2000-copyright",
+            "thirdParty": {
+              "cardmarket": 273877,
+              "tcgplayer": 106526
+            }
+          },
+          {
+            "type": "normal",
+            "thirdParty": {
+              "cardmarket": 273877,
+              "tcgplayer": 106526
+            }
+          },
+          {
+            "type": "normal",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 273877,
+              "tcgplayer": 106526
+            }
+          }
+        ]
+      },
+      "xy5-29": {
+        "name": "Camerupt EX",
+        "setId": "xy5",
+        "number": "29",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 95921
+        }
+      },
+      "xy6-28": {
+        "name": "Natu",
+        "setId": "xy6",
+        "number": "28",
+        "expansionId": 1649,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 282695,
+          "tcgplayer": 98064
+        }
+      },
+      "xy5-26": {
+        "name": "Torchic",
+        "setId": "xy5",
+        "number": "26",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273556,
+          "tcgplayer": 95918
+        }
+      },
+      "base3-1": {
+        "name": "Aerodactyl",
+        "setId": "base3",
+        "number": "1",
+        "expansionId": 1526,
+        "variants": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 273862,
+              "tcgplayer": 44418
+            }
+          },
+          {
+            "type": "holo",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 273862,
+              "tcgplayer": 44418
+            }
+          },
+          {
+            "type": "holo",
+            "stamp": [
+              "pre-release"
+            ],
+            "thirdParty": {
+              "cardmarket": 275573
+            }
+          }
+        ]
+      },
+      "neo2-33": {
+        "name": "Unown [A]",
+        "setId": "neo2",
+        "number": "33",
+        "expansionId": 1532,
+        "variants": [
+          {
+            "type": "normal",
+            "thirdParty": {
+              "cardmarket": 274544,
+              "tcgplayer": 90197
+            }
+          },
+          {
+            "type": "normal",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 274544,
+              "tcgplayer": 90197
+            }
+          }
+        ]
+      },
+      "xy5-146": {
+        "name": "Camerupt EX",
+        "setId": "xy5",
+        "number": "146",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273560,
+          "tcgplayer": 96044
+        }
+      },
+      "neo2-14": {
+        "name": "Unown [A]",
+        "setId": "neo2",
+        "number": "14",
+        "expansionId": 1532,
+        "variants": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 274525,
+              "tcgplayer": 90196
+            }
+          },
+          {
+            "type": "holo",
+            "stamp": [
+              "1st-edition"
+            ],
+            "thirdParty": {
+              "cardmarket": 274525,
+              "tcgplayer": 90196
+            }
+          }
+        ]
+      },
+      "xy5-23": {
+        "name": "Magcargo",
+        "setId": "xy5",
+        "number": "23",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273554,
+          "tcgplayer": 95907
+        }
+      },
+      "xy5-24": {
+        "name": "Magcargo",
+        "setId": "xy5",
+        "number": "24",
+        "expansionId": 1585,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 273554,
+          "tcgplayer": 95908
+        }
+      }
+    },
+    "parsedCards": 19256,
+    "skipped": 0
+  },
+  "prices": {
+    "version": 1,
+    "createdAt": "2026-10-31T02:42:33+0100",
+    "priceGuides": [
+      {
+        "idProduct": 273554,
+        "idCategory": 51,
+        "avg": 0.28,
+        "low": 0.05,
+        "trend": 0.42,
+        "avg1": 0.34,
+        "avg7": 0.58,
+        "avg30": 0.37,
+        "avg-holo": 2,
+        "low-holo": 0.25,
+        "trend-holo": 1.28,
+        "avg1-holo": 2,
+        "avg7-holo": 1.06,
+        "avg30-holo": 0.65
+      },
+      {
+        "idProduct": 273555,
+        "idCategory": 51,
+        "avg": 1.43,
+        "low": 0.5,
+        "trend": 1.57,
+        "avg1": 0.78,
+        "avg7": 1.56,
+        "avg30": 1.59,
+        "avg-holo": 4.17,
+        "low-holo": 0.5,
+        "trend-holo": 4.38,
+        "avg1-holo": 5.9,
+        "avg7-holo": 4.5,
+        "avg30-holo": 4.1
+      },
+      {
+        "idProduct": 273556,
+        "idCategory": 51,
+        "avg": 0.17,
+        "low": 0.02,
+        "trend": 0.39,
+        "avg1": 1.5,
+        "avg7": 0.46,
+        "avg30": 0.24,
+        "avg-holo": 2.53,
+        "low-holo": 0.3,
+        "trend-holo": 1.96,
+        "avg1-holo": 0.99,
+        "avg7-holo": 1.92,
+        "avg30-holo": 1.57
+      },
+      {
+        "idProduct": 273557,
+        "idCategory": 51,
+        "avg": 4.7,
+        "low": 0.4,
+        "trend": 6.31,
+        "avg1": 6.87,
+        "avg7": 6.55,
+        "avg30": 5.43,
+        "avg-holo": 10.75,
+        "low-holo": 3,
+        "trend-holo": 11.57,
+        "avg1-holo": 7.45,
+        "avg7-holo": 10.14,
+        "avg30-holo": 10.91
+      },
+      {
+        "idProduct": 273560,
+        "idCategory": 51,
+        "avg": 3.89,
+        "low": 0.99,
+        "trend": 3.97,
+        "avg1": 4.85,
+        "avg7": 3.85,
+        "avg30": 3.34,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 3.28,
+        "avg1-holo": 6,
+        "avg7-holo": 3.17,
+        "avg30-holo": 2.66
+      },
+      {
+        "idProduct": 273677,
+        "idCategory": 51,
+        "avg": 36.48,
+        "low": 8,
+        "trend": 29.93,
+        "avg1": 22.99,
+        "avg7": 25.11,
+        "avg30": 25.63,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 8.74,
+        "avg1-holo": 9.75,
+        "avg7-holo": 8.72,
+        "avg30-holo": 7.55
+      },
+      {
+        "idProduct": 273862,
+        "idCategory": 51,
+        "avg": 41.97,
+        "low": 6.99,
+        "trend": 46.11,
+        "avg1": 27.72,
+        "avg7": 36.04,
+        "avg30": 42.95,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 20.44,
+        "avg1-holo": 17.25,
+        "avg7-holo": 24.69,
+        "avg30-holo": 16.04
+      },
+      {
+        "idProduct": 273877,
+        "idCategory": 51,
+        "avg": 11.48,
+        "low": 0.9,
+        "trend": 11.19,
+        "avg1": 8.95,
+        "avg7": 11.43,
+        "avg30": 11.28,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 8.53,
+        "avg1-holo": 2.24,
+        "avg7-holo": 12.28,
+        "avg30-holo": 16.15
+      },
+      {
+        "idProduct": 274525,
+        "idCategory": 51,
+        "avg": 14.23,
+        "low": 1,
+        "trend": 4.82,
+        "avg1": 7.45,
+        "avg7": 6.57,
+        "avg30": 12.67,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 7.83,
+        "avg1-holo": 3.99,
+        "avg7-holo": 9.32,
+        "avg30-holo": 6.76
+      },
+      {
+        "idProduct": 274544,
+        "idCategory": 51,
+        "avg": 8.71,
+        "low": 1,
+        "trend": 9.83,
+        "avg1": 8.5,
+        "avg7": 8.6,
+        "avg30": 7.36,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 4.92,
+        "avg1-holo": 4.5,
+        "avg7-holo": 4.4,
+        "avg30-holo": 3.12
+      },
+      {
+        "idProduct": 275573,
+        "idCategory": 51,
+        "avg": 42.09,
+        "low": 4.9,
+        "trend": 45.27,
+        "avg1": 32,
+        "avg7": 28.09,
+        "avg30": 38.03,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 15.82,
+        "avg1-holo": 19.9,
+        "avg7-holo": 15.6,
+        "avg30-holo": 18.73
+      },
+      {
+        "idProduct": 282695,
+        "idCategory": 51,
+        "avg": 0.18,
+        "low": 0.02,
+        "trend": 0.16,
+        "avg1": 0.02,
+        "avg7": 0.17,
+        "avg30": 0.16,
+        "avg-holo": null,
+        "low-holo": 0.05,
+        "trend-holo": 0.38,
+        "avg1-holo": 0.44,
+        "avg7-holo": 0.4,
+        "avg30-holo": 0.35
+      }
+    ]
+  },
+  "products": {
+    "version": 1,
+    "createdAt": "2026-10-30T13:18:51+0100",
+    "products": [
+      {
+        "idProduct": 273554,
+        "name": "Magcargo [Flame Burst | Flamethrower]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 340530,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273555,
+        "name": "Magcargo [Ram | Indomitable Blaze]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 340531,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273556,
+        "name": "Torchic [Ember]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 224502,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273557,
+        "name": "Torchic [Flare Bonus | Claw]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 337004,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273560,
+        "name": "Camerupt EX [Tumbling Attack | Explosive Jet]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 339721,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273677,
+        "name": "Camerupt EX [Tumbling Attack | Explosive Jet]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1585,
+        "idMetacard": 339721,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273862,
+        "name": "Aerodactyl [Prehistoric Power | Wing Attack]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1526,
+        "idMetacard": 211723,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 273877,
+        "name": "Aerodactyl [Prehistoric Power | Wing Attack]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1526,
+        "idMetacard": 211723,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 274525,
+        "name": "Unown [A] [Anger | Hidden Power]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1532,
+        "idMetacard": 212386,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 274544,
+        "name": "Unown [A] [Anger | Hidden Power]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1532,
+        "idMetacard": 212386,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 275573,
+        "name": "Aerodactyl [Prehistoric Power | Wing Attack]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1526,
+        "idMetacard": 211723,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 282695,
+        "name": "Natu [Peck]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1649,
+        "idMetacard": 340411,
+        "dateAdded": "0000-00-00 00:00:00"
+      }
+    ]
+  }
+}

@@ -1,0 +1,820 @@
+{
+  "metadata": {
+    "sourceSha256": "fixture",
+    "cards": {
+      "ecard1-1": {
+        "variants": {},
+        "hp": 100,
+        "rarity": "Holo Rare",
+        "category": "Pokemon",
+        "stage": "Stage2",
+        "id": "ecard1-1",
+        "name": "Alakazam",
+        "localId": "1",
+        "set": {
+          "id": "ecard1",
+          "name": "Expedition Base Set"
+        },
+        "abilities": [
+          {
+            "name": "Psymimic"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Syncroblast"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "tcgplayer": 83497,
+              "cardmarket": 274876
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "reverse",
+            "thirdParty": {
+              "tcgplayer": 83497,
+              "cardmarket": 274876
+            },
+            "variantId": "published-full-1"
+          },
+          {
+            "type": "reverse",
+            "size": "jumbo",
+            "thirdParty": {
+              "cardmarket": 362878,
+              "tcgplayer": 180715
+            },
+            "variantId": "published-full-2"
+          }
+        ]
+      },
+      "ecard1-33": {
+        "variants": {},
+        "hp": 100,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "stage": "Stage2",
+        "id": "ecard1-33",
+        "name": "Alakazam",
+        "localId": "33",
+        "set": {
+          "id": "ecard1",
+          "name": "Expedition Base Set"
+        },
+        "abilities": [
+          {
+            "name": "Psymimic"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Syncroblast"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "normal",
+            "thirdParty": {
+              "tcgplayer": 83500,
+              "cardmarket": 274876
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "reverse",
+            "thirdParty": {
+              "tcgplayer": 83500,
+              "cardmarket": 274876
+            },
+            "variantId": "published-full-1"
+          }
+        ]
+      },
+      "bwp-BW01": {
+        "hp": 60,
+        "rarity": "Common",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "bwp-BW01",
+        "name": "Snivy",
+        "localId": "BW01",
+        "set": {
+          "id": "bwp",
+          "name": "BW Black Star Promos"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Slam"
+          }
+        ]
+      },
+      "sma-SV49": {
+        "hp": 250,
+        "rarity": "Shiny rare",
+        "category": "Pokemon",
+        "id": "sma-SV49",
+        "name": "Charizard-GX",
+        "localId": "SV49",
+        "set": {
+          "id": "sma",
+          "name": "Hidden Fates Shiny Vault"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Wing Attack"
+          },
+          {
+            "name": "Crimson Storm"
+          },
+          {
+            "name": "Raging Out-GX"
+          }
+        ]
+      },
+      "xyp-XY01": {
+        "thirdParty": {
+          "cardmarket": 552869
+        },
+        "hp": 60,
+        "rarity": "Promo",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "xyp-XY01",
+        "name": "Chespin",
+        "localId": "XY01",
+        "set": {
+          "id": "xyp",
+          "name": "XY Black Star Promos"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Vine Whip"
+          },
+          {
+            "name": "Seed Bomb"
+          }
+        ]
+      },
+      "me01-114": {
+        "variants": {},
+        "rarity": "Uncommon",
+        "category": "Trainer",
+        "id": "me01-114",
+        "name": "Boss's Orders",
+        "localId": "114",
+        "set": {
+          "id": "me01",
+          "name": "Mega Evolution"
+        },
+        "abilities": [],
+        "attacks": [],
+        "variants_detailed": [
+          {
+            "type": "normal",
+            "thirdParty": {
+              "cardmarket": 851185,
+              "tcgplayer": 654453
+            },
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "reverse",
+            "thirdParty": {
+              "cardmarket": 851185,
+              "tcgplayer": 654453
+            },
+            "variantId": "published-full-1"
+          }
+        ]
+      },
+      "smp-SM174": {
+        "variants": {},
+        "hp": 160,
+        "rarity": "Promo",
+        "category": "Pokemon",
+        "id": "smp-SM174",
+        "name": "Eevee GX",
+        "localId": "SM174",
+        "set": {
+          "id": "smp",
+          "name": "SM Black Star Promos"
+        },
+        "abilities": [
+          {
+            "name": "Ascension DNA"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Boost Dash"
+          },
+          {
+            "name": "Joy Maker GX"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 369353,
+              "tcgplayer": 183560
+            },
+            "variantId": "published-full-0"
+          }
+        ]
+      },
+      "bw7-67": {
+        "hp": 170,
+        "rarity": "Rare",
+        "category": "Pokemon",
+        "id": "bw7-67",
+        "name": "Cresselia-EX",
+        "localId": "67",
+        "set": {
+          "id": "bw7",
+          "name": "Boundaries Crossed"
+        },
+        "abilities": [
+          {
+            "name": "Sparkling Particles"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Psychic Protection"
+          }
+        ]
+      },
+      "bw7-142": {
+        "hp": 170,
+        "rarity": "Ultra Rare",
+        "category": "Pokemon",
+        "id": "bw7-142",
+        "name": "Keldeo-EX",
+        "localId": "142",
+        "set": {
+          "id": "bw7",
+          "name": "Boundaries Crossed"
+        },
+        "abilities": [
+          {
+            "name": "Rush In"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Secret Sword"
+          }
+        ]
+      },
+      "mep-102": {
+        "variants": {},
+        "hp": 80,
+        "rarity": "Promo",
+        "category": "Pokemon",
+        "stage": "Basic",
+        "id": "mep-102",
+        "name": "Victini",
+        "localId": "102",
+        "set": {
+          "id": "mep",
+          "name": "MEP Black Star Promos"
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "name": "Call for Family"
+          },
+          {
+            "name": "V-Flame"
+          }
+        ],
+        "variants_detailed": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 895613,
+              "tcgplayer": 713286
+            },
+            "variantId": "published-full-0"
+          }
+        ]
+      },
+      "mep-120": {
+        "variants": {},
+        "rarity": "Promo",
+        "category": "Trainer",
+        "id": "mep-120",
+        "name": "Celebratory Fanfare",
+        "localId": "120",
+        "set": {
+          "id": "mep",
+          "name": "MEP Black Star Promos"
+        },
+        "abilities": [],
+        "attacks": [],
+        "variants_detailed": [
+          {
+            "type": "holo",
+            "stamp": [
+              "ace-trainer"
+            ],
+            "variantId": "published-full-0"
+          },
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 903004
+            },
+            "variantId": "published-full-1"
+          }
+        ]
+      }
+    }
+  },
+  "names": {
+    "sourceSha256": "names-fixture",
+    "cards": {
+      "bw7-67": {
+        "name": "Cresselia-EX",
+        "number": "67",
+        "sourceId": "bw7-67",
+        "sourceSetId": "bw7",
+        "foilOnly": true,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/bw7.json"
+      },
+      "bw7-142": {
+        "name": "Keldeo-EX",
+        "number": "142",
+        "sourceId": "bw7-142",
+        "sourceSetId": "bw7",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/bw7.json"
+      },
+      "bwp-bw1": {
+        "name": "Snivy",
+        "number": "BW01",
+        "sourceId": "bwp-BW01",
+        "sourceSetId": "bwp",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/bwp.json"
+      },
+      "ecard1-1": {
+        "name": "Alakazam",
+        "number": "1",
+        "sourceId": "ecard1-1",
+        "sourceSetId": "ecard1",
+        "foilOnly": true,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/ecard1.json"
+      },
+      "ecard1-33": {
+        "name": "Alakazam",
+        "number": "33",
+        "sourceId": "ecard1-33",
+        "sourceSetId": "ecard1",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/ecard1.json"
+      },
+      "me01-114": {
+        "name": "Boss's Orders",
+        "number": "114",
+        "sourceId": "me1-114",
+        "sourceSetId": "me1",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/me1.json"
+      },
+      "sma-sv49": {
+        "name": "Charizard-GX",
+        "number": "SV49",
+        "sourceId": "sma-SV49",
+        "sourceSetId": "sma",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/sma.json"
+      },
+      "smp-sm174": {
+        "name": "Eevee-GX",
+        "number": "SM174",
+        "sourceId": "smp-SM174",
+        "sourceSetId": "smp",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/smp.json"
+      },
+      "xyp-xy1": {
+        "name": "Chespin",
+        "number": "XY01",
+        "sourceId": "xyp-XY01",
+        "sourceSetId": "xyp",
+        "foilOnly": false,
+        "sourceUrl": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/xyp.json"
+      }
+    }
+  },
+  "identities": {
+    "sourceSha256": "fixture",
+    "cards": {
+      "ecard1-1": {
+        "name": "Alakazam",
+        "setId": "ecard1",
+        "number": "1",
+        "expansionId": 1536,
+        "variants": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "tcgplayer": 83497,
+              "cardmarket": 274876
+            }
+          },
+          {
+            "type": "reverse",
+            "thirdParty": {
+              "tcgplayer": 83497,
+              "cardmarket": 274876
+            }
+          }
+        ]
+      },
+      "ecard1-33": {
+        "name": "Alakazam",
+        "setId": "ecard1",
+        "number": "33",
+        "expansionId": 1536,
+        "variants": [
+          {
+            "type": "normal",
+            "thirdParty": {
+              "tcgplayer": 83500,
+              "cardmarket": 274876
+            }
+          },
+          {
+            "type": "reverse",
+            "thirdParty": {
+              "tcgplayer": 83500,
+              "cardmarket": 274876
+            }
+          }
+        ]
+      },
+      "xyp-XY01": {
+        "name": "Chespin",
+        "setId": "xyp",
+        "number": "XY01",
+        "expansionId": 1612,
+        "variants": [],
+        "thirdParty": {
+          "cardmarket": 552869
+        }
+      },
+      "me01-114": {
+        "name": "Boss's Orders",
+        "setId": "me01",
+        "number": "114",
+        "expansionId": 6209,
+        "variants": [
+          {
+            "type": "normal",
+            "thirdParty": {
+              "cardmarket": 851185,
+              "tcgplayer": 654453
+            }
+          },
+          {
+            "type": "reverse",
+            "thirdParty": {
+              "cardmarket": 851185,
+              "tcgplayer": 654453
+            }
+          }
+        ]
+      },
+      "smp-SM174": {
+        "name": "Eevee GX",
+        "setId": "smp",
+        "number": "SM174",
+        "expansionId": 1757,
+        "variants": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 369353,
+              "tcgplayer": 183560
+            }
+          }
+        ]
+      },
+      "mep-102": {
+        "name": "Victini",
+        "setId": "mep",
+        "number": "102",
+        "expansionId": 6232,
+        "variants": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 895613,
+              "tcgplayer": 713286
+            }
+          }
+        ]
+      },
+      "mep-120": {
+        "name": "Celebratory Fanfare",
+        "setId": "mep",
+        "number": "120",
+        "expansionId": 6232,
+        "variants": [
+          {
+            "type": "holo",
+            "thirdParty": {
+              "cardmarket": 903004
+            }
+          }
+        ]
+      }
+    }
+  },
+  "prices": {
+    "version": 1,
+    "createdAt": "2026-10-31T02:42:33+0100",
+    "priceGuides": [
+      {
+        "idProduct": 274876,
+        "idCategory": 51,
+        "avg": 196.92,
+        "low": 10,
+        "trend": 190.94,
+        "avg1": 240,
+        "avg7": 227.52,
+        "avg30": 138.51,
+        "avg-holo": 44.82,
+        "low-holo": 14.89,
+        "trend-holo": 39.96,
+        "avg1-holo": 19.95,
+        "avg7-holo": 38.74,
+        "avg30-holo": 37.85
+      },
+      {
+        "idProduct": 274908,
+        "idCategory": 51,
+        "avg": 12.78,
+        "low": 1,
+        "trend": 15.23,
+        "avg1": 65,
+        "avg7": 18.84,
+        "avg30": 12.46,
+        "avg-holo": 61.42,
+        "low-holo": 5,
+        "trend-holo": 68.3,
+        "avg1-holo": 15,
+        "avg7-holo": 64.58,
+        "avg30-holo": 43.59
+      },
+      {
+        "idProduct": 279925,
+        "idCategory": 51,
+        "avg": 0.91,
+        "low": 0.05,
+        "trend": 1.02,
+        "avg1": 1.98,
+        "avg7": 1.49,
+        "avg30": 1.06,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 1.18,
+        "avg1-holo": 2,
+        "avg7-holo": 1.06,
+        "avg30-holo": 0.67
+      },
+      {
+        "idProduct": 280654,
+        "idCategory": 51,
+        "avg": 12.04,
+        "low": 1,
+        "trend": 9.64,
+        "avg1": 5,
+        "avg7": 7.56,
+        "avg30": 9.72,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 3.29,
+        "avg1-holo": 2,
+        "avg7-holo": 3.75,
+        "avg30-holo": 3.52
+      },
+      {
+        "idProduct": 281337,
+        "idCategory": 51,
+        "avg": 13.68,
+        "low": 5.5,
+        "trend": 9.58,
+        "avg1": 13.68,
+        "avg7": 11.33,
+        "avg30": 10.95,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 4.33,
+        "avg1-holo": 4.68,
+        "avg7-holo": 4.3,
+        "avg30-holo": 4.44
+      },
+      {
+        "idProduct": 369353,
+        "idCategory": 51,
+        "avg": 77.93,
+        "low": 3.5,
+        "trend": 59.77,
+        "avg1": 3.5,
+        "avg7": 68.47,
+        "avg30": 44.63,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 11.67,
+        "avg1-holo": 24.99,
+        "avg7-holo": 10.25,
+        "avg30-holo": 10.18
+      },
+      {
+        "idProduct": 381243,
+        "idCategory": 51,
+        "avg": 331.76,
+        "low": 190,
+        "trend": 323.77,
+        "avg1": 350,
+        "avg7": 238.1,
+        "avg30": 570.66,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 570.11,
+        "avg1-holo": 500,
+        "avg7-holo": 582.77,
+        "avg30-holo": 546.75
+      },
+      {
+        "idProduct": 552869,
+        "idCategory": 51,
+        "avg": 3.5,
+        "low": 2.5,
+        "trend": 3.43,
+        "avg1": 4,
+        "avg7": 3.51,
+        "avg30": 3.36,
+        "avg-holo": null,
+        "low-holo": 6.99,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      {
+        "idProduct": 851185,
+        "idCategory": 51,
+        "avg": 0.28,
+        "low": 0.02,
+        "trend": 0.23,
+        "avg1": 0.27,
+        "avg7": 0.23,
+        "avg30": 0.27,
+        "avg-holo": 0.41,
+        "low-holo": 0.02,
+        "trend-holo": 0.36,
+        "avg1-holo": 0.28,
+        "avg7-holo": 0.4,
+        "avg30-holo": 0.4
+      },
+      {
+        "idProduct": 895613,
+        "idCategory": 51,
+        "avg": null,
+        "low": 34.99,
+        "trend": null,
+        "avg1": null,
+        "avg7": null,
+        "avg30": null
+      },
+      {
+        "idProduct": 903004,
+        "idCategory": 51,
+        "avg": null,
+        "low": null,
+        "trend": null,
+        "avg1": null,
+        "avg7": null,
+        "avg30": null
+      }
+    ]
+  },
+  "products": {
+    "version": 1,
+    "createdAt": "2026-10-30T13:18:51+0100",
+    "products": [
+      {
+        "idProduct": 274876,
+        "name": "Alakazam [Psymimic | Syncroblast]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1536,
+        "idMetacard": 212737,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 274908,
+        "name": "Alakazam [Psymimic | Syncroblast]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1536,
+        "idMetacard": 212737,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 279925,
+        "name": "Snivy [Slam]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1611,
+        "idMetacard": 217598,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 280654,
+        "name": "Cresselia EX [Sparkling Particles | Psychic Protection]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1577,
+        "idMetacard": 342530,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 281337,
+        "name": "Chespin [Vine Whip | Seed Bomb]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1612,
+        "idMetacard": 218942,
+        "dateAdded": "0000-00-00 00:00:00"
+      },
+      {
+        "idProduct": 369353,
+        "name": "Eevee GX [Ascension DNA | Boost Dash | Joy Maker GX]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 1757,
+        "idMetacard": 268190,
+        "dateAdded": "2019-01-23 18:09:08"
+      },
+      {
+        "idProduct": 381243,
+        "name": "Charizard GX [Wing Attack | Crimson Storm | Raging Out GX]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 2514,
+        "idMetacard": 226297,
+        "dateAdded": "2019-07-02 19:23:23"
+      },
+      {
+        "idProduct": 552869,
+        "name": "Chespin [Vine Whip | Seed Bomb]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 4159,
+        "idMetacard": 218942,
+        "dateAdded": "2021-03-19 16:45:17"
+      },
+      {
+        "idProduct": 851185,
+        "name": "Boss's Orders - Ghetsis",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6209,
+        "idMetacard": 444408,
+        "dateAdded": "2025-09-27 00:10:56"
+      },
+      {
+        "idProduct": 895613,
+        "name": "Victini [Call for Family | V-Flame]",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6232,
+        "idMetacard": 465163,
+        "dateAdded": "2026-07-01 15:42:29"
+      },
+      {
+        "idProduct": 903004,
+        "name": "Celebratory Fanfare",
+        "idCategory": 51,
+        "categoryName": "Pokémon Single",
+        "idExpansion": 6232,
+        "idMetacard": 454825,
+        "dateAdded": "2026-08-13 15:45:06"
+      }
+    ]
+  }
+}

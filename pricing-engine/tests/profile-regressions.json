@@ -1,0 +1,466 @@
+{
+  "svp-074": {
+    "category": "Pokemon",
+    "id": "svp-074",
+    "illustrator": "5ban Graphics",
+    "image": "https://assets.tcgdex.net/en/sv/svp/074",
+    "localId": "074",
+    "name": "Charizard ex",
+    "rarity": "Promo",
+    "set": {
+      "cardCount": {
+        "official": 225,
+        "total": 226
+      },
+      "id": "svp",
+      "name": "SVP Black Star Promos"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": true,
+      "normal": false,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "holo",
+        "size": "standard",
+        "thirdParty": {
+          "cardmarket": 751798,
+          "tcgplayer": 538687
+        },
+        "variantId": "jr7oetx1mqug9",
+        "pricing": {
+          "cardmarket": {
+            "updated": "2026-10-27T22:54:33.132Z",
+            "unit": "EUR",
+            "idProduct": 751798,
+            "avg": 12.68,
+            "low": 7,
+            "trend": 12.25,
+            "avg1": 11.96,
+            "avg7": 11.19,
+            "avg30": 12.67,
+            "avg-holo": null,
+            "low-holo": null,
+            "trend-holo": 0,
+            "avg1-holo": null,
+            "avg7-holo": null,
+            "avg30-holo": null
+          },
+          "tcgplayer": null
+        }
+      }
+    ],
+    "dexId": [
+      6
+    ],
+    "hp": 330,
+    "types": [
+      "Darkness"
+    ],
+    "evolveFrom": "Charmeleon",
+    "stage": "Stage2",
+    "suffix": "ex",
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Infernal Reign",
+        "effect": "When you play this Pok\u00e9mon from your hand to evolve 1 of your Pok\u00e9mon during your turn, you may search your deck for up to 3 Basic {R} Energy cards and attach them to your Pok\u00e9mon in any way you like. Then, shuffle your deck."
+      }
+    ],
+    "attacks": [
+      {
+        "cost": [
+          "Fire",
+          "Fire"
+        ],
+        "name": "Burning Darkness",
+        "effect": "This attack does 30 more damage for each Prize card your opponent has taken.",
+        "damage": "180+"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "\u00d72"
+      }
+    ],
+    "retreat": 2,
+    "regulationMark": "G",
+    "legal": {
+      "standard": false,
+      "expanded": true
+    },
+    "updated": "2026-06-17T18:43:13+01:00",
+    "pricing": {
+      "cardmarket": {
+        "updated": "2026-10-27T22:54:33.132Z",
+        "unit": "EUR",
+        "idProduct": 751798,
+        "avg": 12.68,
+        "low": 7,
+        "trend": 12.25,
+        "avg1": 11.96,
+        "avg7": 11.19,
+        "avg30": 12.67,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      "tcgplayer": null
+    }
+  },
+  "svp-075": {
+    "category": "Pokemon",
+    "id": "svp-075",
+    "illustrator": "Mitsuhiro Arita",
+    "image": "https://assets.tcgdex.net/en/sv/svp/075",
+    "localId": "075",
+    "name": "Mimikyu",
+    "rarity": "Promo",
+    "set": {
+      "cardCount": {
+        "official": 225,
+        "total": 226
+      },
+      "id": "svp",
+      "name": "SVP Black Star Promos"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": true,
+      "normal": false,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "holo",
+        "size": "standard",
+        "thirdParty": {
+          "cardmarket": 751799,
+          "tcgplayer": 535952
+        },
+        "variantId": "jr7oetx1mqug9",
+        "pricing": {
+          "cardmarket": {
+            "updated": "2026-10-27T22:54:33.157Z",
+            "unit": "EUR",
+            "idProduct": 751799,
+            "avg": 10.37,
+            "low": 3,
+            "trend": 11.23,
+            "avg1": 13.88,
+            "avg7": 12.93,
+            "avg30": 10.52,
+            "avg-holo": null,
+            "low-holo": null,
+            "trend-holo": 0,
+            "avg1-holo": null,
+            "avg7-holo": null,
+            "avg30-holo": null
+          },
+          "tcgplayer": null
+        }
+      },
+      {
+        "type": "holo",
+        "size": "standard",
+        "stamp": [
+          "pokemon-center"
+        ],
+        "thirdParty": {
+          "cardmarket": 751800,
+          "tcgplayer": 535953
+        },
+        "variantId": "23hmnvtwdrrnjw8wxr5005pugcpk",
+        "pricing": {
+          "cardmarket": {
+            "updated": "2026-10-27T22:54:33.157Z",
+            "unit": "EUR",
+            "idProduct": 751800,
+            "avg": 118.22,
+            "low": 45,
+            "trend": 127.5,
+            "avg1": 90,
+            "avg7": 118.22,
+            "avg30": 136.56,
+            "avg-holo": null,
+            "low-holo": null,
+            "trend-holo": 0,
+            "avg1-holo": null,
+            "avg7-holo": null,
+            "avg30-holo": null
+          },
+          "tcgplayer": null
+        }
+      }
+    ],
+    "dexId": [
+      778
+    ],
+    "hp": 70,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Safeguard",
+        "effect": "Prevent all damage done to this Pok\u00e9mon by attacks from your opponent's Pok\u00e9mon ex and Pok\u00e9mon V."
+      }
+    ],
+    "attacks": [
+      {
+        "cost": [
+          "Psychic",
+          "Colorless"
+        ],
+        "name": "Ghost Eye",
+        "effect": "Put 7 damage counters on your opponent's Active Pok\u00e9mon."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "\u00d72"
+      }
+    ],
+    "retreat": 1,
+    "regulationMark": "G",
+    "legal": {
+      "standard": false,
+      "expanded": true
+    },
+    "updated": "2026-06-17T18:43:13+01:00",
+    "pricing": {
+      "cardmarket": {
+        "updated": "2026-10-27T22:54:33.157Z",
+        "unit": "EUR",
+        "idProduct": 751799,
+        "avg": 10.37,
+        "low": 3,
+        "trend": 11.23,
+        "avg1": 13.88,
+        "avg7": 12.93,
+        "avg30": 10.52,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      "tcgplayer": null
+    }
+  },
+  "30th-001": {
+    "category": "Pokemon",
+    "id": "30th-001",
+    "illustrator": "Nelnal",
+    "image": "https://assets.tcgdex.net/en/me/30th/001",
+    "localId": "001",
+    "name": "Exeggcute",
+    "rarity": "Common",
+    "set": {
+      "cardCount": {
+        "official": 128,
+        "total": 158
+      },
+      "id": "30th",
+      "name": "30th Celebration"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": false,
+      "normal": true,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "normal",
+        "size": "standard",
+        "variantId": "generated"
+      }
+    ],
+    "hp": 60,
+    "types": [
+      "Grass"
+    ],
+    "stage": "Basic",
+    "attacks": [
+      {
+        "cost": [
+          "Colorless"
+        ],
+        "name": "Hypnosis",
+        "effect": "Your opponent's Active Pok\u00e9mon is now Asleep."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "\u00d72"
+      }
+    ],
+    "retreat": 1,
+    "legal": {
+      "standard": false,
+      "expanded": true
+    },
+    "updated": "2026-09-17T00:45:22+02:00",
+    "pricing": {
+      "cardmarket": null,
+      "tcgplayer": null
+    }
+  },
+  "30th-002": {
+    "category": "Pokemon",
+    "id": "30th-002",
+    "illustrator": "Oswaldo KATO",
+    "image": "https://assets.tcgdex.net/en/me/30th/002",
+    "localId": "002",
+    "name": "Alolan Exeggutor",
+    "rarity": "Common",
+    "set": {
+      "cardCount": {
+        "official": 128,
+        "total": 158
+      },
+      "id": "30th",
+      "name": "30th Celebration"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": false,
+      "normal": true,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "normal",
+        "size": "standard",
+        "variantId": "generated"
+      }
+    ],
+    "hp": 150,
+    "types": [
+      "Grass"
+    ],
+    "stage": "Stage1",
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Scale Up",
+        "effect": "If this Pok\u00e9mon has 6 or more Grass Energy attached, it gets +250 HP."
+      }
+    ],
+    "attacks": [
+      {
+        "cost": [
+          "Grass",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "name": "Mega Drain",
+        "effect": "Heal 50 damage from this Pok\u00e9mon.",
+        "damage": 150
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "\u00d72"
+      }
+    ],
+    "retreat": 4,
+    "legal": {
+      "standard": false,
+      "expanded": true
+    },
+    "updated": "2026-09-17T00:45:22+02:00",
+    "pricing": {
+      "cardmarket": null,
+      "tcgplayer": null
+    }
+  },
+  "30th-003": {
+    "category": "Pokemon",
+    "id": "30th-003",
+    "illustrator": "Yoriyuki Ikegami",
+    "image": "https://assets.tcgdex.net/en/me/30th/003",
+    "localId": "003",
+    "name": "Volbeat",
+    "rarity": "Common",
+    "set": {
+      "cardCount": {
+        "official": 128,
+        "total": 158
+      },
+      "id": "30th",
+      "name": "30th Celebration"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": false,
+      "normal": true,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "normal",
+        "size": "standard",
+        "variantId": "generated"
+      }
+    ],
+    "hp": 80,
+    "types": [
+      "Grass"
+    ],
+    "stage": "Basic",
+    "attacks": [
+      {
+        "cost": [
+          "Grass"
+        ],
+        "name": "Luring Glow",
+        "effect": "Switch in 1 of your opponent's Benched Pok\u00e9mon to the Active Spot."
+      },
+      {
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "name": "Bug Buzz",
+        "damage": 90
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "\u00d72"
+      }
+    ],
+    "retreat": 1,
+    "legal": {
+      "standard": false,
+      "expanded": true
+    },
+    "updated": "2026-09-17T00:45:22+02:00",
+    "pricing": {
+      "cardmarket": null,
+      "tcgplayer": null
+    }
+  }
+}

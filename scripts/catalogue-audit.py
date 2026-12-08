@@ -116,6 +116,20 @@ def name_key(value):
     v = re.sub(r"[’'`.]", '', v)
     return re.sub(r'[\s‐‑–—-]+', ' ', v).strip()
 
+def descriptor_key(name, number):
+    v = name_key(name)
+    n = norm(number).split('/')[0]
+    m = re.search(r'\s*\((\d+)\)$', v)
+    if m and n.isdigit() and int(m.group(1)) == int(n):
+        v = v[:m.start()]
+    v = re.sub(r'\s*\((?:secret|prime|special)\)$', '', v)
+    if re.search(r'\s+' + re.escape(n) + r'/\d+$', v):
+        v = re.sub(r'\s+\d+/\d+$', '', v)
+    v = re.sub(r'^nidoran\s+(?:f|female)$', 'nidoran female', v)
+    v = re.sub(r'^nidoran\s+(?:m|male)$', 'nidoran male', v)
+    v = re.sub(r'\s*(?:◇| prism star)$', ' prism star', v)
+    return v.strip()
+
 def normalized_key(name, number, sid):
     return name_key(name), number_key(number, sid)
 
@@ -130,7 +144,7 @@ def audit(data,fetch=get):
     report={'schemaVersion':1,'source':'TCGCSV','createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'snapshot':data.get('generatedAt'),'snapshotCards':len(data['cards']),'scope':'Shared pricing snapshot; identity candidates only, finishes not verified','sets':[],'unmappedSets':[],'complete':True}
     totals=collections.Counter()
     report['setMatching'] = []
-    report['cardMatchingVersion'] = 3
+    report['cardMatchingVersion'] = 4
     report['cardMatchingMethods'] = {}
     report['sourceGroups'] = [{'groupId':g['groupId'],'name':g['name']} for g in all_groups]
     for sid,cards in byset.items():
@@ -154,6 +168,11 @@ def audit(data,fetch=get):
             if not m and c.get('name') and c.get('number'):
                 m = normalized.get(normalized_key(c['name'],c['number'],sid),[])
                 match_method = 'normalized' if m else 'unmatched'
+            if not m and c.get('name') and c.get('number'):
+                same = bynumber.get(number_key(c['number'],sid),[])
+                if len({p['productId'] for p in same}) == 1:
+                    m = [p for p in same if descriptor_key(p['name'],p['number']) == descriptor_key(c['name'],c['number'])]
+                    if m: match_method = 'controlled_descriptor'
             m = list({p['productId']:p for p in m}.values())
             if len(m)>1: match_method = 'ambiguous'
             report['cardMatchingMethods'][match_method] = report['cardMatchingMethods'].get(match_method,0)+1

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {verifiedProviderQuote,verifiedProviderRule} from '../scripts/verified-provider-fallback.mjs';
+import {correctedCard} from '../scripts/identity-policy.mjs';
+const fixtures=JSON.parse(fs.readFileSync(new URL('./v324-fallback-fixtures.json',import.meta.url)));
+const now='2026-11-14T19:00:00Z';
+test('numbered Gold Holo bases preserve gold foil without adding a duplicate plain Holo',()=>{const c=correctedCard({id:'t-1'},{finish:'holo',productId:1,basePrinting:{foil:'gold'},printings:[{type:'holo',productId:1}]});assert.equal(c.variants_detailed.length,1);assert.equal(c.variants_detailed[0].foil,'gold');assert.equal(c._verifiedBaseFinish,'holo');});
+test('image-verified Aquapolis normal and holo cards use exact products and distinct finishes',()=>{for(const[id,pid,finish]of[['ecard2-15',86203,'normal'],['ecard2-H24',89589,'holo']]){const q=verifiedProviderQuote(fixtures[id],finish,now);assert.equal(q.productId,pid);assert.equal(q.updated,fixtures[id].pricing.tcgplayer.updated);}});
+test('unlimited market is the ordinary base fallback; first-edition market is never substituted',()=>{for(const id of ['neo2-23','neo2-34','neo2-35']){const c=fixtures[id],q=verifiedProviderQuote(c,'normal',now);assert.equal(q.finishBucket,'unlimited');assert.equal(q.amount,c.pricing.tcgplayer.unlimited.marketPrice);const bad=structuredClone(c);delete bad.pricing.tcgplayer.unlimited;for(const v of bad.variants_detailed||[])if(v.pricing?.tcgplayer)delete v.pricing.tcgplayer.unlimited;assert.equal(verifiedProviderQuote(bad,'normal',now),null);}});
+test('an image-verified card still rejects changed number, set, HP or complete moves',()=>{const c=fixtures['ecard2-15'];for(const patch of[{localId:'H11'},{set:{id:'ecard3'}},{hp:99},{attacks:[{name:'Wrong'}]}])assert.equal(verifiedProviderRule({...c,...patch}),null);});
+test('stale or mismatched product quotes cannot borrow an image approval',()=>{const c=structuredClone(fixtures['neo2-23']);c.pricing.tcgplayer.updated='2020-01-01';for(const v of c.variants_detailed||[])if(v.pricing?.tcgplayer)v.pricing.tcgplayer.updated='2020-01-01';assert.equal(verifiedProviderQuote(c,'normal',now),null);});

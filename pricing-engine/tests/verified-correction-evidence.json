@@ -1,0 +1,26 @@
+[
+  {
+    "cardId": "smp-SM242",
+    "productId": 449233,
+    "finish": "holo",
+    "number": "SM242",
+    "numberedCardmarketPage": "https://www.cardmarket.com/en/Pokemon/Products/Singles/SM-Black-Star-Promos/Eevee-GX-V5-SMSM242",
+    "publishedIdReference": "https://www.tcggo.com/pokemon/sm-black-star-promos/eevee-gx-sm242"
+  },
+  {
+    "cardId": "smp-SM247",
+    "productId": 576719,
+    "finish": "holo",
+    "number": "SM247",
+    "numberedCardmarketPage": "https://www.cardmarket.com/en/Pokemon/Products/Singles/SM-Black-Star-Promos/Reshiram-Charizard-GX-V3",
+    "publishedIdReference": "https://www.tcggo.com/pokemon/sm-black-star-promos/reshiram-charizard-gx-sm247"
+  },
+  {
+    "cardId": "smp-SM248",
+    "productId": 576720,
+    "finish": "holo",
+    "number": "SM248",
+    "numberedCardmarketPage": "https://www.cardmarket.com/en/Pokemon/Species/Pikachu",
+    "publishedIdReference": "https://pingemon.se/en/tcgs/pokemon/kort/pikachu-zekrom-gx-smp-sm248"
+  }
+]
