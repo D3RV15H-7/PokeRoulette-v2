@@ -14,9 +14,10 @@ function extract(name) {
 const names=['getSupplementalPromoCard','normalizePokemonCardName','sharedPriceCanonicalNumber',
  'isExcludedCardPrinting','normaliseNamedPrinting','normaliseVariantToken','isExcludedJumboVariantOption',
  'getVerifiedTrickOrTradeCosmosPrinting','getNamedCardVariantDefinitions','getAvailableSetCardVariants',
- 'getSetVariantCategory','getCardFingerprint','getSetCardVariantKey','exactBasePrintingQuote'];
+ 'getSetVariantCategory','getCardFingerprint','getSetCardVariantKey','exactBasePrintingQuote',
+ 'isSetCardVariantOwned','getSetVariantOptionsMarkup','escapeSetVariantHtml','getSetVariantLabelMarkup'];
 const sandbox={SUPPLEMENTAL_PROMO_BY_CARD:new Map(sets.flatMap(set => set.cards.map(c=>[c.id,{...c,setId:set.id}]))),
- decodeNamedVariantKey:()=>null};
+ decodeNamedVariantKey:()=>null, memSetCardVariants:new Set(), printingPriceLabel:()=> '£0.30'};
 const api=runInNewContext(names.map(extract).join('\n')+'\n;({'+names.join(',')+'})',sandbox);
 test('exact 2024 Cosmos checklist displays one green option using the existing ownership key',()=>{
   const cos=sets.find(s=>s.id==='tot24').cards.filter(c=>c.finish==='holo');
@@ -26,7 +27,15 @@ test('exact 2024 Cosmos checklist displays one green option using the existing o
     assert.equal(v.length,1,card.id); assert.equal(v[0].key,'standard');
     assert.equal(v[0].label,'Cosmos Holo'); assert.equal(v[0].requiresExactBaseQuote,true);
     assert.equal(api.getSetVariantCategory(card,'standard',v[0].label),'base');
-    assert.equal(api.getSetCardVariantKey(card,'standard'),'fp_standalone_'+card.id+'__standard');
+    const savedKey=api.getSetCardVariantKey(card,'standard');
+    assert.equal(savedKey,'fp_standalone_'+card.id+'__standard');
+    sandbox.memSetCardVariants.add(savedKey);
+    for (const zoom of [false,true]) {
+      const markup=api.getSetVariantOptionsMarkup(card,zoom);
+      assert.equal((markup.match(/<button /g)||[]).length,1);
+      assert.match(markup,/data-variant="standard" data-variant-kind="base" aria-pressed="true" title="Cosmos Holo"/);
+      assert.match(markup,/Cosmos Holo.*£0\.30/);
+    }
     const quote={amount:1,currency:'EUR'};
     const printing={type:'holo',foil:'cosmos',subtype:'',size:'standard',stamp:['trick-or-trade']};
     assert.equal(api.exactBasePrintingQuote({_printingQuotes:[{printing,quote}]},v[0].printing),quote);
