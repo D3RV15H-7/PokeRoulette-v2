@@ -22926,7 +22926,14 @@ d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stri
 </style>
 <style id="v435-scroll-and-preview">
 @media not all and (orientation:landscape) and (min-width:600px) {
-  #setsModal #setCardsBackTop, #setsModal #setCardsToBottom,
+  /* Anchor Sets shortcuts inside the viewport-height modal. The dock's height
+     is measured independently; its screen top is not a modal coordinate. */
+  #setsModal #setCardsBackTop, #setsModal #setCardsToBottom {
+    position:absolute!important;
+    left:max(16px,calc(50% - 216px),env(safe-area-inset-left,0px))!important; right:auto!important;
+    top:auto!important; bottom:calc(var(--measured-dock-height,78px) + 8px)!important;
+    margin:0!important; z-index:120!important; width:44px!important; height:44px!important;
+  }
   #dexModal #dexBackTop, #dexModal #dexToBottom, #dexCardsModal #dexCardsBackTop {
     position:fixed!important; left:var(--v435-arrow-left,18px)!important; right:auto!important;
     top:var(--v435-arrow-top,auto)!important; bottom:auto!important; margin:0!important;
