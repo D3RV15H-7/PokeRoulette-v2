@@ -13,12 +13,13 @@ function extract(name) {
 }
 const names=['getSupplementalPromoCard','normalizePokemonCardName','sharedPriceCanonicalNumber',
  'isExcludedCardPrinting','normaliseNamedPrinting','normaliseVariantToken','isExcludedJumboVariantOption',
- 'getVerifiedTrickOrTradeCosmosPrinting','getNamedCardVariantDefinitions','getAvailableSetCardVariants',
+ 'getVerifiedTrickOrTradeCosmosPrinting','getVerifiedHolidayCalendarPrinting','getNamedCardVariantDefinitions','getAvailableSetCardVariants',
  'getSetVariantCategory','getCardFingerprint','getSetCardVariantKey','exactBasePrintingQuote',
  'isSetCardVariantOwned','getSetVariantOptionsMarkup','escapeSetVariantHtml','getSetVariantLabelMarkup'];
 const sandbox={SUPPLEMENTAL_PROMO_BY_CARD:new Map(sets.flatMap(set => set.cards.map(c=>[c.id,{...c,setId:set.id}]))),
  decodeNamedVariantKey:()=>null, memSetCardVariants:new Set(), printingPriceLabel:()=> '£0.30'};
-const api=runInNewContext(names.map(extract).join('\n')+'\n;({'+names.join(',')+'})',sandbox);
+const holidayFoils=/^const HOLIDAY_CALENDAR_FOILS = .*$/m.exec(html)[0];
+const api=runInNewContext(holidayFoils+'\n'+names.map(extract).join('\n')+'\n;({'+names.join(',')+'})',sandbox);
 test('exact 2024 Cosmos checklist displays one green option using the existing ownership key',()=>{
   const cos=sets.find(s=>s.id==='tot24').cards.filter(c=>c.finish==='holo');
   assert.equal(cos.length,10);
