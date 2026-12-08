@@ -9,6 +9,7 @@ on:
     paths:
       - 'PokeRoulette_v275_Rarity_Enrichment_Setup.zip'
       - '.github/workflows/daily-prices.yml'
+      - 'pricing-engine/**'
       - 'index.html'
       - '*.png'
       - '*.ico'
@@ -30,6 +31,7 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     environment:
@@ -40,9 +42,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Open the v275 setup ZIP
+      - name: Prepare app and version-controlled pricing engine
         run: |
           unzip -oq PokeRoulette_v275_Rarity_Enrichment_Setup.zip -d _app
+          cp -R pricing-engine/scripts/. _app/scripts/
+          cp -R pricing-engine/tests/. _app/tests/
           if grep -q 'function loadSharedPrices' index.html; then
             cp index.html _app/index.html
           fi
