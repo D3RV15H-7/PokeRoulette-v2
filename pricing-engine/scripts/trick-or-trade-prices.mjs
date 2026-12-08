@@ -1,7 +1,7 @@
 // Checked against the Cardmarket singles catalogue and TCGplayer numbered
 // Trick or Trade checklists (TCGCSV groups 3179, 23266, 23561). No prices are
 // stored here. Six 2024 names have duplicate Cardmarket product identities;
-// they are withheld until the correct stamped Cosmos Holo SKU is confirmed.
+// these use an independently verified TCGplayer Cosmos Holo fallback below.
 const sets={
  tot22:{name:"Trick or Trade 2022",expansion:5138,group:3179,cards:{
   "tot22-trevenant":["Trevenant","15","015/192","holo","",283793,671591,"Trevenant [Seed Bomb | Shadow Cage]","trend"],
@@ -126,5 +126,71 @@ export function addTrickOrTradePrices(snapshot,manifest,data,now,modelVersion){
      url:'https://tcgcsv.com/tcgplayer/3/'+expected.group+'/products'},
     printingQuotesVersion:252,printingQuotes:[{printing:{type:finish,foil,subtype:'',size:'standard',stamp:['trick-or-trade']},quote,reason}]};
   }
+ }
+}
+
+const COSMOS_GROUP=23561;
+const COSMOS_ORIGIN='https://tcgcsv.com';
+const COSMOS_SOURCE_PATH='/tcgplayer/3/'+COSMOS_GROUP;
+const COSMOS_VIA='verified Trick or Trade Cosmos Holo via TCGCSV';
+const COSMOS_PRINTS=[
+ ['Darkrai','136/197',568826],
+ ['Sinistcha','022/167',570462],
+ ['Teal Mask Ogerpon','024/167',570463],
+ ['Munkidori','095/167',570567],
+ ['Fezandipiti','096/167',570568],
+ ['Okidogi','111/167',570569],
+];
+function freshDate(value,now){
+ const t=Date.parse(value), current=Date.parse(now);
+ return Number.isFinite(t)&&Number.isFinite(current)&&t<=current+300000&&current-t<=7*86400000;
+}
+export async function fetchTrickOrTradeCosmos(fetchImpl=fetch,now=new Date().toISOString()){
+ try{
+  const get=async path=>{
+   const res=await fetchImpl(COSMOS_ORIGIN+path,{signal:AbortSignal.timeout(10000),headers:{'User-Agent':'PokeRoulette-daily-price-snapshot/1','Accept':'*/*'}});
+   if(!res.ok)throw Error('TCGCSV '+res.status);
+   return res;
+  };
+  const [date,p,q]=await Promise.all([get('/last-updated.txt'),get(COSMOS_SOURCE_PATH+'/products'),get(COSMOS_SOURCE_PATH+'/prices')]);
+  const [stamp,products,prices]=await Promise.all([date.text(),p.json(),q.json()]);
+  if(!freshDate(stamp.trim(),now)||products?.success!==true||prices?.success!==true||
+    !Array.isArray(products.results)||!Array.isArray(prices.results))return null;
+  const rowDate=q.headers.get('last-modified');
+  if(rowDate&&!freshDate(rowDate,now))return null;
+  const updated=new Date(Math.min(Date.parse(stamp.trim()),rowDate?Date.parse(rowDate):Infinity)).toISOString();
+  return {updated,products:products.results,prices:prices.results};
+ }catch{return null;} // Never replace established Cardmarket pricing on a fallback outage.
+}
+export function addTrickOrTradeCosmosPrices(snapshot,manifest,feed,now,modelVersion){
+ const set=manifest.supplemental?.find(s=>s.id==='tot24'&&s.name==='Trick or Trade 2024');
+ if(!set)return;
+ const usable=feed&&freshDate(feed.updated,now);
+ for(const [name,printedNumber,productId] of COSMOS_PRINTS){
+  const id='tot24-'+productId, number=String(Number(printedNumber.split('/')[0]));
+  if(!set.cards?.some(c=>c.id===id&&c.name===name&&String(c.number)===number))continue;
+  const old=snapshot.cards[id];
+  if(old&&(old.setId!==set.id||old.name!==name||String(old.number)!==number))continue;
+  if(old?.quote?.source==='Cardmarket trend')continue; // A future verified Cardmarket mapping still wins.
+  const p=usable?feed.products.filter(r=>r.productId===productId&&r.categoryId===3&&r.groupId===COSMOS_GROUP):[];
+  const verified=p.length===1&&p[0].name===name+' (Cosmos Holo)'&&
+   p[0].extendedData?.filter(v=>v.name==='Number').length===1&&
+   p[0].extendedData.some(v=>v.name==='Number'&&v.value===printedNumber);
+  const market=verified?feed.prices.filter(q=>q.productId===productId):[];
+  const m=market.length===1&&market[0].subTypeName==='Holofoil'&&market[0].marketPrice;
+  const fresh=typeof m==='number'&&Number.isFinite(m)&&m>0?
+   {amount:m,currency:'USD',source:'TCGplayer market',updated:feed.updated,priority:1,via:COSMOS_VIA,productId,finishBucket:'holofoil'}:null;
+  const retained=!usable&&old?.quote?.source==='TCGplayer market'&&old.quote.via===COSMOS_VIA&&
+   old.quote.productId===productId&&old.quote.finishBucket==='holofoil'&&freshDate(old.quote.updated,now);
+  const quote=fresh||(retained?old.quote:null);
+  const reason=quote?null:usable&&!verified?'identity_conflict':'verified_printing_quote_unavailable';
+  snapshot.sets[set.id]||={name:set.name,aliases:[set.id],names:[set.name]};
+  snapshot.cards[id]={name,setId:set.id,number,printedNumber,baseFinish:'holo',quote,
+   checkedAt:retained?old.checkedAt:now,lastAttemptAt:now,pricingModelVersion:modelVersion,
+   retained:!!retained,rejectCachedQuote:true,identityStatus:quote?'verified_tcgplayer':reason==='identity_conflict'?'conflict':'unpriced',
+   identityPolicyVersion:323,noPriceReason:reason,marketMatchReason:reason,
+   identityEvidence:{productId,cardId:id,basis:'numbered Trick or Trade 2024 Cosmos Holo product and exact Holofoil market quote',
+    url:'https://www.tcgplayer.com/product/'+productId},
+   printingQuotesVersion:252,printingQuotes:[{printing:{type:'holo',foil:'cosmos',subtype:'',size:'standard',stamp:['trick-or-trade']},quote,reason}]};
  }
 }
