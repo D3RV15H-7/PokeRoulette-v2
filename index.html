@@ -5600,7 +5600,7 @@ body.has-active #wheelWrap {
       <details class="info-accordion-card info-card-3">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">£</span><span class="info-accordion-heading"><strong>Prices &amp; Card Data</strong><small>Understand values, sources and updates.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
         <div class="info-accordion-detail"><p>GBP estimates prioritise Cardmarket Trend, then TCGplayer Market and Cardmarket AVG when available.<br>Missing quotes display N/A.</p>
-        <p>Source dates reflect supplied pricing data.<br>Prices update daily.</p><p><strong>Catalogue verification (experimental)</strong><br>Daily GitHub audit of shared pricing records. Identity candidates do not verify individual printings or change your prices or collection.</p><button type="button" id="audit430Refresh" style="background:#263347;color:inherit;border:1px solid #526078;border-radius:10px;padding:8px 12px;font:inherit">Refresh report</button> <button type="button" id="audit430Download" disabled style="background:#263347;color:inherit;border:1px solid #526078;border-radius:10px;padding:8px 12px;font:inherit">Download report</button><p id="audit430Status" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere">Refresh to check for the first GitHub audit.</p></div>
+        <p>Source dates reflect supplied pricing data.<br>Prices update daily.</p></div>
       </details>
       <details class="info-accordion-card info-card-4">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">ⓘ</span><span class="info-accordion-heading"><strong>Legal &amp; App Details</strong><small>Credits, licensing and app information.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
@@ -22874,11 +22874,6 @@ function updateCatalogueGridProgress(item,total,collected,percentage){
  requestAnimationFrame(()=>{fitSetOverviewTitles(grid);grid.dispatchEvent(new Event('scroll'));});}
  toggle.addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)apply(b.dataset.mode,true);});apply(mode,false);
 })();
-</script>
-<script>
-(()=>{const b=document.getElementById('audit430Refresh'),d=document.getElementById('audit430Download'),o=document.getElementById('audit430Status');let report;
-b.onclick=async()=>{b.disabled=true;try{const r=await fetch(new URL('data/catalogue-audit.json',document.baseURI),{cache:'no-cache'});if(r.status===404)throw Error('First GitHub audit has not been published yet.');if(!r.ok)throw Error('Report HTTP '+r.status);const j=await r.json();if(j.schemaVersion!==1||!j.complete||!j.summary||!Number.isFinite(Date.parse(j.createdAt)))throw Error('Invalid audit report');report=j;d.disabled=false;const t=j.summary;o.textContent=['Last successful audit: '+new Date(j.createdAt).toLocaleString(),'Sets compared: '+t.sets,'Cards checked: '+t.checked,'Identity candidates: '+t.candidate,'Ambiguous: '+t.ambiguous,'Unmatched: '+t.unmatched,'Candidates with quotes: '+t.quoted,'Candidates without existing quote: '+t.missing,'Unmapped sets: '+t.unmappedSets].join('\n');}catch(e){o.textContent=(report?'Previous report retained. ':'')+e.message;}finally{b.disabled=false;}};
-d.onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='pokeroulette-v430-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);};})();
 </script>
 <script id="v431-adaptive-dock">
 (()=>{
