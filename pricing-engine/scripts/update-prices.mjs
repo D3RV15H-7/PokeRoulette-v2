@@ -11,6 +11,7 @@ import {writeCoverageReport} from './coverage-report.mjs';
 import {sourceBasePolicy} from './source-base-links.mjs';
 import {applyVerifiedProviderFallback} from './verified-provider-fallback.mjs';
 import {applyDevelopmentFallback} from './development-fallback.mjs';
+import {addTrickOrTradePrices} from './trick-or-trade-prices.mjs';
 export const PRICING_MODEL_VERSION=324;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const day=timestamp=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London'}).format(new Date(timestamp));
@@ -181,6 +182,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  }
  await Promise.all(Array.from({length:Math.min(workers,pending.length)},worker));
  summary.pending=pending.length-summary.requested;
+ addTrickOrTradePrices(snapshot,manifest,directData,now,PRICING_MODEL_VERSION);
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;
