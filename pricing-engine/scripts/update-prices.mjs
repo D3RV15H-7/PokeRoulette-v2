@@ -122,7 +122,80 @@ export function applyChampionsFestivalAverage(snapshot,previous,directData,now){
   printingQuotes:[{printing:{type:'normal',foil:'',subtype:'',size:'standard',stamp:[]},quote,reason}]};
 }
 
-export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,baseUrl='https://api.tcgdex.net/v2/en',directData=null,directError=null,trickOrTradeCosmos=null,holidayFallback=null,xyPromoPrices=null,workers=4,maxMinutes=240,now=new Date().toISOString(),checkpoint=async()=>{}}={}){
+// Numbered Expedition listings with ambiguous Cardmarket product IDs. The
+// group, printed number, title and finish must all match the daily feed.
+const EXPEDITION_TCG_PRODUCTS={
+ 7:['Clefable',84342],16:['Machamp',86960],26:['Rapidash',88576],
+ 27:['Skarmory',89234],28:['Typhlosion',90100],41:['Clefable',84344],
+ 42:['Cloyster',84372],48:['Gengar',85673],49:['Golem',85824],
+ 50:['Kingler',86455],51:['Machamp',86962],56:['Mewtwo',87420],
+ 57:['Ninetales',87766],61:['Raichu',88505],62:['Rapidash',88580],
+ 63:['Skarmory',89235],65:['Typhlosion',90102],69:['Vileplume',90379],
+ 105:['Cyndaquil',84548]
+};
+const expeditionGroup=1375, expeditionVia='verified Expedition printing via TCGCSV';
+const expeditionFresh=(updated,now)=>{
+ const age=Date.parse(now)-Date.parse(updated);return age>=-3600000&&age<=7*86400000;
+};
+const expeditionPositive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
+export async function fetchExpeditionPrices(fetchImpl=fetch,now=new Date().toISOString()){
+ const root='https://tcgcsv.com', group='/tcgplayer/3/'+expeditionGroup;
+ const get=async path=>{
+  const r=await fetchImpl(root+path,{signal:AbortSignal.timeout(12000),headers:{Accept:'*/*','User-Agent':'PokeRoulette-daily-price-snapshot/1'}});
+  if(!r.ok)throw Error('TCGCSV '+r.status);
+  return r;
+ };
+ try{
+  const [stamp,p,m]=await Promise.all([get('/last-updated.txt'),get(group+'/products'),get(group+'/prices')]);
+  const [updated,products,prices]=await Promise.all([stamp.text().then(t=>t.trim()),p.json(),m.json()]);
+  const modified=m.headers.get('last-modified');
+  if(!expeditionFresh(updated,now)||(modified&&!expeditionFresh(modified,now))||
+   !products?.success||!prices?.success||!Array.isArray(products.results)||!Array.isArray(prices.results))return null;
+  return {updated:new Date(Math.min(Date.parse(updated),modified?Date.parse(modified):Infinity)).toISOString(),
+   products:products.results,prices:prices.results};
+ }catch{return null;}
+}
+export function applyExpeditionPrices(snapshot,previous,feed,now){
+ const ready=expeditionFresh(feed?.updated,now)&&Array.isArray(feed.products)&&Array.isArray(feed.prices);
+ for(const [number,[name,productId]] of Object.entries(EXPEDITION_TCG_PRODUCTS)){
+  const id='ecard1-'+number,card=snapshot.cards[id];
+  if(card?.setId!=='ecard1'||card.number!==number||card.name!==name)continue;
+  const finish=Number(number)<=32?'holo':'normal';
+  const evidence=card.identityEvidence;
+  // Keep an independently numbered Cardmarket correction if one becomes available.
+  if(card.quote?.source==='Cardmarket trend'&&card.identityStatus==='numbered'&&evidence?.cardId===id&&
+   evidence.productId===card.quote.productId&&evidence.url&&expeditionFresh(card.quote.updated,now))continue;
+  const candidates=ready?feed.products.filter(p=>p.productId===productId):[];
+  const p=candidates[0],nums=p?.extendedData?.filter(x=>x.name==='Number')||[];
+  const exact=candidates.length===1&&p.groupId===expeditionGroup&&p.categoryId===3&&p.name===name+' ('+number+')'&&
+   nums.length===1&&String(nums[0].value).replace(/^0+(?=\d)/,'')===number+'/165';
+  const old=previous?.cards?.[id];
+  const sameOld=old?.setId==='ecard1'&&old.number===number&&old.name===name;
+  let retained=false;
+  const rows=[[finish,finish==='holo'?'Holofoil':'Normal'],['reverse','Reverse Holofoil']].map(([type,bucket])=>{
+   const priceRows=exact?feed.prices.filter(q=>q.productId===productId&&q.subTypeName===bucket):[];
+   const amount=priceRows.length===1?priceRows[0].marketPrice:null;
+   let quote=expeditionPositive(amount)?{amount,currency:'USD',source:'TCGplayer market',updated:feed.updated,
+    priority:1,productId,finishBucket:bucket,via:expeditionVia}:null;
+   const oldQuote=sameOld?old.printingQuotes?.find(r=>r.printing?.type===type)?.quote:null;
+   if(!ready&&oldQuote?.productId===productId&&oldQuote.finishBucket===bucket&&oldQuote.currency==='USD'&&
+    oldQuote.source==='TCGplayer market'&&oldQuote.via===expeditionVia&&expeditionPositive(oldQuote.amount)&&expeditionFresh(oldQuote.updated,now)){
+    quote=oldQuote;retained=true;
+   }
+   return {printing:{type,foil:'',subtype:'',size:'standard',stamp:[]},quote,
+    reason:quote?null:'verified_printing_quote_unavailable'};
+  });
+  const quote=rows[0].quote,reason=rows[0].reason;
+  snapshot.cards[id]={...card,baseFinish:finish,quote,printingQuotes:rows,printingQuotesVersion:252,
+   retained,noFreshQuote:retained,checkedAt:retained?old.checkedAt:now,lastAttemptAt:now,rejectCachedQuote:true,
+   identityStatus:quote?'verified_tcgplayer':'unpriced',
+   identityEvidence:{cardId:id,productId,groupId:expeditionGroup,url:'https://www.tcgplayer.com/product/'+productId,
+    basis:'Expedition set, exact collector number and separate market finish'},
+   noPriceReason:reason,marketMatchReason:reason};
+ }
+}
+
+export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,baseUrl='https://api.tcgdex.net/v2/en',directData=null,directError=null,trickOrTradeCosmos=null,holidayFallback=null,xyPromoPrices=null,expeditionPrices=null,workers=4,maxMinutes=240,now=new Date().toISOString(),checkpoint=async()=>{}}={}){
  const start=Date.now(),deadline=start+maxMinutes*60000;
  const get=url=>fetchJson(url,{fetchImpl,retries:4});
  const [sets,catalogue]=await Promise.all([get(baseUrl+'/sets'),get(baseUrl+'/cards')]);
@@ -220,6 +293,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  addHolidayCalendarPrices(snapshot,manifest,directData,holidayFallback,now,PRICING_MODEL_VERSION);
  applyXyPromoPrices(snapshot,previous,xyPromoPrices,now,PRICING_MODEL_VERSION);
  applyChampionsFestivalAverage(snapshot,previous,directData,now);
+ applyExpeditionPrices(snapshot,previous,expeditionPrices,now);
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;
@@ -268,12 +342,12 @@ export async function main(){
    if(map?.schemaVersion!==1 || !map.mappings)throw new Error('Invalid development map');
    directData.developmentMapping=map;
   }
-  const [trickOrTradeCosmos,holidayFallback,xyPromoPrices]=await Promise.all([
+  const [trickOrTradeCosmos,holidayFallback,xyPromoPrices,expeditionPrices]=await Promise.all([
    manifest.supplemental?.some(s=>s.id==='tot24')?fetchTrickOrTradeCosmos():null,
    manifest.supplemental?.some(s=>/^hc2[2-5]$/.test(s.id))?fetchHolidayCalendarFallback():null,
-   fetchXyPromoPrices()
+   fetchXyPromoPrices(),fetchExpeditionPrices()
   ]);
-  snapshot=await buildSnapshot({previous,manifest,directData,directError,trickOrTradeCosmos,holidayFallback,xyPromoPrices,workers:4,maxMinutes:240,checkpoint:async s=>{
+  snapshot=await buildSnapshot({previous,manifest,directData,directError,trickOrTradeCosmos,holidayFallback,xyPromoPrices,expeditionPrices,workers:4,maxMinutes:240,checkpoint:async s=>{
    await atomicJson(checkpointPath,s);
    if(s.diagnostics)await atomicJson(resolve('diagnostics/price-report.json'),{schemaVersion:1,generatedAt:s.generatedAt,summary:s.summary,...s.diagnostics});
   }});
