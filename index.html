@@ -18622,36 +18622,21 @@ function openTcgZoom(index, fromModal = false, source = null) {
   requestAnimationFrame(()=>requestAnimationFrame(()=>animateZoomPanel(true,zoomCardMotion.rect)));
 }
 
-function getCardEbayVariantTerms(card, option) {
-  const {key,label} = option;
-  const p = option.printing || decodeNamedVariantKey(key);
-  if (!p && (key === 'other' || /^previously saved/i.test(label))) return '';
-  const type = p?.type || (key === 'reverseHolo' ? 'reverse' : key === 'holo' ? 'holo'
-    : key === 'standard' ? card.baseFinish || (/holo/i.test(label) && !/non/i.test(label) ? 'holo' : 'normal') : '');
-  const finish = {normal:'non holo -reverse -reversefoil',holo:'holo -reverse -reversefoil -nonholo -"non holo"',
-    reverse:'reverse holo',metal:'metal',lenticular:'lenticular'}[type] || '';
-  const labelFoil = /^gold holo$/i.test(label) ? 'gold' : '';
-  const specific = [p?.foil || labelFoil,p?.subtype,...(p?.stamp || [])].filter(Boolean)
-    .map(token => token === 'set-logo' ? 'set stamp' : variantDisplayName(token));
-  return [...specific,finish].filter(Boolean).join(' ') || label;
-}
-function getCardEbaySearchUrl(card, option = null) {
+function getCardEbaySearchUrl(card) {
   const name = String(card?.name || '').trim();
   if (!name) return '';
   const setName = String(card.setName || card.set?.name || '').trim();
-  const number = String(card.number ?? card.printedNumber ?? card.localId ?? '') .replace(/^#+/, '').trim();
-  const version = option ? getCardEbayVariantTerms(card,option) : '';
-  if (option && !version) return '';
-  const query = [name, setName, number ? `#${number}` : '', version] .filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const number = String(card.number ?? card.printedNumber ?? card.localId ?? '').replace(/^#+/, '').trim();
+  const query = [name, setName, number ? `#${number}` : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
   const url = new URL('https://www.ebay.co.uk/sch/i.html');
   url.searchParams.set('_nkw', query);
   return url.href;
 }
 function getZoomVariantEbayMarkup(card,option) {
-  const url = getCardEbaySearchUrl(card,option);
+  const url = getCardEbaySearchUrl(card);
   if (!url) return '';
   const mark = '<span class="zoom-ebay-mark" aria-hidden="true"><span>e</span><span>B</span><span>a</span><span>y</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7 9M6 3H3v10h10v-3"/></svg></span>';
-  const description = escapeSetVariantHtml('Search eBay for ' + card.name + ' (' + option.label + ', opens in a new tab)');
+  const description = escapeSetVariantHtml('Search eBay for ' + card.name + ' (opens in a new tab)');
   return '<a class="zoom-variant-ebay" data-ebay-variant="' + escapeSetVariantHtml(option.key) +
     '" data-variant-kind="' + getSetVariantCategory(card,option.key,option.label) +
     '" href="' + escapeSetVariantHtml(url) + '" target="_blank" rel="noopener noreferrer" title="' + description +

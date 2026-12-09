@@ -501,12 +501,7 @@ test('printing rows show independent prices including verified Additionals',asyn
  c.getAvailableSetCardVariants=()=>[{key:'standard',label:'Holo'},{key:'reverseHolo',label:'Reverse'},{key:'v141:'+encodeURIComponent(JSON.stringify(['normal','','','standard',[]])),label:'Non Holo'}];
  c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=(_card,key)=>({standard:'base',reverseHolo:'reverse'}[key] || 'alternative');c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
  c.URL=URL;
- c.decodeNamedVariantKey=key=>{
-  if(!key.startsWith('v141:'))return null;
-  const [type,foil,subtype,size,stamp]=JSON.parse(decodeURIComponent(key.slice(5)));
-  return {type,foil,subtype,size,stamp};
- };
- for(const name of ['variantDisplayName','getCardEbayVariantTerms','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomMainEbayMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomMainEbayMarkup','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
@@ -518,16 +513,17 @@ test('printing rows show independent prices including verified Additionals',asyn
  const strip=c.getZoomMainEbayMarkup(card,[options[1],options[0],options[2]]);
  const links=[...strip.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
  assert.equal(links.length,1);
- assert.match(links[0],/^Miraidon Pitch Black #028 holo -reverse/);
+ assert.equal(links[0],'Miraidon Pitch Black #028');
  assert.match(strip,/data-ebay-variant="standard" data-variant-kind="base".*>Holo:<\/span>/);
  assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
  const cosmos=c.getZoomMainEbayMarkup(card,[{key:'standard',label:'Cosmos Holo',printing:{type:'holo',foil:'cosmos'}}]);
  assert.match(cosmos,/>Cosmos Holo:<\/span>/);
- assert.match(new URL(cosmos.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),/Cosmos holo/);
+ assert.equal(new URL(cosmos.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
  const singleReverse=c.getZoomMainEbayMarkup(card,[options[1]]);
- assert.match(new URL(singleReverse.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),/reverse holo$/);
+ assert.equal(new URL(singleReverse.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
  assert.equal(c.getZoomMainEbayMarkup(card,[{key:'other',label:'Previously saved variant'}]),'');
- assert.equal(new URL(c.getCardEbaySearchUrl(card)).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
+ const armarouge=c.getZoomMainEbayMarkup({name:'Armarouge',setName:'Pitch Black',number:'12'},options);
+ assert.equal(new URL(armarouge.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Armarouge Pitch Black #12');
 });
 test('a shared foil bucket cannot price two distinct foil finishes when normal also uses that product',()=>{
  const data=printingData(),c=structuredClone(printingFixture.card);
