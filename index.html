@@ -9201,6 +9201,12 @@ function getTcgDexArtworkSeries(setId) {
 }
 // Independently checked front for the exact 2021 promo, including old cache IDs.
 const CARD_ARTWORK_RECOVERY_SOURCES = Object.freeze({
+  // Mega Evolution 025/132: the TCGdex image route returns 503. The
+  // exact English TCGplayer product has a verified front in both sizes.
+  'me01:25:volcanion': {
+    small: ['https://tcgplayer-cdn.tcgplayer.com/product/654364_200w.jpg', 'https://tcgplayer-cdn.tcgplayer.com/product/654364_in_1000x1000.jpg'],
+    large: ['https://tcgplayer-cdn.tcgplayer.com/product/654364_in_1000x1000.jpg', 'https://tcgplayer-cdn.tcgplayer.com/product/654364_200w.jpg']
+  },
   // Checked English Dragon Majesty #44 front; TCGdex has no image for it.
   'sm7.5:44:salamencegx': {
     small: ['https://tcgplayer-cdn.tcgplayer.com/product/175472_200w.jpg', 'https://tcgplayer-cdn.tcgplayer.com/product/175472_in_1000x1000.jpg'],
