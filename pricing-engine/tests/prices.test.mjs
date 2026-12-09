@@ -507,13 +507,16 @@ test('printing rows show independent prices including verified Additionals',asyn
   const [type,foil,subtype,size,stamp]=JSON.parse(decodeURIComponent(key.slice(5)));
   return {type,foil,subtype,size,stamp};
  };
- for(const name of ['variantDisplayName','getCardEbayVariantTerms','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['variantDisplayName','getCardEbayVariantTerms','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomVariantEbayStripMarkup','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
  const output=c.getSetVariantOptionsMarkup(card,true);
  assert.match(output,/Holo.*£0.05/);assert.match(output,/Reverse.*£0.12/);assert.match(output,/Non Holo.*£1.15/);
- const links=[...output.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
+ assert.equal(output.includes('zoom-variant-ebay'),false);
+ const strip=c.getZoomVariantEbayStripMarkup(card,c.getAvailableSetCardVariants(card));
+ for(const label of ['Holo','Reverse','Non Holo']) assert.ok(strip.includes('>'+label+':</span>'));
+ const links=[...strip.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
  assert.equal(new Set(links).size,3);
  assert.ok(links.every(link=>link.startsWith('Miraidon Pitch Black #028 ')));
  assert.match(links[0],/ holo -reverse/);
@@ -522,6 +525,7 @@ test('printing rows show independent prices including verified Additionals',asyn
  assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
  const single=c.getSetVariantOptionsMarkup(card,true,[{key:'standard',label:'Holo'}]);
  assert.equal(single.includes('zoom-variant-ebay'),false);
+ assert.equal(c.getZoomVariantEbayStripMarkup(card,[{key:'standard',label:'Holo'}]),'');
  assert.equal(new URL(c.getCardEbaySearchUrl(card)).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
 });
 test('a shared foil bucket cannot price two distinct foil finishes when normal also uses that product',()=>{
