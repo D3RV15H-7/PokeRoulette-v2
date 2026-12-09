@@ -1038,7 +1038,17 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.tcg-zoom-set-link svg { width: 20px; height: 20px; display: block; }
+/* Reuse the Sets mini mark within a compact tap target. */
+#zoomOpenSetBtn { flex-basis: 42px; width: 42px; height: 32px; border-radius: 6px; }
+#zoomOpenSetBtn > .tcg-set-symbol-slot {
+  position: static; width: 24px; height: 21px; padding: 2px; box-sizing: border-box;
+}
+#zoomOpenSetBtn > .tcg-set-symbol-slot.has-code-symbol { width: 32px; height: 22px; padding: 0; }
+#zoomOpenSetBtn .tcg-unified-code {
+  height: 100%; font-size: 0; border: 0; box-shadow: none; background: center / contain no-repeat;
+}
+#zoomOpenSetBtn > .tcg-set-symbol-slot:not([hidden]) + .zoom-set-link-fallback { display: none; }
+.zoom-set-link-fallback { font-size: .62rem; font-weight: 800; }
 .tcg-zoom-set-link:active { color: var(--green); }
 .tcg-zoom-set-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .tcg-zoom-set-link:disabled { opacity: 0.45; cursor: wait; }
@@ -5371,7 +5381,8 @@ body.has-active #wheelWrap {
       <div class="tcg-zoom-title" id="tcgZoomTitle">Card Title</div>
       <div class="tcg-zoom-set-link-row">
         <button type="button" class="tcg-zoom-set-link" id="zoomOpenSetBtn" title="Open this card in its set" aria-label="Open this card in its set" onclick="openZoomCardSet(event)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 14 4.5-4.5 4.5 4.5"/></svg>
+          <span class="tcg-set-symbol-slot" aria-hidden="true" hidden><img class="tcg-set-symbol-image" alt="" hidden><span class="tcg-unified-code" hidden></span></span>
+          <span class="zoom-set-link-fallback" aria-hidden="true">Set</span>
         </button>
         <div class="tcg-zoom-meta" id="tcgZoomMeta">Set · Number</div>
       </div>
@@ -10670,6 +10681,7 @@ function formatPokemonCatalogueResults(results, cleanName, complete, cacheKey) {
     return {
       id: String(card.id), name: card.name || cleanName,
       localId: card.localId || card.number,
+      printedNumber: card.printedNumber,
       artworkTcgDexSetId: card.artworkTcgDexSetId,
       artworkPokemonSetId: card.artworkPokemonSetId,
       _tcgDexDetailId: card._tcgDexDetailId,
@@ -12395,7 +12407,7 @@ function fetchYellowAAlternateCards(forceRefresh = false) {
       rarityScore:getRarityScore(rarity), priceGBP:null,
       variants:{standard:true,reverseHolo:false,other:false},
       ...previous,
-      id:previous?.id || id, name, number:normalizeCardNumber(printedNumber),
+      id:previous?.id || id, name, number:normalizeCardNumber(printedNumber), printedNumber,
       sourceSetName, setName:YELLOW_A_VIRTUAL_SET.name,
       artworkPokemonSetId:id.split('-')[0], smallImg, largeImg,
       smallImgFallbacks:[largeImg], largeImgFallbacks:[smallImg],
@@ -12794,6 +12806,7 @@ async function loadCardsForSet(setId, forceRefresh = false) {
         types:card.types, supertype:card.supertype, category:card.category,
         id: card.id,
         localId: card.localId || card.number,
+        printedNumber: card.printedNumber,
         artworkTcgDexSetId: card.artworkTcgDexSetId,
         artworkPokemonSetId: card.artworkPokemonSetId,
         _tcgDexDetailId: card._tcgDexDetailId,
@@ -13604,7 +13617,7 @@ function renderCurrentSetCards() {
       </div>
 
       <div class="tcg-set-card-number">
-        #${card.number}
+        #${escapeSetVariantHtml(getCardDisplayNumber(card, activeTcgSet))}
       </div>
 
       <div class="tcg-set-card-name"></div>
@@ -17082,11 +17095,28 @@ function renderZoomRarityMark(card) {
   mark.appendChild(svg);
   return mark;
 }
+function getCardDisplayNumber(card, set = null) {
+  const clean = value => String(value ?? '').trim().replace(/^#+/, '').trim();
+  // Display only: never alter matching, ownership or pricing IDs.
+  const printed = clean(card?.printedNumber);
+  if (printed && printed !== '?') return printed;
+  const number = clean(card?.number);
+  const fallback = number && number !== '?' ? number : clean(card?.localId) || '?';
+  if (!/^\d{1,2}$/.test(fallback)) return fallback;
+  const id = String(card?.id || '');
+  const idPrefix = /^(.*)-[^-]+$/.exec(id)?.[1];
+  const sourceId = String(card?.setId || card?.set?.id || card?.artworkTcgDexSetId ||
+    card?.artworkPokemonSetId || idPrefix || set?.id || '').toLowerCase().trim();
+  // These English Scarlet & Violet and Mega Evolution releases use three
+  // printed digits. Do not pad vintage or already prefixed numbers like TG05.
+  const paddedSet = /^(?:sv-?p|sve|mep|mee|sv(?:0?[1-9]|10)(?:(?:\.|pt)5(?:[bw2])?|\.5-(?:black-bolt|white-flare))?|me0?[1-6](?:(?:\.|pt)5)?)$/;
+  return paddedSet.test(sourceId) ? fallback.padStart(3, '0') : fallback;
+}
 function renderZoomCardMeta(container,card){
   if(!container)return;
   const label=document.createElement('span');
   label.className='tcg-zoom-meta-label';
-  label.textContent=`${collectorDisplaySetName(card)} · #${card.number}`;
+  label.textContent=`${collectorDisplaySetName(card)} · #${getCardDisplayNumber(card)}`;
   container.replaceChildren(label);
 }
 function renderZoomCardIdentity(container,card) {
@@ -17125,7 +17155,7 @@ function renderDexCardsGrid(cardsList) {
       </div>
       <div class="dex-cell-name"></div>
       <div class="dex-cell-set" title="${card.setName}">${card.setName}</div>
-      <div class="dex-cell-num tcg-small-card-meta">#${card.number}</div>
+      <div class="dex-cell-num tcg-small-card-meta">#${escapeSetVariantHtml(getCardDisplayNumber(card))}</div>
     `;
     const dexCardImg = cell.querySelector('.tcg-card-thumb');
     setTcgImageFallbacks(dexCardImg, card);
@@ -17133,7 +17163,7 @@ function renderDexCardsGrid(cardsList) {
     renderCardName(cell.querySelector('.dex-cell-name'), card.name);
     const displayName = formatCardDisplayName(card.name);
     cell.querySelector('.dex-cell-name').title = displayName;
-    cell.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${card.number}`);
+    cell.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${getCardDisplayNumber(card)}`);
     const checkCircle = cell.querySelector('.card-check-circle');
     if (checkCircle) {
       checkCircle.onclick = (e) => {
@@ -18065,7 +18095,7 @@ function renderTcgCards(cards) {
         </div>
         <div class="tcg-card-name"></div>
         <div class="tcg-card-set" title="${card.setName}">${card.setName}</div>
-        <div class="tcg-card-num tcg-small-card-meta">#${card.number}</div>
+        <div class="tcg-card-num tcg-small-card-meta">#${escapeSetVariantHtml(getCardDisplayNumber(card))}</div>
       `;
       const stripCardImg = node.querySelector('.tcg-card-thumb');
       setTcgImageFallbacks(stripCardImg, card);
@@ -18075,7 +18105,7 @@ function renderTcgCards(cards) {
       renderCardName(node.querySelector('.tcg-card-name'), card.name);
       const displayName = formatCardDisplayName(card.name);
       node.querySelector('.tcg-card-name').title = displayName;
-      node.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${card.number}`);
+      node.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${getCardDisplayNumber(card)}`);
       const checkCircle = node.querySelector('.card-check-circle');
       if (checkCircle) {
         checkCircle.onclick = (e) => {
@@ -18304,6 +18334,24 @@ function findSetForPreviewCard(card, sets) {
   const candidates = list.filter(set => set.id && cardId.startsWith(String(set.id).toLowerCase() + '-'));
   candidates.sort((a,b)=>String(b.id).length-String(a.id).length);
   return candidates.find(set => !isMergedCollectorChild(set)) || null;
+}
+
+function renderZoomSetShortcut(button, card) {
+  if (!button) return;
+  const slot = button.querySelector('.tcg-set-symbol-slot');
+  const name = collectorDisplaySetName(card);
+  const destination = findSetForPreviewCard(card, tcgSetsCache) ||
+    findSetForPreviewCard(card, BUNDLED_TCG_CATALOGUE_V115);
+  const sourceId = card?.setId || card?.set?.id || String(card?.id || '').replace(/-[^-]+$/, '');
+  const set = destination || {id:parentCollectorSetId(sourceId), name};
+  const key = set.id + '|' + set.name;
+  if (slot && slot.dataset.setSymbolKey !== key) {
+    slot.dataset.setSymbolKey = key;
+    attachSetSymbol(slot, set);
+  }
+  const action = `Find ${card.name} in ${name || set.name || 'its set'}`;
+  button.title = action;
+  button.setAttribute('aria-label', action);
 }
 
 function scrollToPreviewCardInSet(card, set, viewRequestId) {
@@ -18795,11 +18843,7 @@ function updateZoomModalContent() {
     if(currentCardsList[currentZoomIndex]===card)renderZoomCardMeta(tcgZoomMeta,card);
   }).catch(()=>{});
   renderZoomCardMeta(tcgZoomMeta,card);
-  const openSetButton = document.getElementById('zoomOpenSetBtn');
-  if (openSetButton) {
-    openSetButton.title = `Find ${card.name} in ${collectorDisplaySetName(card)}`;
-    openSetButton.setAttribute('aria-label', `Find ${card.name} in ${collectorDisplaySetName(card)}`);
-  }
+  renderZoomSetShortcut(document.getElementById('zoomOpenSetBtn'),card);
   if (tcgZoomCounter) tcgZoomCounter.innerText = `${currentZoomIndex + 1} / ${currentCardsList.length}`;
   const versionCount = renderZoomVariantLinks(card);
 
@@ -19419,7 +19463,7 @@ function finishCloseTcgZoom() {
   const openSetButton = document.getElementById('zoomOpenSetBtn');
   if (openSetButton) { openSetButton.disabled = false; openSetButton.removeAttribute('aria-busy'); }
   cancelZoomCarousel();
-  document.querySelectorAll('#zoomViewArea img').forEach(cancelTcgZoomArtworkUpgrade);
+  document.querySelectorAll('#zoomViewArea .tcg-carousel-card img').forEach(cancelTcgZoomArtworkUpgrade);
   const modal = document.getElementById('tcgZoomModal');
   if (modal) { modal.style.display = 'none'; modal.style.zIndex=''; }
   const panel=document.getElementById('zoomContainer');
@@ -19428,7 +19472,7 @@ function finishCloseTcgZoom() {
   zoomCardMotion.rect=null;
   zoomCardMotion.source=null;
   flushDeferredCataloguePaint();
-  zoomViewArea?.querySelectorAll('img').forEach(img => {
+  zoomViewArea?.querySelectorAll('.tcg-carousel-card img').forEach(img => {
     clearTimeout(img._tcgArtworkTimer);
     setTcgArtworkUnavailable(img, false);
     img.onload = img.onerror = null;
@@ -20200,9 +20244,9 @@ function smartSearchRender(reset=false) {
     const artwork=getCardArtworkSources(card);const sources=[...new Set([card.resolvedSmallImg,...artwork.small,...artwork.large].filter(Boolean))];
     let next=0;img.onerror=()=>{if(next<sources.length)img.src=sources[next++];else{img.onerror=null;img.src=TCG_CARD_ARTWORK_UNAVAILABLE;}};img.onerror();
     const info=document.createElement('span');info.className='smart-search-info';
-    row.setAttribute('aria-label',`${card.name||'Card'}, ${card.setName||set.name}, number ${card.number||card.localId||'unknown'}`);
+    row.setAttribute('aria-label',`${card.name||'Card'}, ${card.setName||set.name}, number ${getCardDisplayNumber(card,set)}`);
     img.alt=card.name||'Card artwork';
-    const meta=document.createElement('small');const setLabel=document.createElement('span');setLabel.textContent=card.setName||set.name;const numberLabel=document.createElement('span');numberLabel.textContent=`#${card.number||card.localId||'?'}`;meta.append(setLabel,numberLabel);
+    const meta=document.createElement('small');const setLabel=document.createElement('span');setLabel.textContent=card.setName||set.name;const numberLabel=document.createElement('span');numberLabel.textContent=`#${getCardDisplayNumber(card,set)}`;meta.append(setLabel,numberLabel);
     info.append(meta);row.append(img,info);
     row.onclick=async()=>{
       if(smartSearchReturn)return;
