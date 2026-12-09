@@ -2628,41 +2628,33 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
   margin-left: 0.2rem;
   color: var(--green);
 }
-/* Reserve one fixed-height price area and use the existing arrow row for eBay. */
+/* Keep three price rows visible without changing the artwork size between cards. */
 #zoomVariantArea { width: 100%; min-width: 0; display: grid; justify-items: center; }
 #zoomVariantArea > #tcgZoomVariants {
-  height: calc(2 * var(--tcg-zoom-variant-row-height) + 0.36rem + 2px);
+  height: calc(3 * var(--tcg-zoom-variant-row-height) + 0.36rem + 2px);
   min-height: 0;
 }
 #tcgZoomVariants .tcg-zoom-variant-option.is-read-only { cursor: default; }
 #zoomVariantEbayLinks {
   grid-column: 2; grid-row: 1;
   width: 100%; min-width: 0; height: 42px;
-  overflow: auto hidden; overscroll-behavior-x: contain;
-  scrollbar-width: thin; container-type: inline-size;
+  display: flex; align-items: center; justify-content: center;
 }
 #zoomVariantEbayLinks[hidden] { display: none; }
-.zoom-variant-ebay-track {
-  display: flex; align-items: start; justify-content: center; gap: 4px;
-  box-sizing: border-box; min-width: 100%; width: max-content; padding: 2px;
-}
 .zoom-variant-ebay {
   display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-  height: 32px; max-width: 10rem; box-sizing: border-box; padding: 2px 6px;
+  height: 36px; max-width: 100%; box-sizing: border-box; padding: 2px 8px;
   color: var(--variant-colour, var(--green));
   border: 1px solid rgba(148,163,184,.38); border-radius: 8px;
   font-size: .69rem; font-weight: 800; line-height: 1.1;
   text-decoration: none; touch-action: manipulation;
 }
-.zoom-variant-ebay .zoom-ebay-version-label { min-width: 0; overflow-wrap: anywhere; }
+.zoom-variant-ebay .zoom-ebay-version-label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .zoom-variant-ebay .zoom-ebay-mark { flex-shrink: 0; padding: 0; border: 0; font-size: .66rem; }
 .zoom-variant-ebay:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .zoom-variant-ebay:active { background: rgba(148,163,184,.18); }
-/* Stack the label over the logo when the space between the arrows is tight. */
-@container (max-width: 220px) {
-  .zoom-variant-ebay { flex-direction: column; gap: 1px; max-width: 7rem; }
-  .zoom-variant-ebay .zoom-ebay-version-label { text-align: center; }
-}
 /*v101: store each PNG once and reuse it in the dock and page heading.*/
 .nav-artwork { background-repeat: no-repeat; background-position: center; background-size: contain; }
 
@@ -4870,7 +4862,7 @@ body.has-active #wheelWrap {
 @media (orientation:landscape) and (min-width:600px) and (max-height:340px) {
   .hub-item-label { display:none!important; }
   .tcg-zoom-modal .tcg-zoom-content { grid-template-rows:40px minmax(0,1fr) auto 38px auto 42px 36px minmax(0,1fr); row-gap:3px; padding-block:5px!important; }
-  #zoomVariantArea > #tcgZoomVariants { --tcg-zoom-variant-row-height:24px; }
+  #zoomVariantArea > #tcgZoomVariants { --tcg-zoom-variant-row-height:20px; }
   .landscape-zoom-details #tcgZoomTitle { font-size:18px!important; }
   .landscape-zoom-details .tcg-zoom-set-link-row { min-height:26px!important; }
   .tcg-zoom-content > .zoom-preview-actions { min-height:38px; }
@@ -5414,7 +5406,7 @@ body.has-active #wheelWrap {
     </div>
     <div class="tcg-zoom-bottom-controls">
       <button type="button" aria-label="Jump to first card" title="Jump to first card" class="tcg-zoom-arrow left" id="zoomLeftArrow" onclick="jumpToZoomCardEnd(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 6-6 6 6 6m8-12-6 6 6 6"/></svg></button>
-      <nav id="zoomVariantEbayLinks" aria-label="eBay searches by card version" hidden></nav>
+      <nav id="zoomVariantEbayLinks" aria-label="eBay search for the main printing" hidden></nav>
       <button type="button" aria-label="Jump to last card" title="Jump to last card" class="tcg-zoom-arrow right" id="zoomRightArrow" onclick="jumpToZoomCardEnd(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
     </div>
     <button type="button" class="zoom-share-button zoom-bottom-share" id="zoomShareBtn" onclick="stopZoomAutoplay();shareZoomCard(event)" aria-label="Share card image" title="Share card image">
@@ -18666,30 +18658,28 @@ function getZoomVariantEbayMarkup(card,option) {
     '" aria-label="' + description + '"><span class="zoom-ebay-version-label">' +
     escapeSetVariantHtml(option.label) + ':</span>' + mark + '</a>';
 }
-function getZoomVariantEbayStripMarkup(card, options) {
-  return options.map(option => getZoomVariantEbayMarkup(card,option)).join('');
+function getZoomMainEbayMarkup(card, options) {
+  const base = options.find(option => option.key === 'standard') ||
+    options.find(option => option.key !== 'other');
+  return base ? getZoomVariantEbayMarkup(card,base) : '';
 }
-function renderZoomVariantEbayStrip(card, options) {
-  const strip = document.getElementById('zoomVariantEbayLinks');
-  if (!strip) return false;
-  const markup = getZoomVariantEbayStripMarkup(card,options);
-  const focusedKey = strip.contains(document.activeElement) ? document.activeElement.dataset.ebayVariant : null;
-  const scrollLeft = strip.dataset.cardId === card.id ? strip.scrollLeft : 0;
-  strip.dataset.cardId = card.id;
-  strip.innerHTML = markup ? '<div class="zoom-variant-ebay-track">' + markup + '</div>' : '';
-  strip.hidden = !markup;
-  strip.scrollLeft = scrollLeft;
-  const links = [...strip.querySelectorAll('a.zoom-variant-ebay')];
-  links.forEach(link => link.addEventListener('click',event=>{
+function renderZoomMainEbayLink(card, options) {
+  const footer = document.getElementById('zoomVariantEbayLinks');
+  if (!footer) return;
+  const focused = footer.contains(document.activeElement);
+  const markup = getZoomMainEbayMarkup(card, options);
+  footer.innerHTML = markup;
+  footer.hidden = !markup;
+  const link = footer.querySelector('a');
+  link?.addEventListener('click', event => {
     event.stopPropagation();
     stopZoomAutoplay();
-  }));
-  if (focusedKey) links.find(link => link.dataset.ebayVariant === focusedKey)?.focus({preventScroll:true});
-  return Boolean(markup);
+  });
+  if (focused) link?.focus({preventScroll:true});
 }
 function renderZoomVariantLinks(card) {
   const options = getAvailableSetCardVariants(card);
-  renderZoomVariantEbayStrip(card,options);
+  renderZoomMainEbayLink(card,options);
   const variants = document.getElementById('tcgZoomVariants');
   if (variants) renderZoomSetVariants(variants,card,options,!activeTcgSet);
   return options.length;

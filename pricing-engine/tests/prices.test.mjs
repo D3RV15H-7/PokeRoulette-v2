@@ -506,29 +506,27 @@ test('printing rows show independent prices including verified Additionals',asyn
   const [type,foil,subtype,size,stamp]=JSON.parse(decodeURIComponent(key.slice(5)));
   return {type,foil,subtype,size,stamp};
  };
- for(const name of ['variantDisplayName','getCardEbayVariantTerms','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomVariantEbayStripMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['variantDisplayName','getCardEbayVariantTerms','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomMainEbayMarkup','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
  const output=c.getSetVariantOptionsMarkup(card,true);
  assert.match(output,/Holo.*£0.05/);assert.match(output,/Reverse.*£0.12/);assert.match(output,/Non Holo.*£1.15/);
  assert.equal(output.includes('zoom-variant-ebay'),false);
- const strip=c.getZoomVariantEbayStripMarkup(card,c.getAvailableSetCardVariants(card));
- for(const label of ['Holo','Reverse','Non Holo']) assert.ok(strip.includes('>'+label+':</span>'));
+ const options=c.getAvailableSetCardVariants(card);
+ // Use the actual base finish even when another version comes first.
+ const strip=c.getZoomMainEbayMarkup(card,[options[1],options[0],options[2]]);
  const links=[...strip.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
- assert.equal(new Set(links).size,3);
- assert.ok(links.every(link=>link.startsWith('Miraidon Pitch Black #028 ')));
- assert.match(links[0],/ holo -reverse/);
- assert.match(links[1],/ reverse holo$/);
- assert.match(links[2],/ non holo -reverse/);
+ assert.equal(links.length,1);
+ assert.match(links[0],/^Miraidon Pitch Black #028 holo -reverse/);
+ assert.match(strip,/data-ebay-variant="standard" data-variant-kind="base".*>Holo:<\/span>/);
  assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
- const single=c.getSetVariantOptionsMarkup(card,true,[{key:'standard',label:'Holo'}]);
- assert.equal(single.includes('zoom-variant-ebay'),false);
- assert.match(strip,/data-ebay-variant="reverseHolo" data-variant-kind="reverse"/);
- assert.match(strip,/data-variant-kind="alternative"/);
- const singleLink=c.getZoomVariantEbayStripMarkup(card,[{key:'standard',label:'Holo'}]);
- assert.match(singleLink,/data-ebay-variant="standard" data-variant-kind="base".*>Holo:<\/span>/);
- assert.equal([...singleLink.matchAll(/<a /g)].length,1);
+ const cosmos=c.getZoomMainEbayMarkup(card,[{key:'standard',label:'Cosmos Holo',printing:{type:'holo',foil:'cosmos'}}]);
+ assert.match(cosmos,/>Cosmos Holo:<\/span>/);
+ assert.match(new URL(cosmos.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),/Cosmos holo/);
+ const singleReverse=c.getZoomMainEbayMarkup(card,[options[1]]);
+ assert.match(new URL(singleReverse.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),/reverse holo$/);
+ assert.equal(c.getZoomMainEbayMarkup(card,[{key:'other',label:'Previously saved variant'}]),'');
  assert.equal(new URL(c.getCardEbaySearchUrl(card)).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
 });
 test('a shared foil bucket cannot price two distinct foil finishes when normal also uses that product',()=>{
