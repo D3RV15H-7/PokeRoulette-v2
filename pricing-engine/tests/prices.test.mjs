@@ -500,9 +500,29 @@ test('printing rows show independent prices including verified Additionals',asyn
  const card=c.sharedPricePatch({id:'me05-028',name:'Miraidon',setName:'Pitch Black',number:'028'},r,'me05-028');
  c.getAvailableSetCardVariants=()=>[{key:'standard',label:'Holo'},{key:'reverseHolo',label:'Reverse'},{key:'v141:'+encodeURIComponent(JSON.stringify(['normal','','','standard',[]])),label:'Non Holo'}];
  c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=()=>'';c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
- const start=html.indexOf('function getSetVariantOptionsMarkup(');vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
+ c.URL=URL;
+ c.document={querySelector:()=>null};
+ c.decodeNamedVariantKey=key=>{
+  if(!key.startsWith('v141:'))return null;
+  const [type,foil,subtype,size,stamp]=JSON.parse(decodeURIComponent(key.slice(5)));
+  return {type,foil,subtype,size,stamp};
+ };
+ for(const name of ['variantDisplayName','getCardEbayVariantTerms','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getSetVariantOptionsMarkup']){
+  const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
+  vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
+ }
  const output=c.getSetVariantOptionsMarkup(card,true);
  assert.match(output,/Holo.*£0.05/);assert.match(output,/Reverse.*£0.12/);assert.match(output,/Non Holo.*£1.15/);
+ const links=[...output.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
+ assert.equal(new Set(links).size,3);
+ assert.ok(links.every(link=>link.startsWith('Miraidon Pitch Black #028 ')));
+ assert.match(links[0],/ holo -reverse/);
+ assert.match(links[1],/ reverse holo$/);
+ assert.match(links[2],/ non holo -reverse/);
+ assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
+ const single=c.getSetVariantOptionsMarkup(card,true,[{key:'standard',label:'Holo'}]);
+ assert.equal(single.includes('zoom-variant-ebay'),false);
+ assert.equal(new URL(c.getCardEbaySearchUrl(card)).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
 });
 test('a shared foil bucket cannot price two distinct foil finishes when normal also uses that product',()=>{
  const data=printingData(),c=structuredClone(printingFixture.card);
