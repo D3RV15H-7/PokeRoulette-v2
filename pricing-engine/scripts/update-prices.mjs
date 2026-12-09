@@ -91,6 +91,37 @@ export function priceRecord(card,previous,now,directData=null){
  record=applyDevelopmentFallback(record,originalCard,now,directData?.developmentMapping,policy|| (card._identityMapRejected ? {kind:'conflict'} : null));
  return record;
 }
+// Per-card pricing exception: use the requested rolling EU product average,
+// not Cardmarket Trend or an English-only/stamped-variant valuation.
+export function applyChampionsFestivalAverage(snapshot,previous,directData,now){
+ const id='xyp-XY176',productId=291974,card=snapshot.cards[id];
+ if(card?.setId!=='xyp'||card.number!=='XY176'||card.name!=='Champions Festival')return;
+ const source='Cardmarket 30-day avg',via='Cardmarket daily extract (all languages)';
+ const fresh=date=>{const age=Date.parse(now)-Date.parse(date);return age>=-3600000&&age<=7*86400000;};
+ const positive=amount=>typeof amount==='number'&&Number.isFinite(amount)&&amount>0;
+ const product=directData?.catalogue?.get(productId);
+ const row=directData?.guide?.get(productId);
+ const amount=row?.avg30;
+ const verified=product?.idProduct===productId&&product.idExpansion===1612&&
+  product.name==='Champions Festival [Duckboat]'&&row?.idProduct===productId&&
+  fresh(directData.updated)&&positive(amount);
+ const oldRecord=previous?.cards?.[id],old=oldRecord?.quote;
+ const keep=!directData&&oldRecord?.setId==='xyp'&&oldRecord?.number==='XY176'&&
+  oldRecord?.name==='Champions Festival'&&old?.productId===productId&&old.source===source&&
+  old.currency==='EUR'&&old.via===via&&old.field==='avg30'&&positive(old.amount)&&fresh(old.updated);
+ const quote=verified?{amount,currency:'EUR',source,updated:directData.updated,
+  priority:2,productId,field:'avg30',via}:keep?old:null;
+ const reason=quote?null:'cardmarket_30_day_avg_unavailable';
+ snapshot.cards[id]={...card,baseFinish:'normal',quote,retained:!!keep,noFreshQuote:!!keep,
+  checkedAt:keep?oldRecord.checkedAt:now,lastAttemptAt:now,rejectCachedQuote:true,
+  identityStatus:quote?'reviewed_cardmarket_average':'unpriced',
+  identityEvidence:{cardId:id,productId,
+   url:'https://www.cardmarket.com/en/Pokemon/Products/Singles/XY-Black-Star-Promos/Champions-Festival-V3-XYPR176',
+   basis:'XY176 product-level 30-day average; not language, condition or stamp filtered'},
+  noPriceReason:reason,marketMatchReason:reason,
+  printingQuotes:[{printing:{type:'normal',foil:'',subtype:'',size:'standard',stamp:[]},quote,reason}]};
+}
+
 export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,baseUrl='https://api.tcgdex.net/v2/en',directData=null,directError=null,trickOrTradeCosmos=null,holidayFallback=null,xyPromoPrices=null,workers=4,maxMinutes=240,now=new Date().toISOString(),checkpoint=async()=>{}}={}){
  const start=Date.now(),deadline=start+maxMinutes*60000;
  const get=url=>fetchJson(url,{fetchImpl,retries:4});
@@ -188,6 +219,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  addTrickOrTradeCosmosPrices(snapshot,manifest,trickOrTradeCosmos,now,PRICING_MODEL_VERSION);
  addHolidayCalendarPrices(snapshot,manifest,directData,holidayFallback,now,PRICING_MODEL_VERSION);
  applyXyPromoPrices(snapshot,previous,xyPromoPrices,now,PRICING_MODEL_VERSION);
+ applyChampionsFestivalAverage(snapshot,previous,directData,now);
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;
