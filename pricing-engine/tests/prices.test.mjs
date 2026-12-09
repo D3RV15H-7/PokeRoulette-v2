@@ -499,9 +499,8 @@ test('printing rows show independent prices including verified Additionals',asyn
  const r=priceRecord(printingFixture.card,null,'2026-10-29T19:00:00Z',printingData());
  const card=c.sharedPricePatch({id:'me05-028',name:'Miraidon',setName:'Pitch Black',number:'028'},r,'me05-028');
  c.getAvailableSetCardVariants=()=>[{key:'standard',label:'Holo'},{key:'reverseHolo',label:'Reverse'},{key:'v141:'+encodeURIComponent(JSON.stringify(['normal','','','standard',[]])),label:'Non Holo'}];
- c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=()=>'';c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
+ c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=(_card,key)=>({standard:'base',reverseHolo:'reverse'}[key] || 'alternative');c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
  c.URL=URL;
- c.document={querySelector:()=>null};
  c.decodeNamedVariantKey=key=>{
   if(!key.startsWith('v141:'))return null;
   const [type,foil,subtype,size,stamp]=JSON.parse(decodeURIComponent(key.slice(5)));
@@ -525,7 +524,11 @@ test('printing rows show independent prices including verified Additionals',asyn
  assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
  const single=c.getSetVariantOptionsMarkup(card,true,[{key:'standard',label:'Holo'}]);
  assert.equal(single.includes('zoom-variant-ebay'),false);
- assert.equal(c.getZoomVariantEbayStripMarkup(card,[{key:'standard',label:'Holo'}]),'');
+ assert.match(strip,/data-ebay-variant="reverseHolo" data-variant-kind="reverse"/);
+ assert.match(strip,/data-variant-kind="alternative"/);
+ const singleLink=c.getZoomVariantEbayStripMarkup(card,[{key:'standard',label:'Holo'}]);
+ assert.match(singleLink,/data-ebay-variant="standard" data-variant-kind="base".*>Holo:<\/span>/);
+ assert.equal([...singleLink.matchAll(/<a /g)].length,1);
  assert.equal(new URL(c.getCardEbaySearchUrl(card)).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
 });
 test('a shared foil bucket cannot price two distinct foil finishes when normal also uses that product',()=>{
