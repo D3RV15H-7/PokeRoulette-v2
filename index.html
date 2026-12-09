@@ -2648,8 +2648,8 @@ a.tcg-zoom-price-row[aria-disabled="true"] { cursor: default; }
   color: var(--green);
 }
 /* Card preview eBay links stay separate from collection buttons. */
-#tcgZoomPrice.has-version-ebay-links { cursor: default; pointer-events: none; }
-#tcgZoomPrice.has-version-ebay-links > .zoom-ebay-mark { display: none; }
+/* Per-version prices already appear in the rows above the link strip. */
+#tcgZoomPrice.has-version-ebay-links { display: none; }
 #zoomVariantArea {
   width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center;
   gap: 4px;
