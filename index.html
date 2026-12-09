@@ -2374,6 +2374,17 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
 }
 #accountModal #authLoggedInView,
 #accountModal #authLoggedOutView { border-top: 1px solid #334155; margin-top: 0.9rem; padding-top: 0.85rem; }
+#accountModal #authLoggedInView {
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 0.55rem;
+  margin-top: 0.55rem; padding: 0.35rem 0 0.1rem;
+}
+.account-session-identity { min-width: 0; font-size: 0.69rem; line-height: 1.4; color: var(--sub); font-weight: 600; overflow-wrap: anywhere; }
+.account-session-identity #authUserEmail { color: var(--gold); font-weight: 700; }
+#accountModal .account-sign-out {
+  flex: none; min-height: 40px; padding: 0.28rem 0.67rem; font-size: 0.69rem;
+  border: 1px solid rgba(248,113,113,.5); border-radius: 0.5rem; background: rgba(127,29,29,.24); color: #fca5a5;
+}
+#accountModal .account-sign-out:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }
 .account-stats-footer {
   color: var(--sub);
   font-size: 0.6rem;
@@ -5595,9 +5606,9 @@ body.has-active #wheelWrap {
       </aside>
       <p id="profileStatsSyncStatus" role="status" hidden></p>
     </section>
-    <div id="authLoggedInView" style="display:none;flex-direction:column;gap:1rem;padding:0.5rem 0;">
-      <div style="font-size:0.9rem;font-weight:700;">Signed in as: <span id="authUserEmail" style="color:var(--gold);"></span></div>
-      <button class="btn-auth-primary" onclick="handleSignOut()">Sign Out</button>
+    <div id="authLoggedInView" style="display:none;">
+      <div class="account-session-identity">Signed in as: <span id="authUserEmail"></span></div>
+      <button type="button" class="btn-auth-primary account-sign-out" onclick="handleSignOut()">Sign Out</button>
     </div>
     <div id="authLoggedOutView" class="auth-form-wrap">
       <div class="auth-promo-msg">Create an account or sign in to add cards to your collection and sync across devices!</div>
@@ -15146,8 +15157,11 @@ function calculateProfileValues(cards,stats){
   return result;
 }
 function paintProfileValues(values){
-  const count=document.getElementById('profileStatDex');
-  if(count){count.textContent=values.dex.total.toLocaleString('en-GB');count.classList.remove('profile-stat-loading');count.removeAttribute('aria-busy');count.removeAttribute('aria-label');}
+  // Both counts use the same distinct physical cards as their pricing coverage.
+  for (const [section,id] of [['dex','profileStatDex'],['sets','profileStatCards']]) {
+    const count=document.getElementById(id);
+    if(count){count.textContent=values[section].total.toLocaleString('en-GB');count.classList.remove('profile-stat-loading');count.removeAttribute('aria-busy');count.removeAttribute('aria-label');}
+  }
   for(const [section,id] of [['dex','profileStatDexValue'],['sets','profileStatSetsValue']]){
     const value=values[section],node=document.getElementById(id);if(!node)continue;
     const partial=value.unpriced>0||value.missing.size>0;
@@ -15823,7 +15837,7 @@ async function refreshProfileStats() {
     if (selectedDetails) { selectedDetails.hidden = true; selectedDetails.open = false; }
     const details = document.getElementById('profileUnpricedDetails');
     if (details) { details.hidden = true; details.open = false; }
-    for (const id of ['profileStatDexValue', 'profileStatSetsValue']) {
+    for (const id of ['profileStatDex', 'profileStatCards', 'profileStatDexValue', 'profileStatSetsValue']) {
       const node = document.getElementById(id);
       if (node) { node.textContent = ''; node.removeAttribute('title'); }
     }
@@ -15845,7 +15859,7 @@ async function refreshProfileStats() {
   profileValueSets = sets;
   const stats = calculateProfileStats(sets);
   for (const [id, value] of Object.entries({
-    profileStatCards: stats.cards, profileStatSets: stats.sets,
+    profileStatSets: stats.sets,
     profileStatComplete: stats.complete, profileStatVariants: stats.variants
   })) paint(id, value.toLocaleString('en-GB'));
   refreshProfileValues(sets, stats, requestId, uid).catch(() => {});
