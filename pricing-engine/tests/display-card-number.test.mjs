@@ -16,6 +16,16 @@ test('card results show printed numbers without changing catalogue identity', as
   assert.equal(display({id:'base1-4', number:'4'}), '4');
   assert.equal(display({id:'ecard1-55', number:'55', localId:'055'}), '55');
   assert.equal(display({id:'swsh12tg-TG05', number:'TG05'}), 'TG05');
-  assert.equal(display({id:'30th-c-02', number:'3'}), '3');
+  assert.equal(display({id:'30th-3', name:'Volbeat', number:'3'}), '003');
+  assert.equal(display({id:'me55-3', number:'3'}), '003');
+  assert.equal(display({id:'cel25-1', number:'1'}), '001');
+  assert.equal(display({id:'swsh2-3', number:'3'}), '003');
+  assert.equal(display({id:'sm1-9', number:'9'}), '9');
+  assert.equal(display({id:'30th-c-02', number:'3', setId:'30th'}), '3');
+  assert.equal(display({id:'cel25cc-5', number:'2', setId:'cel25'}), '2');
+  assert.equal(display({id:'custom-3', number:'003/128'}), '003');
+  assert.equal(display({id:'custom-3', number:'3', printedNumber:'#003 / 128'}), '003');
+  assert.equal(display({id:'base1-4', number:'4/102'}), '4');
+  assert.equal(display({id:'swsh12tg-TG05', number:'TG05/TG30'}), 'TG05');
   assert.equal(display({id:'sp-2', number:'2', printedNumber:'002'}), '002');
 });

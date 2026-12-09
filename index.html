@@ -10681,7 +10681,7 @@ function formatPokemonCatalogueResults(results, cleanName, complete, cacheKey) {
     return {
       id: String(card.id), name: card.name || cleanName,
       localId: card.localId || card.number,
-      printedNumber: card.printedNumber,
+      printedNumber: card.printedNumber || (String(card.number || '').includes('/') ? card.number : undefined),
       artworkTcgDexSetId: card.artworkTcgDexSetId,
       artworkPokemonSetId: card.artworkPokemonSetId,
       _tcgDexDetailId: card._tcgDexDetailId,
@@ -12806,7 +12806,7 @@ async function loadCardsForSet(setId, forceRefresh = false) {
         types:card.types, supertype:card.supertype, category:card.category,
         id: card.id,
         localId: card.localId || card.number,
-        printedNumber: card.printedNumber,
+        printedNumber: card.printedNumber || (String(card.number || '').includes('/') ? card.number : undefined),
         artworkTcgDexSetId: card.artworkTcgDexSetId,
         artworkPokemonSetId: card.artworkPokemonSetId,
         _tcgDexDetailId: card._tcgDexDetailId,
@@ -17097,20 +17097,32 @@ function renderZoomRarityMark(card) {
 }
 function getCardDisplayNumber(card, set = null) {
   const clean = value => String(value ?? '').trim().replace(/^#+/, '').trim();
+  // Full printed numbers have a collector number and a set total. The label
+  // uses only the collector number, including any leading zeros or prefix.
+  const numerator = value => {
+    const text = clean(value);
+    return /^([a-z0-9]+)\s*\/\s*[a-z]*\d+$/i.exec(text)?.[1] || text;
+  };
   // Display only: never alter matching, ownership or pricing IDs.
-  const printed = clean(card?.printedNumber);
+  const printed = numerator(card?.printedNumber);
   if (printed && printed !== '?') return printed;
-  const number = clean(card?.number);
-  const fallback = number && number !== '?' ? number : clean(card?.localId) || '?';
+  const number = numerator(card?.number);
+  const fallback = number && number !== '?' ? number : numerator(card?.localId) || '?';
   if (!/^\d{1,2}$/.test(fallback)) return fallback;
   const id = String(card?.id || '');
   const idPrefix = /^(.*)-[^-]+$/.exec(id)?.[1];
   const sourceId = String(card?.setId || card?.set?.id || card?.artworkTcgDexSetId ||
     card?.artworkPokemonSetId || idPrefix || set?.id || '').toLowerCase().trim();
-  // These English Scarlet & Violet and Mega Evolution releases use three
-  // printed digits. Do not pad vintage or already prefixed numbers like TG05.
-  const paddedSet = /^(?:sv-?p|sve|mep|mee|sv(?:0?[1-9]|10)(?:(?:\.|pt)5(?:[bw2])?|\.5-(?:black-bolt|white-flare))?|me0?[1-6](?:(?:\.|pt)5)?)$/;
-  return paddedSet.test(sourceId) ? fallback.padStart(3, '0') : fallback;
+  // The merged Classic Collections retain their original reprint numbering,
+  // even when the app opens them inside the parent Celebration set.
+  const sourceName = String(card?.setName || card?.set?.name || set?.name || '').trim();
+  if (/classic collection/i.test(sourceName) ||
+      /^(?:30th-c|me55c|cel25c|cel25cc)(?:-|$)/i.test(id)) return fallback;
+  const anniversary = /^(?:30th|me55|cel25|cel)$/.test(sourceId) ||
+    /^(?:30th celebration|celebrations)$/i.test(sourceName);
+  const swordShield = /^(?:swsh(?:[1-9]|1[0-2])(?:(?:\.|pt)5)?|swsh45|swsh125|pgo)$/.test(sourceId);
+  const newerSets = /^(?:sv-?p|sve|mep|mee|sv(?:0?[1-9]|10)(?:(?:\.|pt)5(?:[bw2])?|\.5-(?:black-bolt|white-flare))?|me0?[1-6](?:(?:\.|pt)5)?)$/;
+  return anniversary || swordShield || newerSets.test(sourceId) ? fallback.padStart(3, '0') : fallback;
 }
 function renderZoomCardMeta(container,card){
   if(!container)return;
