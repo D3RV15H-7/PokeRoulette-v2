@@ -18655,8 +18655,8 @@ function getCardEbaySearchUrl(card) {
   const name = String(card?.name || '').trim();
   if (!name) return '';
   const setName = String(card.setName || card.set?.name || '').trim();
-  const number = String(card.number ?? card.printedNumber ?? card.localId ?? '').replace(/^#+/, '').trim();
-  const query = [name, setName, number ? `#${number}` : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const number = getCardDisplayNumber(card);
+  const query = [name, setName, number !== '?' ? `#${number}` : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
   const url = new URL('https://www.ebay.co.uk/sch/i.html');
   url.searchParams.set('_nkw', query);
   return url.href;

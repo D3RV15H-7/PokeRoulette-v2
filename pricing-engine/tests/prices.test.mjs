@@ -501,7 +501,7 @@ test('printing rows show independent prices including verified Additionals',asyn
  c.getAvailableSetCardVariants=()=>[{key:'standard',label:'Holo'},{key:'reverseHolo',label:'Reverse'},{key:'v141:'+encodeURIComponent(JSON.stringify(['normal','','','standard',[]])),label:'Non Holo'}];
  c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=(_card,key)=>({standard:'base',reverseHolo:'reverse'}[key] || 'alternative');c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
  c.URL=URL;
- for(const name of ['getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomMainEbayMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['getCardDisplayNumber','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomMainEbayMarkup','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
@@ -522,8 +522,14 @@ test('printing rows show independent prices including verified Additionals',asyn
  const singleReverse=c.getZoomMainEbayMarkup(card,[options[1]]);
  assert.equal(new URL(singleReverse.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
  assert.equal(c.getZoomMainEbayMarkup(card,[{key:'other',label:'Previously saved variant'}]),'');
- const armarouge=c.getZoomMainEbayMarkup({name:'Armarouge',setName:'Pitch Black',number:'12'},options);
- assert.equal(new URL(armarouge.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Armarouge Pitch Black #12');
+ const armarouge=c.getZoomMainEbayMarkup({id:'me05-012',name:'Armarouge',setName:'Pitch Black',number:'12'},options);
+ assert.equal(new URL(armarouge.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Armarouge Pitch Black #012');
+ for(const [card,expected] of [
+  [{id:'svp-5',name:'Quaquaval',setName:'SV Promos',number:'5'},'Quaquaval SV Promos #005'],
+  [{name:'Volbeat',setName:'30th Celebration',number:'3',printedNumber:'003/128'},'Volbeat 30th Celebration #003'],
+  [{id:'sm1-9',name:'Rowlet',setName:'Sun & Moon',number:'9'},'Rowlet Sun & Moon #9'],
+  [{name:'Jirachi',setName:'XY Promos',number:'XY67a'},'Jirachi XY Promos #XY67a']
+ ]) assert.equal(new URL(c.getCardEbaySearchUrl(card)).searchParams.get('_nkw'),expected);
 });
 test('a shared foil bucket cannot price two distinct foil finishes when normal also uses that product',()=>{
  const data=printingData(),c=structuredClone(printingFixture.card);
