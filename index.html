@@ -2647,6 +2647,28 @@ a.tcg-zoom-price-row[aria-disabled="true"] { cursor: default; }
   margin-left: 0.2rem;
   color: var(--green);
 }
+/* Card preview eBay links stay separate from collection buttons. */
+#tcgZoomPrice.has-version-ebay-links { cursor: default; pointer-events: none; }
+#tcgZoomPrice.has-version-ebay-links > .zoom-ebay-mark { display: none; }
+#tcgZoomVariants .zoom-variant-entry {
+  min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch; gap: 3px;
+}
+#tcgZoomVariants .zoom-variant-entry .tcg-zoom-variant-option { min-width: 0; }
+#tcgZoomVariants .zoom-variant-entry .tcg-zoom-variant-option.is-read-only { cursor: default; }
+#tcgZoomVariants .zoom-variant-ebay {
+  display: inline-flex; justify-content: center; align-items: center; min-width: 38px;
+  border-bottom: 1px solid rgba(148,163,184,.2); text-decoration: none;
+  touch-action: manipulation;
+}
+#tcgZoomVariants .zoom-variant-entry.is-last-variant-row .zoom-variant-ebay { border-bottom: none; }
+.zoom-variant-ebay .zoom-ebay-mark { padding: 0; border: 0; font-size: .62rem; }
+.zoom-variant-ebay:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: 4px; }
+.zoom-variant-ebay:active { background: rgba(16,185,129,.2); border-radius: 4px; }
+@media (max-width: 375px) {
+  #tcgZoomVariants.has-many-variants .zoom-variant-ebay { min-width: 32px; }
+  #tcgZoomVariants.has-many-variants .zoom-variant-ebay svg { display: none; }
+}
 /*v101: store each PNG once and reuse it in the dock and page heading.*/
 .nav-artwork { background-repeat: no-repeat; background-position: center; background-size: contain; }
 
@@ -7189,8 +7211,7 @@ function updateSetCardOwnershipIndicators(card) {
     if (node.dataset.liveCardId === card.id) paintSetCardOwnershipIndicator(node, card);
   });
 }
-function getSetVariantOptionsMarkup(card, zoom = false) {
-  const options = getAvailableSetCardVariants(card);
+function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSetCardVariants(card), readOnly = false) {
   const optionClass = zoom ? 'tcg-zoom-variant-option' : 'tcg-variant-option';
   const circleClass = zoom ? 'tcg-zoom-variant-circle' : 'tcg-variant-circle';
   const count = options.length;
@@ -7203,13 +7224,27 @@ function getSetVariantOptionsMarkup(card, zoom = false) {
     return {column:1+(index-6)%2,row:4+Math.floor((index-6)/2)};
   };
   const positions = options.map((_,i) => slot(i));
-  const buttons = options.map(({key,label}, index) => {
-    const checked = isSetCardVariantOwned(card,key);
+  const buttons = options.map((option, index) => {
+    const {key,label} = option;
+    const checked = !readOnly && isSetCardVariantOwned(card,key);
     const value = printingPriceLabel(card,key);
     const price = value ? `<span class="tcg-version-price" style="font-size:.78em;opacity:.85;margin-left:.4em;white-space:nowrap">${escapeSetVariantHtml(value)}</span>` : '';
     const {column,row} = positions[index];
     const lastInColumn = !positions.some((pos,i) => i > index && pos.column === column);
     const style = zoom ? ` style="grid-column:${column};grid-row:${row}"` : '';
+    const rowClass = optionClass + (zoom && lastInColumn ? ' is-last-variant-row' : '');
+    const variantKind = getSetVariantCategory(card,key,label);
+    const safeKey = escapeSetVariantHtml(key), safeLabel = escapeSetVariantHtml(label);
+    const content = '<span class="tcg-variant-label">' + getSetVariantLabelMarkup(label,price,zoom) + '</span>';
+    if (zoom && count > 1) {
+      const row = readOnly
+        ? '<div class="' + rowClass + ' is-read-only" data-variant-kind="' + variantKind + '">' + content + '</div>'
+        : '<button type="button" class="' + rowClass + '" data-variant="' + safeKey + '" data-variant-kind="' + variantKind +
+          '" aria-pressed="' + checked + '" title="' + safeLabel + '">' + content +
+          '<span class="' + circleClass + (checked ? ' checked' : '') + '" aria-hidden="true">✓</span></button>';
+      return '<div class="zoom-variant-entry' + (lastInColumn ? ' is-last-variant-row' : '') + '"' + style + '>' +
+        row + getZoomVariantEbayMarkup(card,option) + '</div>';
+    }
     return `<button type="button" class="${optionClass}${zoom && lastInColumn ? ' is-last-variant-row' : ''}"${style} data-variant="${escapeSetVariantHtml(key)}" data-variant-kind="${getSetVariantCategory(card,key,label)}" aria-pressed="${checked}" title="${escapeSetVariantHtml(label)}"><span class="tcg-variant-label">${getSetVariantLabelMarkup(label,price,zoom)}</span><span class="${circleClass} ${checked ? 'checked' : ''}" aria-hidden="true">✓</span></button>`;
   });
   return buttons.join('');
@@ -7246,21 +7281,28 @@ function fitSetVariantLabels(container) {
     }
   });
 }
-function renderZoomSetVariants(container, card) {
-  const focusedKey = container.contains(document.activeElement) ? document.activeElement.dataset.variant : null;
+function renderZoomSetVariants(container, card, options = getAvailableSetCardVariants(card), readOnly = false) {
+  const focused = container.contains(document.activeElement) ? document.activeElement : null;
+  const focusedKey = focused?.dataset.variant;
+  const focusedLinkKey = focused?.dataset.ebayVariant;
   const scrollTop = container.scrollTop;
-  const variantCount = getAvailableSetCardVariants(card).length;
+  const variantCount = options.length;
   container.classList.toggle('has-many-variants', variantCount > 3);
   container.classList.toggle('has-few-variants', variantCount > 0 && variantCount < 3);
   container.classList.toggle('has-scroll-variants', variantCount > 6);
   container.style.setProperty('--zoom-variant-rows', String(Math.max(1, Math.ceil(Math.min(variantCount, 6) / (variantCount > 3 ? 2 : 1)))));
   container.style.display='grid';
-  container.innerHTML=getSetVariantOptionsMarkup(card,true);
+  container.innerHTML=getSetVariantOptionsMarkup(card,true,options,readOnly);
   fitSetVariantLabels(container);
   requestAnimationFrame(() => fitSetVariantLabels(container));
   container.scrollTop = scrollTop;
   if (focusedKey) [...container.querySelectorAll('button')].find(button => button.dataset.variant === focusedKey)?.focus({preventScroll:true});
-  container.querySelectorAll('.tcg-zoom-variant-option').forEach(option => {
+  if (focusedLinkKey) [...container.querySelectorAll('a[data-ebay-variant]')].find(link => link.dataset.ebayVariant === focusedLinkKey)?.focus({preventScroll:true});
+  container.querySelectorAll('a.zoom-variant-ebay').forEach(link => link.addEventListener('click',event=>{
+    event.stopPropagation();
+    stopZoomAutoplay();
+  }));
+  container.querySelectorAll('button.tcg-zoom-variant-option').forEach(option => {
     option.onclick=event=>{
       event.preventDefault();event.stopPropagation();
       toggleSetCardVariant(card,option.dataset.variant);
@@ -10608,9 +10650,8 @@ function paintVisibleCardDetails(card) {
     const price = document.getElementById('tcgZoomPriceVal');
     if (price) price.innerText = Number.isFinite(Number(card?.priceGBP)) && card?.priceGBP !== null && card?.priceGBP !== undefined && card?.priceGBP !== '' && Number(card.priceGBP) >= 0 ? `£${Number(card.priceGBP).toFixed(2)}` : 'N/A';
     paintTcgPriceSource(card);
-    const variants = document.getElementById('tcgZoomVariants');
-    if (activeTcgSet && variants) {
-      renderZoomSetVariants(variants, card);
+    renderZoomVariantLinks(card);
+    if (activeTcgSet) {
       document.getElementById('zoomContainer')?.classList.toggle('card-owned', isSetCardCollected(card));
     }
   }
@@ -18610,15 +18651,71 @@ function openTcgZoom(index, fromModal = false, source = null) {
   requestAnimationFrame(()=>requestAnimationFrame(()=>animateZoomPanel(true,zoomCardMotion.rect)));
 }
 
-function getCardEbaySearchUrl(card) {
+function getCardEbayVariantTerms(card, option) {
+  const {key,label} = option;
+  const p = option.printing || decodeNamedVariantKey(key);
+  if (!p && (key === 'other' || /^previously saved/i.test(label))) return '';
+  const type = p?.type || (key === 'reverseHolo' ? 'reverse' : key === 'holo' ? 'holo'
+    : key === 'standard' ? card.baseFinish || (/holo/i.test(label) && !/non/i.test(label) ? 'holo' : 'normal') : '');
+  const finish = {normal:'non holo -reverse -reversefoil',holo:'holo -reverse -reversefoil -nonholo -"non holo"',
+    reverse:'reverse holo',metal:'metal',lenticular:'lenticular'}[type] || '';
+  const labelFoil = /^gold holo$/i.test(label) ? 'gold' : '';
+  const specific = [p?.foil || labelFoil,p?.subtype,...(p?.stamp || [])].filter(Boolean)
+    .map(token => token === 'set-logo' ? 'set stamp' : variantDisplayName(token));
+  return [...specific,finish].filter(Boolean).join(' ') || label;
+}
+function getCardEbaySearchUrl(card, option = null) {
   const name = String(card?.name || '').trim();
   if (!name) return '';
   const setName = String(card.setName || card.set?.name || '').trim();
   const number = String(card.number ?? card.printedNumber ?? card.localId ?? '') .replace(/^#+/, '').trim();
-  const query = [name, setName, number ? `#${number}` : ''] .filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const version = option ? getCardEbayVariantTerms(card,option) : '';
+  if (option && !version) return '';
+  const query = [name, setName, number ? `#${number}` : '', version] .filter(Boolean).join(' ').replace(/\s+/g, ' ');
   const url = new URL('https://www.ebay.co.uk/sch/i.html');
   url.searchParams.set('_nkw', query);
   return url.href;
+}
+function getZoomVariantEbayMarkup(card,option) {
+  const url = getCardEbaySearchUrl(card,option);
+  if (!url) return '';
+  const mark = document.querySelector('#tcgZoomPrice .zoom-ebay-mark');
+  const description = escapeSetVariantHtml('Search eBay for ' + card.name + ' (' + option.label + ', opens in a new tab)');
+  return '<a class="zoom-variant-ebay" data-ebay-variant="' + escapeSetVariantHtml(option.key) +
+    '" href="' + escapeSetVariantHtml(url) + '" target="_blank" rel="noopener noreferrer" title="' + description +
+    '" aria-label="' + description + '">' + (mark?.outerHTML || 'eBay') + '</a>';
+}
+function renderZoomVariantLinks(card) {
+  const options = getAvailableSetCardVariants(card);
+  const multi = options.length > 1;
+  const ebayLink = document.getElementById('tcgZoomPrice');
+  if (ebayLink) {
+    ebayLink.classList.toggle('has-version-ebay-links',multi);
+    const searchUrl = multi ? '' : getCardEbaySearchUrl(card);
+    if (searchUrl) {
+      ebayLink.href = searchUrl;
+      const label = 'Search eBay for ' + new URL(searchUrl).searchParams.get('_nkw') + ' (opens in a new tab)';
+      ebayLink.title = label;
+      ebayLink.setAttribute('aria-label',label);
+      ebayLink.removeAttribute('aria-disabled');
+    } else {
+      ebayLink.removeAttribute('href');
+      ebayLink.removeAttribute('title');
+      if (multi) {
+        ebayLink.removeAttribute('aria-label');
+        ebayLink.removeAttribute('aria-disabled');
+      } else {
+        ebayLink.setAttribute('aria-label','eBay search unavailable');
+        ebayLink.setAttribute('aria-disabled','true');
+      }
+    }
+  }
+  const variants = document.getElementById('tcgZoomVariants');
+  if (variants) {
+    if (activeTcgSet || multi) renderZoomSetVariants(variants,card,options,!activeTcgSet);
+    else { variants.style.display = 'none'; variants.innerHTML = ''; }
+  }
+  return options.length;
 }
 // A painted thumbnail remains visible while an HD scan downloads/decodes.
 // Detached upgrade failures never replace the visible front with a broken img.
@@ -18755,42 +18852,16 @@ function updateZoomModalContent() {
   const priceValEl = document.getElementById('tcgZoomPriceVal');
   if (priceValEl) priceValEl.innerText = Number.isFinite(Number(card?.priceGBP)) && card?.priceGBP !== null && card?.priceGBP !== undefined && card?.priceGBP !== '' && Number(card.priceGBP) >= 0 ? `£${Number(card.priceGBP).toFixed(2)}` : 'N/A';
   paintTcgPriceSource(card);
-  const ebayLink = document.getElementById('tcgZoomPrice');
-  if (ebayLink) {
-    const searchUrl = getCardEbaySearchUrl(card);
-    if (searchUrl) {
-      ebayLink.href = searchUrl;
-      const query = new URL(searchUrl).searchParams.get('_nkw');
-      const label = `Search eBay for ${query} (opens in a new tab)`;
-      ebayLink.title = label;
-      ebayLink.setAttribute('aria-label', label);
-      ebayLink.removeAttribute('aria-disabled');
-    } else {
-      ebayLink.removeAttribute('href');
-      ebayLink.removeAttribute('title');
-      ebayLink.setAttribute('aria-label', 'eBay search unavailable');
-      ebayLink.setAttribute('aria-disabled', 'true');
-    }
-  }
-  
+  const versionCount = renderZoomVariantLinks(card);
+
   const zoomCheckCircle = document.getElementById('zoomCheckCircle');
   const zoomContainer = document.getElementById('zoomContainer');
-  const zoomVariants = document.getElementById('tcgZoomVariants');
   const dexActionRow = document.getElementById('zoomDexActionRow');
   if (dexActionRow) dexActionRow.style.display = activeTcgSet ? 'none' : 'flex';
   if (zoomCheckCircle) {
     zoomCheckCircle.style.display =
       activeTcgSet ? 'none' : 'flex';
   }
-  if (zoomVariants) {
-    if (activeTcgSet) {
-      renderZoomSetVariants(zoomVariants, card);
-    } else {
-      zoomVariants.style.display = 'none';
-      zoomVariants.innerHTML = '';
-    }
-  }
-
   const isOwned = activeTcgSet ? isSetCardCollected(card) : isCardCollected(card);
   if (zoomContainer) zoomContainer.classList.toggle('card-owned', isOwned);
   if (zoomCheckCircle && zoomContainer) {
@@ -18806,7 +18877,7 @@ function updateZoomModalContent() {
   if (rightArrow) rightArrow.style.display = currentZoomIndex < currentCardsList.length - 1 ? 'flex' : 'none';
   const versionsButton = document.getElementById('zoomVersionsBtn');
   if (versionsButton) {
-    const count = getAvailableSetCardVariants(card).length;
+    const count = versionCount;
     versionsButton.textContent = `${count} ${count === 1 ? 'Version' : 'Versions'}`;
     versionsButton.setAttribute('aria-label', `Show ${count} card ${count === 1 ? 'version' : 'versions'}`);
   }
