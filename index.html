@@ -996,18 +996,19 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
   flex-shrink: 0;
 }
 .tcg-zoom-arrow:active { transform: scale(0.9); background: #475569; }
-.tcg-zoom-bottom-controls {
+.tcg-zoom-jump-row, .tcg-zoom-bottom-controls {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 0.35rem;
   width: 100%;
+  min-height: 42px;
 }
-.tcg-zoom-bottom-controls .tcg-zoom-arrow { width: 38px; height: 38px; justify-self: center; }
-.tcg-zoom-bottom-controls .tcg-zoom-arrow.left { grid-column: 1; grid-row: 1; }
-.tcg-zoom-bottom-controls .tcg-zoom-arrow.right { grid-column: 3; grid-row: 1; }
-/* Even the first and last cards keep the footer at the same height. */
-.tcg-zoom-bottom-controls { min-height: 42px; }
+.tcg-zoom-jump-row .tcg-zoom-arrow { justify-self: center; }
+.tcg-zoom-jump-row .tcg-zoom-arrow.left { grid-column: 1; grid-row: 1; }
+.tcg-zoom-jump-row .tcg-zoom-arrow.right { grid-column: 3; grid-row: 1; }
+.tcg-zoom-jump-row .zoom-dex-action-row { grid-column: 2; grid-row: 1; min-width: 0; }
+.tcg-zoom-jump-row .zoom-check-circle { max-width: 100%; min-width: 0; justify-content: center; }
 .tcg-zoom-title { font-size: clamp(0.95rem, 1.8dvh, 1.15rem); font-weight: 800; text-align: center; }
 .tcg-zoom-meta {
   font-size: clamp(0.72rem, 1.3dvh, 0.8rem);
@@ -3362,16 +3363,6 @@ body.account-auth-focused .hub-outer-wrap { visibility: hidden; pointer-events: 
 .tcg-zoom-toolbar .tcg-artwork-retry { width: 30px; height: 30px; font-size: 20px; }
 .zoom-dex-action-row { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 34px; }
 .zoom-dex-action-row .zoom-check-circle { justify-self: center; }
-.zoom-versions-popup { position: absolute; top: 56px; right: 12px; z-index: 20; width: max-content; max-width: min(235px, calc(100% - 24px)); max-height: min(50dvh, 340px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px; border: 1px solid #64748b; border-radius: 14px; background: rgba(15,23,42,.98); box-shadow: 0 12px 32px #0009; }
-.zoom-versions-popup[hidden] { display: none; }
-.zoom-versions-popup-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.zoom-versions-popup-header h2 { font-size: .8rem; margin: 0; }
-.zoom-versions-popup-header button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #334155; color: #e2e8f0; cursor: pointer; font-size: 18px; }
-.zoom-versions-list { list-style: none; padding: 0; margin: 0; }
-.zoom-version-option { --variant-colour: var(--green); color: var(--variant-colour); padding: 6px 2px; font-size: .73rem; font-weight: 800; line-height: 1.3; }
-.zoom-versions-popup .tcg-variant-label-line, .zoom-versions-popup .tcg-play-stamp-label { white-space: normal; overflow-wrap: anywhere; }
-.zoom-version-option + .zoom-version-option { border-top: 1px solid #334155; }
-.zoom-versions-popup button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 /* v170 Battle arena */
 .battle-body{overflow-y:auto;gap:12px}.battle-panel{background:#090d16;border:1px solid #334155;border-radius:15px;padding:12px;width:100%}
@@ -4186,15 +4177,14 @@ body.account-auth-focused .hub-outer-wrap { visibility: hidden; pointer-events: 
 #battleModal .battle-choices-stage>.battle-generate-row{top:auto!important;bottom:2px!important;margin:0!important}
 </style>
 <style>
-/* v221: preview slideshow control, aligned beside the collection action. */
-.zoom-preview-actions{position:relative;width:100%;min-height:34px;display:flex;align-items:center;justify-content:center}
-#zoomAutoplayBtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #96abc2;border-radius:50%;padding:0;background:#17283de8;color:#e8f8ff;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0006;-webkit-tap-highlight-color:transparent}
+/* Preview slideshow stays on the right below the variant panel. */
+#zoomAutoplayBtn{position:relative;grid-column:3;grid-row:1;justify-self:center;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #96abc2;border-radius:50%;padding:0;background:#17283de8;color:#e8f8ff;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0006;-webkit-tap-highlight-color:transparent}
 #zoomAutoplayBtn.is-playing{color:#37e0ca;border-color:#37e0ca}
 #zoomAutoplayBtn:disabled{opacity:.35;cursor:default}
 </style>
 <style>
 /* v222: a clockwise countdown around preview playback, reset for each card. */
-#zoomAutoplayBtn .zoom-autoplay-progress{display:none;position:absolute;inset:-3px;width:36px;height:36px;overflow:visible;pointer-events:none;transform:rotate(-90deg)}
+#zoomAutoplayBtn .zoom-autoplay-progress{display:none;position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);overflow:visible;pointer-events:none;transform:rotate(-90deg)}
 #zoomAutoplayBtn.is-playing{border-color:#37e0ca44}
 #zoomAutoplayBtn.is-playing .zoom-autoplay-progress{display:block}
 .zoom-autoplay-progress circle{fill:none;stroke-width:2}
@@ -4261,8 +4251,7 @@ svg.nav-artwork use{pointer-events:none}
 .zoom-preview-drag-handle{touch-action:none;position:absolute;top:9px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:6px;background:#46536b;touch-action:none;z-index:2}
 .tcg-zoom-content>.tcg-zoom-toolbar{margin-top:10px}
 .zoom-right-actions .tcg-artwork-retry{display:none!important}
-.zoom-bottom-share{align-self:center;min-width:100px;margin:0.3rem auto 0.12rem;padding:8px 16px;font-size:.8rem}
-.zoom-versions-popup{left:12px;right:auto;top:56px}
+
 /* Fill the three-row display evenly for up to six printings; after six,
    retain tight rows and scroll rather than introducing blank column blocks. */
 .tcg-zoom-variants{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--zoom-variant-rows, 1),minmax(0,1fr));grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);align-content:stretch;row-gap:0;column-gap:10px}
@@ -4839,13 +4828,13 @@ body.has-active #wheelWrap {
   #battleOwnedOverlay .battle-roster-scroll-wrap > .battle-owned-grid { grid-template-columns:repeat(auto-fill,minmax(105px,1fr))!important; }
   .tcg-zoom-modal .tcg-zoom-content {
     display:grid!important; grid-template-columns:minmax(0,1.15fr) minmax(260px,1fr);
-    grid-template-rows:40px minmax(0,1fr) auto 42px auto 44px 38px minmax(0,1fr);
+    grid-template-rows:40px minmax(0,1fr) auto 42px auto 44px minmax(0,1fr);
     column-gap:14px; row-gap:4px; width:100%!important; max-width:1100px!important;
     height:100%!important; min-height:0!important; padding:8px 14px!important; border-radius:20px!important;
   }
   .tcg-zoom-content > .tcg-zoom-toolbar { grid-column:1 / -1; grid-row:1; margin:0!important; min-height:40px; }
   .zoom-preview-drag-handle { top:3px; height:3px; }
-  .tcg-zoom-content #zoomViewArea { grid-column:1; grid-row:2 / 9; min-height:0!important; height:100%!important; margin:0; }
+  .tcg-zoom-content #zoomViewArea { grid-column:1; grid-row:2 / 8; min-height:0!important; height:100%!important; margin:0; }
   .tcg-zoom-content .landscape-zoom-details { grid-column:2; grid-row:3; display:flex; flex-direction:column;
     gap:8px; justify-content:center; align-items:center; min-height:0!important; height:auto; max-height:120px; margin:0; overflow-y:auto; }
   .landscape-zoom-details #tcgZoomTitle { position:static!important; width:100%; min-height:0!important;
@@ -4853,16 +4842,14 @@ body.has-active #wheelWrap {
   .landscape-zoom-details .tcg-zoom-set-link-row { position:static!important; width:100%; height:auto!important; min-height:32px!important; flex-shrink:0; }
   .landscape-zoom-details .tcg-zoom-meta { font-size:13px!important; }
   .landscape-zoom-details .tcg-zoom-meta-label { white-space:normal!important; text-align:center; }
-  .tcg-zoom-content > .zoom-preview-actions { grid-column:2; grid-row:4; min-height:42px; padding-right:46px; }
-  .zoom-preview-actions .zoom-check-circle { min-height:42px; padding:6px 12px; font-size:13px; }
-  #zoomAutoplayBtn { width:40px; height:40px; right:0; }
-  .tcg-zoom-content > .tcg-zoom-bottom-controls { grid-column:2; grid-row:6; grid-template-columns:42px minmax(0,1fr) 42px; gap:4px; }
-  .tcg-zoom-bottom-controls .tcg-zoom-arrow { width:42px; height:42px; }
-  .tcg-zoom-content > .zoom-bottom-share { grid-column:2; grid-row:7; justify-self:center;
-    align-self:center; margin:0; min-height:40px; padding:6px 20px; font-size:13px; }
-  .tcg-zoom-toolbar .zoom-versions-button, .tcg-zoom-counter { font-size:13px; min-height:36px; display:flex; align-items:center; }
+  .tcg-zoom-content > .tcg-zoom-jump-row { grid-column:2; grid-row:4; }
+  .tcg-zoom-content > .tcg-zoom-bottom-controls { grid-column:2; grid-row:6; }
+  .tcg-zoom-jump-row, .tcg-zoom-bottom-controls { grid-template-columns:42px minmax(0,1fr) 42px; gap:4px; }
+  .tcg-zoom-jump-row .zoom-check-circle { min-height:38px; padding:6px 12px; font-size:13px; }
+  #zoomAutoplayBtn { width:40px; height:40px; }
+  .tcg-zoom-toolbar .zoom-share-button, .tcg-zoom-counter { font-size:13px; min-height:36px; }
+  .tcg-zoom-toolbar .tcg-zoom-counter { display:flex; align-items:center; }
   .zoom-preview-close-icon { width:40px; height:40px; }
-  .zoom-versions-popup { max-width:min(440px,90%); max-height:calc(100% - 62px); overflow-y:auto; top:54px; left:14px; }
   .tcg-zoom-content > #zoomVariantArea { grid-column:2; grid-row:5; }
   #zoomVariantArea > #tcgZoomVariants { width:100%; max-width:none; }
   #tcgZoomVariants .tcg-variant-label, #tcgZoomVariants .tcg-variant-price { font-size:12px!important; }
@@ -4871,11 +4858,10 @@ body.has-active #wheelWrap {
 }
 @media (orientation:landscape) and (min-width:600px) and (max-height:340px) {
   .hub-item-label { display:none!important; }
-  .tcg-zoom-modal .tcg-zoom-content { grid-template-rows:40px minmax(0,1fr) auto 38px auto 42px 36px minmax(0,1fr); row-gap:3px; padding-block:5px!important; }
+  .tcg-zoom-modal .tcg-zoom-content { grid-template-rows:40px minmax(0,1fr) auto 42px auto 42px minmax(0,1fr); row-gap:3px; padding-block:5px!important; }
   #zoomVariantArea > #tcgZoomVariants { --tcg-zoom-variant-row-height:20px; }
   .landscape-zoom-details #tcgZoomTitle { font-size:18px!important; }
   .landscape-zoom-details .tcg-zoom-set-link-row { min-height:26px!important; }
-  .tcg-zoom-content > .zoom-preview-actions { min-height:38px; }
 }
 @media (orientation:landscape) and (min-width:1000px) {
   #infoModal .info-content { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:13px; }
@@ -4898,18 +4884,6 @@ body.has-active #wheelWrap {
   }
   .hub, body.has-active .hub { padding-inline:3px!important; }
 
-  /* Matching side columns put Dex, value and Share on the same vertical axis.
-     Slideshow and the right arrow also share a centre, independent of labels. */
-  .tcg-zoom-content > .zoom-preview-actions {
-    display:grid; grid-template-columns:42px minmax(0,1fr) 42px; gap:4px;
-    padding:0; align-items:center;
-  }
-  .zoom-preview-actions #zoomDexActionRow { grid-column:2; grid-row:1; min-width:0; }
-  .zoom-preview-actions #zoomCheckCircle { max-width:100%; min-width:0; justify-content:center; }
-  .zoom-preview-actions #zoomAutoplayBtn {
-    position:relative; inset:auto; transform:none;
-    grid-column:3; grid-row:1; justify-self:center;
-  }
 
   body.has-active #wheelWrap .center-hub-text {
     font-size:6px!important; line-height:1.04!important;
@@ -5370,7 +5344,10 @@ body.has-active #wheelWrap {
     <div class="zoom-preview-drag-handle" aria-hidden="true"></div>
     <div class="tcg-zoom-toolbar">
       <div class="zoom-left-actions">
-        <button type="button" class="zoom-share-button zoom-versions-button" id="zoomVersionsBtn" onclick="stopZoomAutoplay();toggleZoomVersions(event)" aria-expanded="false" aria-haspopup="dialog" aria-controls="zoomVersionsPopup">Versions</button>
+        <button type="button" class="zoom-share-button" id="zoomShareBtn" onclick="stopZoomAutoplay();shareZoomCard(event)" aria-label="Share card image" title="Share card image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>
+          <span id="zoomShareLabel">Share</span>
+        </button>
       </div>
       <div class="tcg-zoom-counter" id="tcgZoomCounter">1 / 1</div>
       <div class="zoom-right-actions">
@@ -5402,28 +5379,20 @@ body.has-active #wheelWrap {
         <img class="tcg-zoom-img" alt="Later card" />
       </div>
     </div>
-    <div class="zoom-preview-actions">
-    <div class="zoom-dex-action-row" id="zoomDexActionRow">
-      <button type="button" class="zoom-check-circle" id="zoomCheckCircle" onclick="toggleZoomCardOwned(event)" aria-pressed="false"><span id="zoomCheckLabel">Add to Dex</span><span class="zoom-check-box" aria-hidden="true">✓</span></button>
-    </div>
-    <button type="button" id="zoomAutoplayBtn" class="zoom-autoplay-btn" aria-label="Play card slideshow" aria-pressed="false" title="Play card slideshow" onclick="toggleZoomAutoplay(event)"><svg class="zoom-autoplay-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="zoom-autoplay-track" cx="18" cy="18" r="16"/><circle id="zoomAutoplayProgress" cx="18" cy="18" r="16" pathLength="100"/></svg><span id="zoomAutoplayIcon" aria-hidden="true">▶</span></button>
-    </div><!-- zoom-preview-actions -->
-    <div id="zoomVersionsPopup" class="zoom-versions-popup" hidden role="dialog" aria-labelledby="zoomVersionsTitle" tabindex="-1">
-      <div class="zoom-versions-popup-header"><h2 id="zoomVersionsTitle">Card Variations</h2></div>
-      <ul id="zoomVersionsList" class="zoom-versions-list"></ul>
+    <div class="tcg-zoom-jump-row">
+      <button type="button" aria-label="Jump to first card" title="Jump to first card" class="tcg-zoom-arrow left" id="zoomLeftArrow" onclick="jumpToZoomCardEnd(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 6-6 6 6 6m8-12-6 6 6 6"/></svg></button>
+      <div class="zoom-dex-action-row" id="zoomDexActionRow">
+        <button type="button" class="zoom-check-circle" id="zoomCheckCircle" onclick="toggleZoomCardOwned(event)" aria-pressed="false"><span id="zoomCheckLabel">Add to Dex</span><span class="zoom-check-box" aria-hidden="true">✓</span></button>
+      </div>
+      <button type="button" aria-label="Jump to last card" title="Jump to last card" class="tcg-zoom-arrow right" id="zoomRightArrow" onclick="jumpToZoomCardEnd(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
     </div>
     <div id="zoomVariantArea">
       <div class="tcg-zoom-variants" id="tcgZoomVariants"></div>
     </div>
     <div class="tcg-zoom-bottom-controls">
-      <button type="button" aria-label="Jump to first card" title="Jump to first card" class="tcg-zoom-arrow left" id="zoomLeftArrow" onclick="jumpToZoomCardEnd(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 6-6 6 6 6m8-12-6 6 6 6"/></svg></button>
       <nav id="zoomVariantEbayLinks" aria-label="eBay search for the main printing" hidden></nav>
-      <button type="button" aria-label="Jump to last card" title="Jump to last card" class="tcg-zoom-arrow right" id="zoomRightArrow" onclick="jumpToZoomCardEnd(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
+      <button type="button" id="zoomAutoplayBtn" class="zoom-autoplay-btn" aria-label="Play card slideshow" aria-pressed="false" title="Play card slideshow" onclick="toggleZoomAutoplay(event)"><svg class="zoom-autoplay-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="zoom-autoplay-track" cx="18" cy="18" r="16"/><circle id="zoomAutoplayProgress" cx="18" cy="18" r="16" pathLength="100"/></svg><span id="zoomAutoplayIcon" aria-hidden="true">▶</span></button>
     </div>
-    <button type="button" class="zoom-share-button zoom-bottom-share" id="zoomShareBtn" onclick="stopZoomAutoplay();shareZoomCard(event)" aria-label="Share card image" title="Share card image">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>
-      <span id="zoomShareLabel">Share</span>
-    </button>
   </div>
   <div id="zoomCardMagnifier" class="zoom-card-magnifier" role="button" tabindex="-1"
        aria-label="Reduce card to normal size" hidden onclick="toggleZoomCardMagnifier(event)"
@@ -18727,7 +18696,6 @@ function renderZoomVariantLinks(card) {
   renderZoomMainEbayLink(card,options);
   const variants = document.getElementById('tcgZoomVariants');
   if (variants) renderZoomSetVariants(variants,card,options,!activeTcgSet);
-  return options.length;
 }
 // A painted thumbnail remains visible while an HD scan downloads/decodes.
 // Detached upgrade failures never replace the visible front with a broken img.
@@ -18781,60 +18749,6 @@ function showTcgZoomArtwork(img, card) {
   assignTcgArtworkSource(image, large);
 }
 
-const zoomVersionsState = {card:null};
-function renderZoomVersionsPopup(card) {
-  const list = document.getElementById('zoomVersionsList');
-  const popup = document.getElementById('zoomVersionsPopup');
-  const scrollTop = popup.scrollTop;
-  document.getElementById('zoomVersionsTitle').textContent = 'Card Variations';
-  list.innerHTML = getAvailableSetCardVariants(card).map(({key,label}) =>
-    `<li class="zoom-version-option" data-variant-kind="${getSetVariantCategory(card,key,label)}"><span class="tcg-variant-label">${getSetVariantLabelMarkup(label)}</span></li>`).join('');
-  popup.scrollTop = scrollTop;
-}
-function closeZoomVersions(restoreFocus = true) {
-  const popup = document.getElementById('zoomVersionsPopup');
-  if (!popup || popup.hidden) return;
-  popup.hidden = true;
-  zoomVersionsState.card = null;
-  const button = document.getElementById('zoomVersionsBtn');
-  button?.setAttribute('aria-expanded','false');
-  if (restoreFocus && document.getElementById('tcgZoomModal')?.style.display === 'flex') button?.focus({preventScroll:true});
-}
-function toggleZoomVersions(event) {
-  event?.preventDefault(); event?.stopPropagation();
-  const popup = document.getElementById('zoomVersionsPopup');
-  const card = currentCardsList[currentZoomIndex];
-  if (!popup || !card || zoomCarousel.animating || document.getElementById('tcgZoomModal')?.style.display !== 'flex') return;
-  if (!popup.hidden) return closeZoomVersions();
-  zoomVersionsState.card = card;
-  renderZoomVersionsPopup(card);
-  popup.hidden = false;
-  document.getElementById('zoomVersionsBtn').setAttribute('aria-expanded','true');
-  popup.focus({preventScroll:true});
-}
-function refreshZoomVersions() {
-  if (document.getElementById('zoomVersionsPopup')?.hidden !== false) return;
-  const card = currentCardsList[currentZoomIndex];
-  if (zoomVersionsState.card !== card) return closeZoomVersions(false);
-  renderZoomVersionsPopup(card);
-}
-function installZoomVersionsDismissal() {
-  const outside = event => {
-    const popup = document.getElementById('zoomVersionsPopup');
-    if (!popup || popup.hidden) return;
-    if (!popup.contains(event.target) && !document.getElementById('zoomVersionsBtn')?.contains(event.target)) closeZoomVersions(false);
-  };
-  document.addEventListener('pointerdown',outside,true);
-  document.addEventListener('focusin',outside);
-  document.addEventListener('keydown',event => {
-    if (event.key === 'Escape' && document.getElementById('zoomVersionsPopup')?.hidden === false) {
-      event.preventDefault(); event.stopImmediatePropagation(); closeZoomVersions();
-    }
-  },true);
-  document.getElementById('zoomContainer')?.addEventListener('scroll',event => {
-    if (!document.getElementById('zoomVersionsPopup')?.contains(event.target)) closeZoomVersions(false);
-  },{passive:true,capture:true});
-}
 function updateZoomModalContent() {
   hideZoomCardMagnifier();
   if (!currentCardsList.length) return;
@@ -18857,7 +18771,7 @@ function updateZoomModalContent() {
   renderZoomCardMeta(tcgZoomMeta,card);
   renderZoomSetShortcut(document.getElementById('zoomOpenSetBtn'),card);
   if (tcgZoomCounter) tcgZoomCounter.innerText = `${currentZoomIndex + 1} / ${currentCardsList.length}`;
-  const versionCount = renderZoomVariantLinks(card);
+  renderZoomVariantLinks(card);
 
   const zoomCheckCircle = document.getElementById('zoomCheckCircle');
   const zoomContainer = document.getElementById('zoomContainer');
@@ -18880,13 +18794,6 @@ function updateZoomModalContent() {
   const rightArrow = document.getElementById('zoomRightArrow');
   if (leftArrow) leftArrow.style.display = currentZoomIndex > 0 ? 'flex' : 'none';
   if (rightArrow) rightArrow.style.display = currentZoomIndex < currentCardsList.length - 1 ? 'flex' : 'none';
-  const versionsButton = document.getElementById('zoomVersionsBtn');
-  if (versionsButton) {
-    const count = versionCount;
-    versionsButton.textContent = `${count} ${count === 1 ? 'Version' : 'Versions'}`;
-    versionsButton.setAttribute('aria-label', `Show ${count} card ${count === 1 ? 'version' : 'versions'}`);
-  }
-  refreshZoomVersions();
   renderZoomCarousel();
   syncZoomAutoplay();
 }
@@ -18946,7 +18853,6 @@ function jumpToZoomCardEnd(direction) {
   const target = direction < 0 ? 0 : currentCardsList.length - 1;
   if (target === currentZoomIndex) return;
   cancelZoomCarousel();
-  closeZoomVersions(false);
   currentZoomIndex = target;
   updateZoomModalContent();
 }
@@ -19034,7 +18940,6 @@ function toggleZoomCardMagnifier(event) {
   const source = document.getElementById('tcgZoomImg');
   if (!source || !source.getAttribute('src')) return;
   stopZoomAutoplay();
-  closeZoomVersions(false);
   zoomCardMagnifierRestoreFocus = document.activeElement;
   const enlarged = document.getElementById('zoomCardMagnifierImage');
   enlarged.alt = source.alt || 'Enlarged Pokémon card artwork';
@@ -19322,7 +19227,6 @@ if (zoomViewArea) {
   else window.addEventListener('resize', resizeCarousel);
 }
 
-installZoomVersionsDismissal();
 
 // Interactive sheet-to-card dismissal. The image tracks the source thumbnail
 // continuously while the backdrop clears, instead of dragging a full-sized
@@ -19372,7 +19276,7 @@ function zoomDragGeometry(panel, image, source) {
   const handle=panel?.querySelector('.zoom-preview-drag-handle');
   if(!panel||!modal)return;
   let gesture=null;
-  const blocked=target=>Boolean(target?.closest('button,a,input,[role="button"],#tcgZoomVariants,#zoomVersionsPopup'));
+  const blocked=target=>Boolean(target?.closest('button,a,input,[role="button"],#tcgZoomVariants'));
   const start=event=>{
     if (zoomCardMotion.closing || modal.style.display!=='flex' || event.touches.length!==1 ||
         blocked(event.target) || (panel.scrollTop>1 && !handle?.contains(event.target))) {gesture=null;return;}
@@ -19457,7 +19361,6 @@ function closeTcgZoom(instant = false) {
   const targetRect=getZoomReturnThumbnailRect();
   if (!instant && document.getElementById('tcgZoomModal')?.style.display==='flex') {
     stopZoomAutoplay();
-    closeZoomVersions(false);
     animateZoomPanel(false,targetRect,()=>finishCloseTcgZoom());
     return;
   }
@@ -19468,7 +19371,6 @@ function finishCloseTcgZoom() {
   hideZoomCardMagnifier();
   clearZoomInteractiveDismiss();
   stopZoomAutoplay();
-  closeZoomVersions(false);
   resetZoomShare();
   ++zoomSetNavigation.requestId;
   zoomSetNavigation.pending = false;
