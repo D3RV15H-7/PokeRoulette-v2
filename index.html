@@ -13477,6 +13477,19 @@ function renderCurrentSetCards() {
       checkCircle.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
+        const options = getAvailableSetCardVariants(card);
+        if (options.length <= 1) {
+          closeSetCardVariantSelector();
+          if (!options.length) return;
+          const variant = options[0].key;
+          const wasOwned = isSetCardVariantOwned(card, variant);
+          toggleSetCardVariant(card, variant);
+          if (wasOwned !== isSetCardVariantOwned(card, variant)) {
+            updateCurrentSetProgress();
+            if (activeTcgSetFilter !== 'all') renderCurrentSetCards();
+          }
+          return;
+        }
         const selector = item.querySelector('.tcg-variant-selector');
         if (!selector) return;
         const isOpen = selector.style.display === 'flex';
@@ -16614,10 +16627,13 @@ async function openDexCardsModal(p, bypassCache = false) {
     if (grid) grid.innerHTML = '<div style="grid-column:span 3;text-align:center;color:var(--sub);padding:1.5rem 0;font-size:0.8rem;">Failed to load cards. Tap Refresh Cards to retry.</div>';
   }
 }
-// Keep the stored name intact; only its visible gender glyph is formatted.
+// Display formatting only: keep provider names intact for matching and storage.
+function formatCardDisplayName(name) {
+  return String(name ?? '').replace(/[ \t]*[-\u2010-\u2015\u2212][ \t]*(EX|GX)(?=\s*$)/i, ' $1');
+}
 function renderCardName(element, name) {
   if (!element) return;
-  const text = String(name ?? '');
+  const text = formatCardDisplayName(name);
   const fragment = document.createDocumentFragment();
   const symbolPattern = /([^\s♀♂]*)([ \t]*)([♀♂])([\uFE0E\uFE0F]?)/g;
   let end = 0;
@@ -16972,8 +16988,9 @@ function renderDexCardsGrid(cardsList) {
     setTcgImageFallbacks(dexCardImg, card);
     assignTcgArtworkSource(dexCardImg, card.smallImg);
     renderCardName(cell.querySelector('.dex-cell-name'), card.name);
-    cell.querySelector('.dex-cell-name').title = card.name;
-    cell.setAttribute('aria-label', `${card.name}, ${card.setName}, number ${card.number}`);
+    const displayName = formatCardDisplayName(card.name);
+    cell.querySelector('.dex-cell-name').title = displayName;
+    cell.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${card.number}`);
     const checkCircle = cell.querySelector('.card-check-circle');
     if (checkCircle) {
       checkCircle.onclick = (e) => {
@@ -17900,8 +17917,9 @@ function renderTcgCards(cards) {
       stripCardImg.fetchPriority = index < 3 ? 'high' : 'auto';
       assignTcgArtworkSource(stripCardImg, card.resolvedSmallImg || card.smallImg);
       renderCardName(node.querySelector('.tcg-card-name'), card.name);
-      node.querySelector('.tcg-card-name').title = card.name;
-      node.setAttribute('aria-label', `${card.name}, ${card.setName}, number ${card.number}`);
+      const displayName = formatCardDisplayName(card.name);
+      node.querySelector('.tcg-card-name').title = displayName;
+      node.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${card.number}`);
       const checkCircle = node.querySelector('.card-check-circle');
       if (checkCircle) {
         checkCircle.onclick = (e) => {
