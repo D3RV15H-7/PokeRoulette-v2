@@ -2380,32 +2380,55 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
   line-height: 1.5;
   margin-top: 0.65rem;
 }
-.profile-stats h4 { font-size: 0.85rem; margin: 0 0 0.65rem; font-weight: 800; }
-.profile-stats dl { margin: 0; }
-.profile-stats dl > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid rgba(148,163,184,0.12);
+.profile-stats h4 { font-size: 0.86rem; margin: 0 0 0.55rem; font-weight: 800; }
+.profile-stats dl { margin: 0; min-width: 0; }
+.profile-stats dt { color: var(--sub); font-size: 0.66rem; line-height: 1.25; font-weight: 650; }
+.profile-stats dd { margin: 0; font-size: 1.12rem; line-height: 1.18; font-weight: 850; font-variant-numeric: tabular-nums; }
+.profile-stat-cards { display: grid; gap: 0.55rem; min-width: 0; }
+.profile-stat-card {
+  --profile-accent: #6ee7b7;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid rgba(148,163,184,.27);
+  border-radius: 0.72rem;
+  background: linear-gradient(140deg, rgba(27,66,58,.36), rgba(29,41,61,.5) 62%);
 }
-.profile-stats dl > .profile-stat-detail { padding: 0.35rem 0 0.35rem 0.7rem; border-bottom: 0; }
-.profile-stats .profile-stat-detail dt { font-size: 0.65rem; font-weight: 500; }
-.profile-stats .profile-stat-detail dd { font-size: 0.73rem; }
-.profile-stats dl > .profile-stat-parent { border-bottom: 0; padding-bottom: 0.25rem; }
-.profile-stats dl > .profile-stat-detail + div:not(.profile-stat-detail) { border-top: 1px solid rgba(148,163,184,0.12); margin-top: 0.25rem; }
-.profile-stats dt { color: var(--sub); font-size: 0.73rem; font-weight: 600; }
-.profile-stats dd {
-  margin: 0;
-  color: var(--green);
-  font-size: 0.82rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.profile-card-sets {
+  --profile-accent: #93c5fd;
+  background: linear-gradient(140deg, rgba(35,56,95,.48), rgba(29,41,61,.5) 62%);
 }
-.profile-value-coverage { display:block; font-size:.58rem; line-height:1.4; color:var(--sub); font-weight:600; white-space:normal; }
-#profileStatDexValue, #profileStatSetsValue { margin-left:auto; text-align:right; }
+.profile-card-wheel {
+  --profile-accent: #fcd66f;
+  background: linear-gradient(140deg, rgba(76,59,35,.46), rgba(29,41,61,.5) 62%);
+}
+.profile-card-header, .profile-card-wheel {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.55rem;
+}
+.profile-card-heading { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.profile-card-heading h5 { margin: 0; font-size: 0.83rem; font-weight: 800; }
+.profile-card-icon {
+  display: grid; place-items: center; width: 1.55rem; height: 1.55rem; flex: none;
+  border: 1px solid currentColor; border-radius: 0.43rem;
+  color: var(--profile-accent); background: #131d2c;
+}
+.profile-card-icon svg { width: 0.95rem; height: 0.95rem; }
+.profile-card-value { text-align: right; }
+.profile-card-value dd, .profile-card-wheel dd { color: var(--profile-accent); overflow-wrap: anywhere; }
+.profile-value-coverage { display:block; margin-top:0.08rem; font-size:.59rem; line-height:1.3; color:var(--sub); font-weight:650; }
+.profile-stat-card .profile-mini-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.38rem; margin-top:0.48rem; }
+.profile-mini-stat {
+  display:flex; flex-direction:column-reverse; justify-content:center; gap:0.13rem;
+  min-width:0; padding:0.36rem 0.48rem;
+  border:1px solid rgba(148,163,184,.15); border-radius:0.45rem; background:rgba(10,17,30,.5);
+}
+.profile-mini-stat dd { font-size:0.93rem; color:#f1f5f9; overflow-wrap:anywhere; }
+.profile-stat-sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.profile-pricing-details { margin-top:0.55rem; }
+.profile-pricing-details #profileValueRefreshStatus { margin:0; }
+.profile-price-guide { font-size:0.66rem; color:var(--sub); }
+.profile-price-guide summary { display:list-item; padding:0.3rem 0; cursor:pointer; min-height:1.4rem; }
+.profile-price-guide p { margin-top:0.15rem; }
+.profile-stat-card summary:focus-visible, .profile-pricing-details summary:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
 #profileUnpricedDetails, #profileDexValueDetails { margin-top:.65rem; color:var(--sub); font-size:.6rem; line-height:1.5; }
 #profileUnpricedDetails summary, #profileDexValueDetails summary { cursor:pointer; color:var(--green); font-weight:700; }
 #profileUnpricedDetails ul, #profileDexValueDetails ol { padding-left:1.1rem; margin:.4rem 0; }
@@ -3785,8 +3808,7 @@ body.account-auth-focused .hub-outer-wrap { visibility: hidden; pointer-events: 
 .tcg-zoom-meta-rarity.rarity-asset img{display:block;height:100%;width:auto;object-fit:contain;}
 .tcg-zoom-meta-rarity.rarity-asset.rarity-promo{height:1.32em;}
 
-  .profile-dex-breakdown { padding: 0.15rem 0.65rem 0.65rem 1rem; }
-  .profile-dex-breakdown details { margin: 0; }
+  #profileDexValueDetails:not([hidden]) { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px solid rgba(148,163,184,.20); }
 
 /* v349: compact expandable Info menu, preserving original explanatory content. */
 #infoModal .info-accordion { display:flex; flex-direction:column; gap:.58rem; }
@@ -5535,23 +5557,42 @@ body.has-active #wheelWrap {
     <p class="account-sync-description">Your collected Pokemon cards and stats are synced across all devices whilst logged in.</p>
     <section class="profile-stats" aria-labelledby="profileStatsHeading">
       <h4 id="profileStatsHeading">Your Stats</h4>
-      <dl>
-        <div class="profile-stat-parent"><dt>Dex - Cards Collected</dt><dd id="profileStatDex" class="profile-stat-loading" aria-busy="true" aria-label="Loading card count"></dd></div>
-        <div class="profile-stat-detail"><dt>Pokémon Represented</dt><dd id="profileStatDexPokemon">0 / 1,025</dd></div>
-        <div class="profile-stat-detail"><dt>Value</dt><dd id="profileStatDexValue" class="profile-stat-loading" aria-busy="true" aria-label="Loading value"></dd></div>
-        <div class="profile-dex-breakdown">
-      <details id="profileDexValueDetails" hidden><summary id="profileDexValueSummary">Cards included in Dex value</summary><ol id="profileDexValueCards"></ol></details>
-        </div>
-        <div class="profile-stat-parent"><dt>Sets - Cards Collected</dt><dd id="profileStatCards" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
-        <div class="profile-stat-detail"><dt>Including Variants</dt><dd id="profileStatVariants" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
-        <div class="profile-stat-detail"><dt># of sets with cards collected</dt><dd id="profileStatSets" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
-        <div class="profile-stat-detail"><dt># of sets with 100% completion</dt><dd id="profileStatComplete" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
-        <div class="profile-stat-detail"><dt>Value</dt><dd id="profileStatSetsValue" class="profile-stat-loading" aria-busy="true" aria-label="Loading value"></dd></div>
-        <div><dt>Wheel spins</dt><dd id="profileStatSpins">0</dd></div>
-      </dl>
-      <p id="profileValueNote">Dex uses the base card price. Sets adds each selected printing once. Unpriced printings are excluded. Cards count as fully priced when all selected printings have prices.</p>
-      <details id="profileUnpricedDetails" hidden><summary id="profileUnpricedSummary">Cards without prices (0)</summary><div id="profileUnpricedExamples"></div></details>
-      <p id="profileValueRefreshStatus" role="status" aria-live="polite" hidden></p>
+      <div class="profile-stat-cards">
+        <article class="profile-stat-card profile-card-dex" aria-labelledby="profileDexHeading">
+          <div class="profile-card-header">
+            <div class="profile-card-heading"><span class="profile-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9l-6-6H8Z"/><path d="M14 3v6h7M7 14h10m-10 4h6"/></svg></span><h5 id="profileDexHeading">Dex</h5></div>
+            <dl class="profile-card-value"><div><dt>Estimated value</dt><dd id="profileStatDexValue" class="profile-stat-loading" aria-busy="true" aria-label="Loading value"></dd></div></dl>
+          </div>
+          <dl class="profile-mini-grid">
+            <div class="profile-mini-stat"><dt>Cards collected</dt><dd id="profileStatDex" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
+            <div class="profile-mini-stat"><dt>Pokémon represented</dt><dd id="profileStatDexPokemon">0 / 1,025</dd></div>
+          </dl>
+          <details id="profileDexValueDetails" hidden><summary id="profileDexValueSummary">Cards included in Dex value</summary><ol id="profileDexValueCards"></ol></details>
+        </article>
+        <article class="profile-stat-card profile-card-sets" aria-labelledby="profileSetsHeading">
+          <div class="profile-card-header">
+            <div class="profile-card-heading"><span class="profile-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 2h10a3 3 0 0 1 3 3v11m-14-7h5m-5 4h5"/></svg></span><h5 id="profileSetsHeading">Sets</h5></div>
+            <dl class="profile-card-value"><div><dt>Estimated value</dt><dd id="profileStatSetsValue" class="profile-stat-loading" aria-busy="true" aria-label="Loading value"></dd></div></dl>
+          </div>
+          <dl class="profile-mini-grid">
+            <div class="profile-mini-stat"><dt>Cards collected</dt><dd id="profileStatCards" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
+            <div class="profile-mini-stat"><dt>Including variants</dt><dd id="profileStatVariants" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
+            <div class="profile-mini-stat"><dt>Sets with cards</dt><dd id="profileStatSets" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
+            <div class="profile-mini-stat"><dt>Completed sets (100%)</dt><dd id="profileStatComplete" class="profile-stat-loading" aria-busy="true" aria-label="Loading statistic"></dd></div>
+          </dl>
+        </article>
+        <article class="profile-stat-card profile-card-wheel" aria-labelledby="profileWheelHeading">
+          <div class="profile-card-heading"><span class="profile-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg></span><h5 id="profileWheelHeading">Wheel spins</h5></div>
+          <dl><div><dt class="profile-stat-sr">Wheel spins</dt><dd id="profileStatSpins">0</dd></div></dl>
+        </article>
+      </div>
+      <aside class="profile-pricing-details" aria-label="Pricing details">
+        <p id="profileValueRefreshStatus" role="status" aria-live="polite" hidden></p>
+        <details class="profile-price-guide"><summary>How values are calculated</summary>
+          <p id="profileValueNote">Dex uses the base card price. Sets adds each selected printing once. Unpriced printings are excluded. Cards count as fully priced when all selected printings have prices.</p>
+        </details>
+        <details id="profileUnpricedDetails" hidden><summary id="profileUnpricedSummary">Cards without prices (0)</summary><div id="profileUnpricedExamples"></div></details>
+      </aside>
       <p id="profileStatsSyncStatus" role="status" hidden></p>
     </section>
     <div id="authLoggedInView" style="display:none;flex-direction:column;gap:1rem;padding:0.5rem 0;">
