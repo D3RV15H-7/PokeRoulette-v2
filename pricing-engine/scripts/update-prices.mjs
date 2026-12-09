@@ -195,6 +195,86 @@ export function applyExpeditionPrices(snapshot,previous,feed,now){
  }
 }
 
+// Exact numbered Expedition listings whose verified main records lacked a
+// linked Reverse Holo quote. Cardmarket's alternate field for these listings
+// is the Reverse Holo (not the main non-holo or illustrated holo finish).
+const EXPEDITION_REVERSE_PRODUCTS={
+ 1:["Alakazam",274876,83497],
+ 2:["Ampharos",274877,83538],
+ 3:["Arbok",274878,83566],
+ 4:["Blastoise",274879,83888],
+ 9:["Dragonite",274884,84910],
+ 10:["Dugtrio",274885,84996],
+ 11:["Fearow",274886,85392],
+ 12:["Feraligatr",274887,85414],
+ 13:["Gengar",274888,85671],
+ 14:["Golem",274889,85821],
+ 18:["Meganium",274893,87288],
+ 19:["Mew",274894,87396],
+ 22:["Pichu",274897,88013],
+ 23:["Pidgeot",274898,88027],
+ 24:["Poliwrath",274899,88271],
+ 25:["Raichu",274900,88501],
+ 29:["Tyranitar",274904,90115],
+ 30:["Venusaur",274905,90314],
+ 33:["Alakazam",274908,83500],
+ 34:["Ampharos",274909,83539],
+ 37:["Blastoise",274912,83890],
+ 38:["Butterfree",274913,84064],
+ 40:["Charizard",274915,84185],
+ 43:["Dragonite",274918,84912],
+ 44:["Dugtrio",274919,84998],
+ 45:["Fearow",274920,85396],
+ 55:["Mew",274930,87398],
+ 58:["Pichu",274933,88015],
+ 59:["Pidgeot",274934,88029],
+ 68:["Venusaur",274943,90316]
+};
+const plainExpeditionReverse=r=>r?.printing?.type==='reverse'&&!r.printing.foil&&
+ !r.printing.subtype&&Array.isArray(r.printing.stamp)&&!r.printing.stamp.length&&r.printing.size==='standard';
+
+export function applyExpeditionReversePrices(snapshot,previous,directData,feed,now){
+ const tcgReady=expeditionFresh(feed?.updated,now)&&Array.isArray(feed.products)&&Array.isArray(feed.prices);
+ const cmReady=expeditionFresh(directData?.updated,now);
+ for(const [number,[name,cmId,tcgId]] of Object.entries(EXPEDITION_REVERSE_PRODUCTS)){
+  const id='ecard1-'+number,card=snapshot.cards[id];
+  if(card?.setId!=='ecard1'||card.number!==number||card.name!==name)continue;
+  const rows=card.printingQuotes||[], reverse=rows.filter(plainExpeditionReverse);
+  if(reverse.length!==1)continue;
+  const current=reverse[0];
+  const numbered=directData?.numberedLinks?.get(id);
+  const product=directData?.catalogue?.get(cmId), cm=directData?.guide?.get(cmId);
+  const cmExact=cmReady&&numbered?.numberedEvidenceVerified===true&&numbered.setId==='ecard1'&&
+   String(numbered.number)===number&&numbered.sourceName===name&&numbered.productId===cmId&&
+   numbered.expansionId===1536&&product?.idProduct===cmId&&product.idExpansion===1536&&
+   product.name===numbered.catalogueName&&cm?.idProduct===cmId;
+  let quote=cmExact&&expeditionPositive(cm['trend-holo'])?{
+   amount:cm['trend-holo'],currency:'EUR',source:'Cardmarket trend',updated:directData.updated,
+   priority:0,productId:cmId,fieldSuffix:'-holo',via:'Cardmarket daily extract'
+  }:null;
+  if(!quote&&tcgReady){
+   const products=feed.products.filter(p=>p.productId===tcgId);
+   const p=products[0],nums=p?.extendedData?.filter(x=>x.name==='Number')||[];
+   const exact=products.length===1&&p.groupId===expeditionGroup&&p.categoryId===3&&
+    p.name===name+' ('+number+')'&&nums.length===1&&String(nums[0].value).replace(/^0+(?=\d)/,'')===number+'/165';
+   const matching=exact?feed.prices.filter(r=>r.productId===tcgId&&r.subTypeName==='Reverse Holofoil'):[];
+   const amount=matching.length===1?matching[0].marketPrice:null;
+   if(expeditionPositive(amount))quote={amount,currency:'USD',source:'TCGplayer market',updated:feed.updated,
+    priority:1,productId:tcgId,finishBucket:'Reverse Holofoil',via:expeditionVia};
+  }
+  const oldRecord=previous?.cards?.[id];
+  const old=oldRecord?.name===name&&oldRecord.number===number&&oldRecord.setId==='ecard1'?
+    oldRecord.printingQuotes?.find(plainExpeditionReverse)?.quote:null;
+  // Preserve only a verified prior finish when its source feed is unavailable.
+  let retained=false;
+  if(!quote&&old&&expeditionPositive(old.amount)&&expeditionFresh(old.updated,now)&&(
+    (!directData&&old.source==='Cardmarket trend'&&old.currency==='EUR'&&old.via==='Cardmarket daily extract'&&old.productId===cmId&&old.fieldSuffix==='-holo')||
+    (!tcgReady&&old.source==='TCGplayer market'&&old.currency==='USD'&&old.via===expeditionVia&&old.productId===tcgId&&old.finishBucket==='Reverse Holofoil')
+  )){quote=old;retained=true;}
+  if(quote)snapshot.cards[id]={...card,printingQuotes:rows.map(r=>r===current?{...r,quote,reason:null,retained}:r)};
+ }
+}
+
 export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,baseUrl='https://api.tcgdex.net/v2/en',directData=null,directError=null,trickOrTradeCosmos=null,holidayFallback=null,xyPromoPrices=null,expeditionPrices=null,workers=4,maxMinutes=240,now=new Date().toISOString(),checkpoint=async()=>{}}={}){
  const start=Date.now(),deadline=start+maxMinutes*60000;
  const get=url=>fetchJson(url,{fetchImpl,retries:4});
@@ -294,6 +374,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  applyXyPromoPrices(snapshot,previous,xyPromoPrices,now,PRICING_MODEL_VERSION);
  applyChampionsFestivalAverage(snapshot,previous,directData,now);
  applyExpeditionPrices(snapshot,previous,expeditionPrices,now);
+ applyExpeditionReversePrices(snapshot,previous,directData,expeditionPrices,now);
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;
