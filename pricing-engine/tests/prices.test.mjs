@@ -57,7 +57,12 @@ async function client(){
   paintVisibleCardDetails(){},fetchJsonWithRetry:async url=>{assert.equal(url,'https://example.test/app/data/prices-v1.json');requests++;return c.fixture;}
  };
  c.isCardCollected=card=>c.getCardOwnershipKeys(card).some(k=>c.memCardCol.has(k));c.isSetCardCollected=card=>c.calculateProfileStats().ownedCardKeys.has(c.getCardFingerprint(card));
- vm.createContext(c);vm.runInContext(source,c);
+ vm.createContext(c);
+ vm.runInContext(html.slice(html.indexOf('const YELLOW_A_CARD_IDS ='),html.indexOf('const YELLOW_A_VIRTUAL_SET =')),c);
+ for(const name of ['isYellowAAlternateCard','getYellowASplitOwnershipKey','isAmbiguousLegacyOwnershipKey']){
+  const start=html.indexOf('function '+name+'(');vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
+ }
+ vm.runInContext(source,c);
  c.fixture={schemaVersion:1,generatedAt:'2026-10-28T04:00:00Z',status:'ready',sets:{test:{name:'Test',aliases:['test','old'],names:['Test']}},cards:{'test-001':{name:'Pikachu',number:'001',setId:'test',quote:{amount:10,currency:'EUR',source:'Cardmarket trend',updated:'2026-10-27'},checkedAt:'2026-10-28T04:00:00Z'}}};
  return {c,requests:()=>requests};
 }
@@ -687,4 +692,26 @@ test('Camerupt artworks contribute their separate prices once each in Dex and Se
  for(const card of cards){c.memCardCol.add(card.id);c.memSetCardVariants.add(c.getCardFingerprint(card)+'__standard');}
  let v=c.calculateProfileValues(cards,c.calculateProfileStats());assert.equal(v.dex.priced,2);assert.equal(v.sets.priced,2);assert.equal(v.dex.pence,2881);assert.equal(v.sets.pence,2881);
  c.memSetCardVariants.delete(c.getCardFingerprint(cards[1])+'__standard');v=c.calculateProfileValues(cards,c.calculateProfileStats());assert.equal(v.sets.pence,337);assert.equal(v.dex.pence,2881);
+});
+
+test('Yellow A same-number printings keep exact and separate collection keys',async()=>{
+ const {c}=await client();
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ const cards=[{id:'xy6-77a',name:'Shaymin EX',setName:'Yellow A Alternate',number:'77A'},{id:'sm35-77a',name:'Zoroark GX',setName:'Yellow A Alternate',number:'77A'}];
+ Object.assign(c,{getSupplementalPromoCard:()=>null,get30thClassicCollectionKey:()=>null,getClassicCollectionIdentity:()=>null});
+ for(const name of ['getCardFingerprint','getSetCardVariantKey','isSetCardVariantOwned']){
+  const start=html.indexOf('function '+name+'(');
+  vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
+ }
+ const [a,b]=cards;
+ assert.notEqual(c.getCardFingerprint(a),c.getCardFingerprint(b));
+ assert.equal(c.getCardFingerprint({...b,id:'sm3.5-77A',setName:'Shining Legends'}),c.getCardFingerprint(b));
+ c.memSetCardVariants.add('fp_yellowaalternate_77a__standard');
+ assert.ok(c.isAmbiguousLegacyOwnershipKey('fp_yellowaalternate_77a__standard'));
+ assert.equal(c.isSetCardVariantOwned(a,'standard'),false);
+ assert.equal(c.isSetCardVariantOwned(b,'standard'),false);
+ c.memSetCardVariants.add(c.getSetCardVariantKey(a,'standard'));
+ assert.equal(c.isSetCardVariantOwned(a,'standard'),true);
+ assert.equal(c.isSetCardVariantOwned(b,'standard'),false);
+ assert.equal(c.memSetCardVariants.has('fp_yellowaalternate_77a__standard'),true);
 });
