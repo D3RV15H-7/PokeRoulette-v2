@@ -2875,13 +2875,14 @@ html.is-standalone body.has-active .hub-outer-wrap {
   -webkit-transform: none;
 }
 /*v121: retain full colour on the selected dock tab.*/
-.hub .dock-artwork-icon { transition: opacity 160ms ease; }
-.hub.has-active-tab .hub-item-wrap:not(.is-active-tab) .dock-artwork-icon { opacity: 0.4; }
+.hub .dock-artwork-icon, .hub #bagBadge { transition: opacity 160ms ease; }
+.hub.has-active-tab .hub-item-wrap:not(.is-active-tab) .dock-artwork-icon,
+.hub.has-active-tab .hub-item-wrap:not(.is-active-tab) #bagBadge { opacity: 0.4; }
 .hub.has-active-tab .hub-item-wrap:not(.is-active-tab) .hub-item-label { color: var(--sub) !important; }
 .hub.has-active-tab .is-active-tab .hub-item-label { color: var(--green) !important; }
 .hub:not(.has-active-tab) .hub-item-label { color: var(--sub) !important; }
 @media (prefers-reduced-motion: reduce) {
-  .hub .dock-artwork-icon { transition: none; }
+  .hub .dock-artwork-icon, .hub #bagBadge { transition: none; }
 }
 /*v126: the full wheel becomes the compact re-spin ball below the result.*/
 .viewport > header { order: 0; }
