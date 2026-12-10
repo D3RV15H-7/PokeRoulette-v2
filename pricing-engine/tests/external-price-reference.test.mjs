@@ -2,22 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-test('the card viewer footer links stop autoplay and retain keyboard focus',async()=>{
+test('variant row eBay links stop autoplay and retain keyboard focus without toggling ownership',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
- const a=html.indexOf('function renderZoomEbayLinks(');
- const b=html.indexOf('function renderZoomVariantLinks(',a);
- assert.ok(a>=0&&b>a);
+ const a=html.indexOf('function renderZoomSetVariants(');
+ assert.ok(a>=0);
  let clicks=0,focus=0,stops=0;
- const button={dataset:{ebayVariant:'standard'},addEventListener(type,fn){assert.equal(type,'click');fn({stopPropagation(){clicks++;}});},
+ const link={dataset:{ebayVariant:'reverseHolo'},addEventListener(type,fn){assert.equal(type,'click');fn({stopPropagation(){clicks++;}});},
   focus(){focus++;}};
- const footer={contains:()=>true,querySelectorAll:()=>[button],querySelector:()=>button};
- const c=vm.createContext({document:{getElementById:()=>footer,activeElement:button},
-  getZoomEbayLinksMarkup:()=>'<a href="https://www.ebay.co.uk/">eBay</a>',stopZoomAutoplay(){stops++;}});
- vm.runInContext(html.slice(a,b),c);
- c.renderZoomEbayLinks({id:'ex11-63'},[]);
- assert.equal(footer.innerHTML,'<a href="https://www.ebay.co.uk/">eBay</a>');
- assert.equal(footer.hidden,false);
+ const container={_variantPreviewCardId:'ex11-63',scrollTop:32,contains:()=>true,style:{},
+  classList:{toggle(){}},querySelectorAll:sel=>sel.startsWith('a')?[link]:[]};
+ const c=vm.createContext({document:{activeElement:link},requestAnimationFrame:fn=>fn(),fitSetVariantLabels(){},
+  getZoomEbayLinksByVariant:()=>new Map([['reverseHolo','<a href="https://www.ebay.co.uk/">eBay</a>']]),
+  getSetVariantOptionsMarkup:(_card,_zoom,_options,_readOnly,links)=>links.get('reverseHolo'),
+  stopZoomAutoplay(){stops++;}});
+ vm.runInContext(html.slice(a,html.indexOf('\n}',a)+2),c);
+ c.renderZoomSetVariants(container,{id:'ex11-63'},[{key:'reverseHolo'}]);
+ assert.equal(container.innerHTML,'<a href="https://www.ebay.co.uk/">eBay</a>');
+ assert.equal(container.scrollTop,32);
  assert.equal(clicks,1); assert.equal(stops,1); assert.equal(focus,1);
+ c.renderZoomSetVariants(container,{id:'ex11-64'},[{key:'reverseHolo'}]);
+ assert.equal(container.scrollTop,0);
+ assert.equal(focus,1,'next card must not reuse the previous row focus');
  assert.doesNotMatch(html,/getZoomExactPriceReference|zoom-price-reference|ditto-pikachu-comic-con-63/i);
 });
 

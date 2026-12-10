@@ -501,7 +501,7 @@ test('printing rows show independent prices including verified Additionals',asyn
  c.getAvailableSetCardVariants=()=>[{key:'standard',label:'Holo'},{key:'reverseHolo',label:'Reverse'},{key:'v141:'+encodeURIComponent(JSON.stringify(['normal','','','standard',[]])),label:'Non Holo'}];
  c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=(_card,key)=>({standard:'base',reverseHolo:'reverse'}[key] || 'alternative');c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
  c.URL=URL;
- for(const name of ['normaliseVariantToken','isExcludedCardPrinting','normaliseNamedPrinting','decodeNamedVariantKey','variantDisplayName','getCardDisplayNumber','getCardEbaySearchUrl','getEbayPrintingTerms','getZoomVariantEbayMarkup','getZoomEbayLinksMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['normaliseVariantToken','isExcludedCardPrinting','normaliseNamedPrinting','decodeNamedVariantKey','variantDisplayName','getCardDisplayNumber','getCardEbaySearchUrl','getEbayPrintingTerms','getZoomVariantEbayMarkup','getZoomEbayLinksByVariant','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
@@ -510,7 +510,17 @@ test('printing rows show independent prices including verified Additionals',asyn
  assert.equal(output.includes('zoom-variant-ebay'),false);
  const options=c.getAvailableSetCardVariants(card);
  // Keep one compact link per physical printing, in base-first order.
- const strip=c.getZoomEbayLinksMarkup(card,[options[1],options[0],options[2]]);
+ const byVariant=c.getZoomEbayLinksByVariant(card,[options[1],options[0],options[2]]);
+ const strip=[...byVariant.values()].join('');
+ const rows=c.getSetVariantOptionsMarkup(card,true,options,false,byVariant);
+ for(const option of options){
+  const row=rows.split('<div class="zoom-variant-row"').find(html=>html.startsWith(' data-printing-key="'+option.key+'"'));
+  assert.ok(row,option.label);
+  assert.ok(row.includes('</button><a class="zoom-variant-ebay" data-ebay-variant="'+option.key+'"'));
+ }
+ const readOnlyRows=c.getSetVariantOptionsMarkup(card,true,options,true,byVariant);
+ assert.equal([...readOnlyRows.matchAll(/class="zoom-variant-ebay"/g)].length,3);
+ assert.doesNotMatch(readOnlyRows,/<button/);
  const links=[...strip.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
  assert.equal(links.length,3);
  assert.equal(links[0],'Miraidon Pitch Black #028 -reverse -"non holo" -nonholo');
@@ -522,15 +532,15 @@ test('printing rows show independent prices including verified Additionals',asyn
  assert.match(strip,/aria-label="Search eBay for Miraidon \(Non Holo, opens in a new tab\)"/);
  assert.doesNotMatch(strip,/>Holo:|zoom-ebay-version-label/);
  assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
- const cosmos=c.getZoomEbayLinksMarkup(card,[{key:'standard',label:'Cosmos Holo',printing:{type:'holo',foil:'cosmos'}}]);
+ const cosmos=c.getZoomEbayLinksByVariant(card,[{key:'standard',label:'Cosmos Holo',printing:{type:'holo',foil:'cosmos'}}]).get('standard');
  assert.match(cosmos,/data-variant-kind="base"/);
  assert.equal(new URL(cosmos.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
- const singleReverse=c.getZoomEbayLinksMarkup(card,[options[1]]);
+ const singleReverse=c.getZoomEbayLinksByVariant(card,[options[1]]).get(options[1].key);
  assert.match(singleReverse,/data-variant-kind="base"/);
  assert.equal(new URL(singleReverse.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
- assert.equal(c.getZoomEbayLinksMarkup(card,[{key:'other',label:'Previously saved variant'}]),'');
- assert.equal(c.getZoomEbayLinksMarkup({...card,_sharedPriceMissingReason:'unreleased_english_promo'},options),'');
- const armarouge=c.getZoomEbayLinksMarkup({id:'me05-012',name:'Armarouge',setName:'Pitch Black',number:'12'},[options[0]]);
+ assert.equal(c.getZoomEbayLinksByVariant(card,[{key:'other',label:'Previously saved variant'}]).size,0);
+ assert.equal(c.getZoomEbayLinksByVariant({...card,_sharedPriceMissingReason:'unreleased_english_promo'},options).size,0);
+ const armarouge=c.getZoomEbayLinksByVariant({id:'me05-012',name:'Armarouge',setName:'Pitch Black',number:'12'},[options[0]]).get('standard');
  assert.equal(new URL(armarouge.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Armarouge Pitch Black #012');
  for(const [card,expected] of [
   [{id:'svp-5',name:'Quaquaval',setName:'SV Promos',number:'5'},'Quaquaval SV Promos #005'],

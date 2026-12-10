@@ -996,17 +996,20 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
   flex-shrink: 0;
 }
 .tcg-zoom-arrow:active { transform: scale(0.9); background: #475569; }
-.tcg-zoom-jump-row, .tcg-zoom-bottom-controls {
+.tcg-zoom-jump-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(86px,1fr) minmax(0,auto) minmax(86px,1fr);
   align-items: center;
   gap: 0.35rem;
   width: 100%;
   min-height: 42px;
 }
-.tcg-zoom-jump-row .tcg-zoom-arrow { justify-self: center; }
-.tcg-zoom-jump-row .tcg-zoom-arrow.left { grid-column: 1; grid-row: 1; }
-.tcg-zoom-jump-row .tcg-zoom-arrow.right { grid-column: 3; grid-row: 1; }
+.tcg-zoom-jump-row .tcg-zoom-arrow.left { grid-column: 1; grid-row: 1; justify-self:start; }
+.zoom-forward-controls {
+  grid-column: 3; grid-row: 1; justify-self: end;
+  display: grid; grid-template-columns: repeat(2, 40px); align-items: center; justify-items: center; gap: 5px;
+}
+.zoom-forward-controls > .tcg-zoom-arrow.right { grid-column:2; grid-row:1; }
 .tcg-zoom-jump-row .zoom-dex-action-row { grid-column: 2; grid-row: 1; min-width: 0; }
 .tcg-zoom-jump-row .zoom-check-circle { max-width: 100%; min-width: 0; justify-content: center; }
 .tcg-zoom-title { font-size: clamp(0.95rem, 1.8dvh, 1.15rem); font-weight: 800; text-align: center; }
@@ -2637,28 +2640,21 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
   margin-left: 0.25rem;
   color: currentColor;
 }
-/* Keep three price rows visible without changing the artwork size between cards. */
+/* The former button strip makes room for a fourth full-width variant row. */
 #zoomVariantArea { width: 100%; min-width: 0; display: grid; justify-items: center; }
 #zoomVariantArea > #tcgZoomVariants {
-  height: calc(3 * var(--tcg-zoom-variant-row-height) + 0.36rem + 2px);
+  --tcg-zoom-variant-row-height: 32px;
+  width: min(100%, 360px); max-width: none;
+  height: calc(4 * var(--tcg-zoom-variant-row-height) + 0.36rem + 2px);
   min-height: 0;
 }
 #tcgZoomVariants .tcg-zoom-variant-option.is-read-only { cursor: default; }
-#zoomVariantEbayLinks {
-  grid-column: 2; grid-row: 1;
-  width: 100%; min-width: 0; height: 42px;
-  display: flex; align-items: center; justify-content: center; justify-content: safe center;
-  gap: 5px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-}
-#zoomVariantEbayLinks::-webkit-scrollbar { display: none; }
-#zoomVariantEbayLinks[hidden] { display: none; }
 .zoom-variant-ebay {
-  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 48px;
-  height: 40px; box-sizing: border-box; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; height: 100%; box-sizing: border-box; padding: 0 4px;
   color: var(--variant-colour, var(--green));
-  border: 1px solid rgba(148,163,184,.38); border-radius: 8px;
-  font-size: .69rem; font-weight: 800; line-height: 1.1;
-  text-decoration: none; touch-action: manipulation;
+  font-weight: 800; text-decoration: none; touch-action: manipulation;
+  border-radius: 6px;
 }
 .zoom-variant-ebay:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .zoom-variant-ebay:active { background: rgba(148,163,184,.18); }
@@ -4174,7 +4170,7 @@ body.account-auth-focused .hub-outer-wrap { visibility: hidden; pointer-events: 
 </style>
 <style>
 /* Preview slideshow stays on the right below the variant panel. */
-#zoomAutoplayBtn{position:relative;grid-column:3;grid-row:1;justify-self:center;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #96abc2;border-radius:50%;padding:0;background:#17283de8;color:#e8f8ff;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0006;-webkit-tap-highlight-color:transparent}
+#zoomAutoplayBtn{position:relative;grid-column:1;grid-row:1;justify-self:center;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #96abc2;border-radius:50%;padding:0;background:#17283de8;color:#e8f8ff;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0006;-webkit-tap-highlight-color:transparent}
 #zoomAutoplayBtn.is-playing{color:#37e0ca;border-color:#37e0ca}
 #zoomAutoplayBtn:disabled{opacity:.35;cursor:default}
 </style>
@@ -4604,26 +4600,24 @@ body.has-active #wheelWrap {
 <style id="v300-ordered-printing-grid">
 /* Three entries down the left, then three down the right; subsequent rows scroll. */
 #tcgZoomVariants.tcg-zoom-variants {
-  display:grid; grid-template-columns:minmax(0,1fr);
-  grid-template-rows:repeat(3,var(--tcg-zoom-variant-row-height));
-  grid-auto-rows:var(--tcg-zoom-variant-row-height);
-  grid-auto-flow:row; align-content:start; column-gap:10px;row-gap:0;
-  overflow-y:auto;overflow-x:hidden;
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:none;
+  grid-auto-rows:var(--tcg-zoom-variant-row-height); grid-auto-flow:row;
+  align-content:start; gap:0;
+  overflow-y:auto; overflow-x:hidden;
 }
-#tcgZoomVariants.tcg-zoom-variants.has-many-variants {grid-template-columns:repeat(2,minmax(0,1fr));}
-#tcgZoomVariants.tcg-zoom-variants.has-scroll-variants {grid-template-rows:repeat(3,var(--tcg-zoom-variant-row-height));grid-auto-rows:var(--tcg-zoom-variant-row-height);}
-#tcgZoomVariants .tcg-zoom-variant-option {height:var(--tcg-zoom-variant-row-height);min-height:0;align-self:stretch;min-width:0;display:flex;align-items:center;justify-content:space-between;padding:1px 2px;gap:4px;}
+#tcgZoomVariants.tcg-zoom-variants.has-few-variants { align-content:center; }
+#tcgZoomVariants .zoom-variant-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch;
+  min-width:0; min-height:0; gap:6px; box-sizing:border-box;
+}
+#tcgZoomVariants .zoom-variant-row:not(:last-child) { border-bottom:1px solid rgba(148,163,184,.2); }
+#tcgZoomVariants .tcg-zoom-variant-option {
+  height:100%; min-height:0; min-width:0; border:0;
+  display:flex; align-items:center; justify-content:space-between; padding:1px 2px; gap:4px;
+}
 #tcgZoomVariants .tcg-variant-label {min-width:0;flex:1;overflow:hidden;line-height:1.1;}
 #tcgZoomVariants .tcg-variant-label-line {display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.15;}
-#tcgZoomVariants .tcg-zoom-variant-option.is-last-variant-row{border-bottom:none!important;}
-</style>
-<style id="v301-centered-short-variant-lists">
-/* Maintain the fixed-height selector but centre one or two variants vertically.
-   Do not modify the two-column layout or scrolling for longer lists. */
-#tcgZoomVariants.tcg-zoom-variants.has-few-variants {
-  grid-template-rows:repeat(var(--zoom-variant-rows, 1), var(--tcg-zoom-variant-row-height));
-  align-content:center;
-}
+#tcgZoomVariants .zoom-variant-notice { grid-column:1/-1; grid-row:1 / span 4; align-self:center; text-align:center; color:var(--sub); font-size:.84rem; }
 </style>
 <style id="v310-card-tap-magnifier">
 /* Tap the centre card to inspect its artwork at near-screen size. */
@@ -4824,13 +4818,13 @@ body.has-active #wheelWrap {
   #battleOwnedOverlay .battle-roster-scroll-wrap > .battle-owned-grid { grid-template-columns:repeat(auto-fill,minmax(105px,1fr))!important; }
   .tcg-zoom-modal .tcg-zoom-content {
     display:grid!important; grid-template-columns:minmax(0,1.15fr) minmax(260px,1fr);
-    grid-template-rows:40px minmax(0,1fr) auto 42px auto 44px minmax(0,1fr);
+    grid-template-rows:40px minmax(0,1fr) auto 42px auto minmax(0,1fr);
     column-gap:14px; row-gap:4px; width:100%!important; max-width:1100px!important;
     height:100%!important; min-height:0!important; padding:8px 14px!important; border-radius:20px!important;
   }
   .tcg-zoom-content > .tcg-zoom-toolbar { grid-column:1 / -1; grid-row:1; margin:0!important; min-height:40px; }
   .zoom-preview-drag-handle { top:3px; height:3px; }
-  .tcg-zoom-content #zoomViewArea { grid-column:1; grid-row:2 / 8; min-height:0!important; height:100%!important; margin:0; }
+  .tcg-zoom-content #zoomViewArea { grid-column:1; grid-row:2 / 7; min-height:0!important; height:100%!important; margin:0; }
   .tcg-zoom-content .landscape-zoom-details { grid-column:2; grid-row:3; display:flex; flex-direction:column;
     gap:8px; justify-content:center; align-items:center; min-height:0!important; height:auto; max-height:120px; margin:0; overflow-y:auto; }
   .landscape-zoom-details #tcgZoomTitle { position:static!important; width:100%; min-height:0!important;
@@ -4839,8 +4833,7 @@ body.has-active #wheelWrap {
   .landscape-zoom-details .tcg-zoom-meta { font-size:13px!important; }
   .landscape-zoom-details .tcg-zoom-meta-label { white-space:normal!important; text-align:center; }
   .tcg-zoom-content > .tcg-zoom-jump-row { grid-column:2; grid-row:4; }
-  .tcg-zoom-content > .tcg-zoom-bottom-controls { grid-column:2; grid-row:6; }
-  .tcg-zoom-jump-row, .tcg-zoom-bottom-controls { grid-template-columns:42px minmax(0,1fr) 42px; gap:4px; }
+  .tcg-zoom-jump-row { gap:4px; }
   .tcg-zoom-jump-row .zoom-check-circle { min-height:38px; padding:6px 12px; font-size:13px; }
   #zoomAutoplayBtn { width:40px; height:40px; }
   .tcg-zoom-toolbar .zoom-share-button, .tcg-zoom-counter { font-size:13px; min-height:36px; }
@@ -4854,8 +4847,8 @@ body.has-active #wheelWrap {
 }
 @media (orientation:landscape) and (min-width:600px) and (max-height:340px) {
   .hub-item-label { display:none!important; }
-  .tcg-zoom-modal .tcg-zoom-content { grid-template-rows:40px minmax(0,1fr) auto 42px auto 42px minmax(0,1fr); row-gap:3px; padding-block:5px!important; }
-  #zoomVariantArea > #tcgZoomVariants { --tcg-zoom-variant-row-height:20px; }
+  .tcg-zoom-modal .tcg-zoom-content { grid-template-rows:40px minmax(0,1fr) auto 42px auto minmax(0,1fr); row-gap:3px; padding-block:5px!important; }
+  #zoomVariantArea > #tcgZoomVariants { --tcg-zoom-variant-row-height:28px; }
   .landscape-zoom-details #tcgZoomTitle { font-size:18px!important; }
   .landscape-zoom-details .tcg-zoom-set-link-row { min-height:26px!important; }
 }
@@ -5380,14 +5373,13 @@ body.has-active #wheelWrap {
       <div class="zoom-dex-action-row" id="zoomDexActionRow">
         <button type="button" class="zoom-check-circle" id="zoomCheckCircle" onclick="toggleZoomCardOwned(event)" aria-pressed="false"><span id="zoomCheckLabel">Add to Dex</span><span class="zoom-check-box" aria-hidden="true">✓</span></button>
       </div>
-      <button type="button" aria-label="Jump to last card" title="Jump to last card" class="tcg-zoom-arrow right" id="zoomRightArrow" onclick="jumpToZoomCardEnd(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
+      <div class="zoom-forward-controls">
+        <button type="button" id="zoomAutoplayBtn" class="zoom-autoplay-btn" aria-label="Play card slideshow" aria-pressed="false" title="Play card slideshow" onclick="toggleZoomAutoplay(event)"><svg class="zoom-autoplay-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="zoom-autoplay-track" cx="18" cy="18" r="16"/><circle id="zoomAutoplayProgress" cx="18" cy="18" r="16" pathLength="100"/></svg><span id="zoomAutoplayIcon" aria-hidden="true">▶</span></button>
+        <button type="button" aria-label="Jump to last card" title="Jump to last card" class="tcg-zoom-arrow right" id="zoomRightArrow" onclick="jumpToZoomCardEnd(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
+      </div>
     </div>
     <div id="zoomVariantArea">
       <div class="tcg-zoom-variants" id="tcgZoomVariants"></div>
-    </div>
-    <div class="tcg-zoom-bottom-controls">
-      <nav id="zoomVariantEbayLinks" aria-label="eBay searches by card version" hidden></nav>
-      <button type="button" id="zoomAutoplayBtn" class="zoom-autoplay-btn" aria-label="Play card slideshow" aria-pressed="false" title="Play card slideshow" onclick="toggleZoomAutoplay(event)"><svg class="zoom-autoplay-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="zoom-autoplay-track" cx="18" cy="18" r="16"/><circle id="zoomAutoplayProgress" cx="18" cy="18" r="16" pathLength="100"/></svg><span id="zoomAutoplayIcon" aria-hidden="true">▶</span></button>
     </div>
   </div>
   <div id="zoomCardMagnifier" class="zoom-card-magnifier" role="button" tabindex="-1"
@@ -7291,23 +7283,14 @@ function updateSetCardOwnershipIndicators(card) {
     if (node.dataset.liveCardId === card.id) paintSetCardOwnershipIndicator(node, card);
   });
 }
-function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSetCardVariants(card), readOnly = false) {
+function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSetCardVariants(card), readOnly = false, links = null) {
   if (card?._sharedPriceMissingReason === 'unreleased_english_promo') {
-    return '<span style="grid-column:1/-1;align-self:center;text-align:center;padding:.65rem;color:var(--sub);font-size:.84rem">Artwork only · No physical English release</span>';
+    return '<span class="zoom-variant-notice">Artwork only · No physical English release</span>';
   }
   const optionClass = zoom ? 'tcg-zoom-variant-option' : 'tcg-variant-option';
   const circleClass = zoom ? 'tcg-zoom-variant-circle' : 'tcg-variant-circle';
   const count = options.length;
-  // First three down the left, next three down the right. Later pairs
-  // continue in additional scrollable rows: 7 -> left row 4, 8 -> right row 4.
-  const slot = index => {
-    if (count <= 3) return {column:1,row:index+1};
-    if (index < 3) return {column:1,row:index+1};
-    if (index < 6) return {column:2,row:index-2};
-    return {column:1+(index-6)%2,row:4+Math.floor((index-6)/2)};
-  };
-  const positions = options.map((_,i) => slot(i));
-  const buttons = options.map((option, index) => {
+  return options.map(option => {
     const {key,label} = option;
     const checked = !readOnly && isSetCardVariantOwned(card,key);
     const legacyPrice = card.priceGBP;
@@ -7316,18 +7299,15 @@ function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSe
       legacyPrice != null && legacyPrice !== '' && Number.isFinite(Number(legacyPrice)) &&
       Number(legacyPrice) >= 0 ? '£' + Number(legacyPrice).toFixed(2) : zoom ? 'N/A' : '');
     const price = value ? `<span class="tcg-version-price" style="font-size:.78em;opacity:.85;margin-left:.4em;white-space:nowrap">${escapeSetVariantHtml(value)}</span>` : '';
-    const {column,row} = positions[index];
-    const lastInColumn = !positions.some((pos,i) => i > index && pos.column === column);
-    const style = zoom ? ` style="grid-column:${column};grid-row:${row}"` : '';
-    if (zoom && readOnly) {
-      const rowClass = optionClass + (lastInColumn ? ' is-last-variant-row' : '');
-      return '<div class="' + rowClass + ' is-read-only"' + style + ' data-variant-kind="' +
-        getSetVariantCategory(card,key,label) + '"><span class="tcg-variant-label">' +
-        getSetVariantLabelMarkup(label,price,zoom) + '</span></div>';
-    }
-    return `<button type="button" class="${optionClass}${zoom && lastInColumn ? ' is-last-variant-row' : ''}"${style} data-variant="${escapeSetVariantHtml(key)}" data-variant-kind="${getSetVariantCategory(card,key,label)}" aria-pressed="${checked}" title="${escapeSetVariantHtml(label)}"><span class="tcg-variant-label">${getSetVariantLabelMarkup(label,price,zoom)}</span><span class="${circleClass} ${checked ? 'checked' : ''}" aria-hidden="true">✓</span></button>`;
-  });
-  return buttons.join('');
+    const keyHtml = escapeSetVariantHtml(key);
+    const kind = getSetVariantCategory(card,key,label);
+    const labelMarkup = '<span class="tcg-variant-label">' + getSetVariantLabelMarkup(label,price,zoom) + '</span>';
+    const button = zoom && readOnly
+      ? `<div class="${optionClass} is-read-only" data-variant-kind="${kind}">${labelMarkup}</div>`
+      : `<button type="button" class="${optionClass}" data-variant="${keyHtml}" data-variant-kind="${kind}" aria-pressed="${checked}" title="${escapeSetVariantHtml(label)}">${labelMarkup}<span class="${circleClass}${checked ? ' checked' : ''}" aria-hidden="true">✓</span></button>`;
+    // Ownership and eBay are separate interactive siblings, never nested.
+    return zoom ? `<div class="zoom-variant-row" data-printing-key="${keyHtml}">${button}${links?.get(key) || ''}</div>` : button;
+  }).join('');
 }
 function getSetVariantLabelMarkup(label, price = '', zoom = false) {
   if (zoom && /reverse/i.test(label) && !/^(?:reverse|reverse holo)$/i.test(label.trim())) {
@@ -7362,20 +7342,28 @@ function fitSetVariantLabels(container) {
   });
 }
 function renderZoomSetVariants(container, card, options = getAvailableSetCardVariants(card), readOnly = false) {
-  const focused = container.contains(document.activeElement) ? document.activeElement : null;
-  const focusedKey = focused?.dataset.variant;
-  const scrollTop = container.scrollTop;
-  const variantCount = options.length;
-  container.classList.toggle('has-many-variants', variantCount > 3);
-  container.classList.toggle('has-few-variants', variantCount > 0 && variantCount < 3);
-  container.classList.toggle('has-scroll-variants', variantCount > 6);
-  container.style.setProperty('--zoom-variant-rows', String(Math.max(1, Math.ceil(Math.min(variantCount, 6) / (variantCount > 3 ? 2 : 1)))));
+  const sameCard = container._variantPreviewCardId === card.id;
+  const focused = sameCard && container.contains(document.activeElement) ? document.activeElement : null;
+  const focusKey = focused?.dataset.ebayVariant ?? focused?.dataset.variant;
+  const onLink = focused?.dataset.ebayVariant != null;
+  const scrollTop = sameCard ? container.scrollTop : 0;
+  container._variantPreviewCardId = card.id;
+  container.classList.toggle('has-few-variants', options.length > 0 && options.length < 4);
   container.style.display='grid';
-  container.innerHTML=getSetVariantOptionsMarkup(card,true,options,readOnly);
+  const links = getZoomEbayLinksByVariant(card,options);
+  container.innerHTML=getSetVariantOptionsMarkup(card,true,options,readOnly,links);
   fitSetVariantLabels(container);
   requestAnimationFrame(() => fitSetVariantLabels(container));
   container.scrollTop = scrollTop;
-  if (focusedKey) [...container.querySelectorAll('button')].find(button => button.dataset.variant === focusedKey)?.focus({preventScroll:true});
+  if (focusKey) {
+    const selector = onLink ? 'a[data-ebay-variant]' : 'button[data-variant]';
+    [...container.querySelectorAll(selector)].find(el =>
+      (onLink ? el.dataset.ebayVariant : el.dataset.variant) === focusKey)?.focus({preventScroll:true});
+  }
+  container.querySelectorAll('a.zoom-variant-ebay').forEach(link => link.addEventListener('click',event => {
+    event.stopPropagation();
+    stopZoomAutoplay();
+  }));
   container.querySelectorAll('button.tcg-zoom-variant-option').forEach(option => {
     option.onclick=event=>{
       event.preventDefault();event.stopPropagation();
@@ -18826,13 +18814,13 @@ function getZoomVariantEbayMarkup(card, option, terms, kind) {
     '" target="_blank" rel="noopener noreferrer" title="' + description +
     '" aria-label="' + description + '">' + mark + '</a>';
 }
-function getZoomEbayLinksMarkup(card, options) {
-  if (card?._sharedPriceMissingReason === 'unreleased_english_promo') return '';
+function getZoomEbayLinksByVariant(card, options) {
+  if (card?._sharedPriceMissingReason === 'unreleased_english_promo') return new Map();
   // "other" is a legacy ownership placeholder, not a searchable printing.
   const printings = options.filter(option => option.key !== 'other');
   const base = printings.find(option => option.key === 'standard') || printings[0];
-  if (!base) return '';
-  if (printings.length === 1) return getZoomVariantEbayMarkup(card, base, [], 'base');
+  if (!base) return new Map();
+  if (printings.length === 1) return new Map([[base.key,getZoomVariantEbayMarkup(card,base,[],'base')]]);
   const termsByOption = new Map(printings.map(option => [option, getEbayPrintingTerms(option)]));
   // The green search stays broad unless a sibling provides a specific
   // differentiator. For example a plain card excludes only its known Reverse.
@@ -18847,36 +18835,14 @@ function getZoomEbayLinksMarkup(card, options) {
       else exclusions.add(term.includes(' ') ? '-"' + term + '"' : '-' + term);
     }
   }
-  return [base, ...printings.filter(option => option !== base)].map(option => {
+  return new Map([base, ...printings.filter(option => option !== base)].map(option => {
     const terms = option === base ? [...baseTerms, ...exclusions] : termsByOption.get(option);
-    return getZoomVariantEbayMarkup(card, option, terms, option === base ? 'base' :
-      getSetVariantCategory(card, option.key, option.label));
-  }).join('');
-}
-function renderZoomEbayLinks(card, options) {
-  const footer = document.getElementById('zoomVariantEbayLinks');
-  if (!footer) return;
-  const focused = footer.contains(document.activeElement) ? document.activeElement : null;
-  const key = focused?.dataset.ebayVariant;
-  const scrollLeft = footer.scrollLeft;
-  const markup = getZoomEbayLinksMarkup(card, options);
-  if (footer._ebayMarkup === markup) return;
-  footer._ebayMarkup = markup;
-  footer.innerHTML = markup;
-  footer.hidden = !markup;
-  const links = Array.from(footer.querySelectorAll('a'));
-  links.forEach(link=>link.addEventListener('click', event => {
-    event.stopPropagation();
-    stopZoomAutoplay();
+    return [option.key,getZoomVariantEbayMarkup(card, option, terms, option === base ? 'base' :
+      getSetVariantCategory(card, option.key, option.label))];
   }));
-  if (focused) {
-    footer.scrollLeft = scrollLeft;
-    (links.find(link => link.dataset.ebayVariant === key) || links[0])?.focus({preventScroll:true});
-  } else footer.scrollLeft = 0;
 }
 function renderZoomVariantLinks(card) {
   const options = getAvailableSetCardVariants(card);
-  renderZoomEbayLinks(card,options);
   const variants = document.getElementById('tcgZoomVariants');
   if (variants) renderZoomSetVariants(variants,card,options,!activeTcgSet);
 }
