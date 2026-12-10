@@ -6832,6 +6832,20 @@ function isExDeltaSpeciesReverseAlias(printing) {
     printing.type === 'reverse' && !printing.stamp.length;
 }
 
+// The three reviewed event premiums are for independent non-holo cards.
+function getExDeltaEventStamp(card, number) {
+  if (number === 49 && ['metang','metang δ','metang delta','metang δ delta species'].includes(normalizePokemonCardName(card.name))) return 'pre-release';
+  if (card.name === 'Ditto') return number === 61 ? 'origins' : number === 64 ? 'games-expo' : '';
+  return '';
+}
+function getLegacyExDeltaEventKey(card,key) {
+  if (!key?.startsWith('v141:') || getExDeltaSpeciesReverseNumber(card) !== 49 ||
+      getExDeltaEventStamp(card,49) !== 'pre-release') return '';
+  const p = decodeNamedVariantKey(key);
+  return p?.type==='holo'&&p.size==='standard'&&!p.foil&&!p.subtype&&p.stamp.join()==='pre-release'
+    ? namedVariantKey(normaliseNamedPrinting({type:'normal',stamp:['pre-release']})) : '';
+}
+
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
   const bw = typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card);
@@ -6933,7 +6947,11 @@ function getNamedCardVariantDefinitions(card) {
     requiresExactBaseQuote:!!soleStampedBase && basePrinting === soleStampedBase && !expansionPromo && !anniversary }];
   const seen = new Set([namedVariantKey(basePrinting || normaliseNamedPrinting({type:baseType}))]);
   const add = printing => {
-    const p = normaliseNamedPrinting(printing);
+    let p = normaliseNamedPrinting(printing);
+    if (typeof getExDeltaEventStamp === 'function' && exDeltaReverse === 49 &&
+        getExDeltaEventStamp(card,49) === 'pre-release' && p?.type === 'holo' &&
+        p.size === 'standard' && !p.foil && !p.subtype && p.stamp.join() === 'pre-release')
+      p = {...p,type:'normal'};
     if (exDeltaReverse && isExDeltaSpeciesReverseAlias(p)) {
       if (!definitions.some(v => v.key === 'reverseHolo')) definitions.push({key:'reverseHolo', label:'Stamped Reverse',
         printing:normaliseNamedPrinting({type:'reverse',stamp:['set-logo']})});
@@ -6953,6 +6971,8 @@ function getNamedCardVariantDefinitions(card) {
   };
   detailed.forEach(add);
   if (exDeltaReverse) add({type:'reverse',stamp:['set-logo']});
+  const exDeltaEvent = typeof getExDeltaEventStamp === 'function' && getExDeltaEventStamp(card,exDeltaReverse);
+  if (exDeltaEvent) add({type:'normal',stamp:[exDeltaEvent]});
   const legacy = card._namedVariantFlags || {};
   const prices = card.variants?._priceVariantNames || [];
   if (!detailed.length && !anniversary) {
@@ -7045,6 +7065,7 @@ function getAvailableSetCardVariants(card) {
       return p?.type === 'holo' && !p.foil && !p.subtype && p.size === 'standard' &&
         (!p.stamp.length || p.stamp.every(stamp => stamp === '30th-anniversary'));
     })())) continue;
+    if (typeof getLegacyExDeltaEventKey === 'function' && getLegacyExDeltaEventKey(card,key)) continue;
     if (definitions.some(v => v.key === key)) continue;
     const printing = decodeNamedVariantKey(key);
     if (typeof getExDeltaSpeciesReverseNumber === 'function' && getExDeltaSpeciesReverseNumber(card) &&
@@ -7129,6 +7150,8 @@ function migrateNamedSetCardVariants(card) {
   if (typeof getExDeltaSpeciesReverseNumber === 'function' && getExDeltaSpeciesReverseNumber(card)) {
     for (const key of getOwnedSetCardVariants(card)) {
       if (isExDeltaSpeciesReverseAlias(decodeNamedVariantKey(key))) move(key,'reverseHolo');
+      const eventKey = typeof getLegacyExDeltaEventKey === 'function' && getLegacyExDeltaEventKey(card,key);
+      if (eventKey) move(key,eventKey);
     }
   }
   const base = definitions.find(v => v.key === 'standard')?.printing;
@@ -15120,6 +15143,7 @@ function selectedSetPriceKeys(card,aliases=[]){
     if(risingIce){if(isRisingRivalsSolePrintingKey(key))result.add('standard');continue;}
     if(typeof getExDeltaSpeciesReverseNumber==='function'&&getExDeltaSpeciesReverseNumber(card)&&
         isExDeltaSpeciesReverseAlias(decodeNamedVariantKey(key)))key='reverseHolo';
+    if(typeof getLegacyExDeltaEventKey==='function')key=getLegacyExDeltaEventKey(card,key)||key;
     if(key==='holo'&&card.baseFinish==='holo')key='standard';
     if(auditedBaseKey&&key===auditedBaseKey)key='standard';
     const reviewedHolo=typeof getReviewedPriceRuleV322==='function'&&getReviewedPriceRuleV322(card)?.baseFinish==='holo';
