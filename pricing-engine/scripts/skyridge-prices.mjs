@@ -76,11 +76,17 @@ export const SKYRIDGE_PRINTINGS={
  "35":["Xatu",275293,"Xatu [Synchronicity | Warp Hole]",90659,"Xatu (35)","035/144",["normal","reverse"]],
  "81":["Nidoran ♀",275339,"Nidoran [F] [Call for Family | Scratch | e-card]",87714,"Nidoran F (81)","081/144",["normal","reverse"]],
  "82":["Nidoran ♀",275340,"Nidoran [F] [Poison Sting | e-card]",87716,"Nidoran F (82)","082/144",["normal","reverse"]],
+ // Exact printings with contradictory nominal Cardmarket trends.
+ "52":["Dugtrio",275310,"Dugtrio [Burrow | Dig Under]",84999,"Dugtrio","052/144",["reverse"]],
+ "66":["Houndour",275324,"Houndour [Retaliate | Fireworks]",86220,"Houndour","066/144",["reverse"]],
+ "97":["Skarmory",275355,"Skarmory [Double Peck | Spinning Head]",89236,"Skarmory","097/144",["reverse"]],
+ "118":["Zubat",275375,"Zubat [Wing Attack | Poison Spray]",90769,"Zubat (118)","118/144",["normal"]],
  "99":["Slugma",275356,"Slugma [Singe | e-card]",89339,"Slugma (99)","099/144",["reverse"]],
  "147":["Crobat",275405,"Crobat [Crystal Type | Poison Flame | Squared Attack]",84485,"Crobat (147)","147/144",["reverse"]],
  "150":["Kabutops",275408,"Kabutops [Crystal Type | Draining Cut | Triple Cutter]",86396,"Kabutops (150)","150/144",["reverse"]],
 };
 const via='verified Skyridge printing via TCGCSV', cmVia='Cardmarket daily extract';
+const checkedNominalTrends=new Set(['52:reverse','66:reverse','97:reverse','118:normal']);
 const cmTrend='Cardmarket trend',cmAvg='Cardmarket 30-day avg',tcgMarket='TCGplayer market';
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const fresh=(ts,now)=>{const age=Date.parse(now)-Date.parse(ts);return age>=-3600000&&age<=7*86400000;};
@@ -114,9 +120,14 @@ export function applySkyridgePrices(snapshot,previous,directData,feed,now){
    const market=tcgExact?feed.prices.filter(q=>q.productId===tcgId&&q.subTypeName===bucket):[];
    const trend=guide?.idProduct===cmId?guide['trend'+fieldSuffix]:null;
    const avg=guide?.idProduct===cmId?guide['avg30'+fieldSuffix]:null;
+   const low=guide?.idProduct===cmId?guide['low'+fieldSuffix]:null;
+   // A cents-only number contradicted by both the same-finish listing floor
+   // and rolling average is not a usable trend for these reviewed printings.
+   const checked=checkedNominalTrends.has(number+':'+type);
+   const nominal=checked&&positive(trend)&&trend<0.10&&low>trend*10&&avg>trend*10;
    const cmQuote=(amount,average=false)=>({amount,currency:'EUR',source:average?cmAvg:cmTrend,
     updated:directData.updated,priority:average?2:0,productId:cmId,fieldSuffix,via:cmVia});
-   let quote=positive(trend)?cmQuote(trend):
+   let quote=positive(trend)&&!nominal?cmQuote(trend):
     market.length===1&&positive(market[0].marketPrice)?{amount:market[0].marketPrice,currency:'USD',
      source:tcgMarket,updated:feed.updated,priority:1,productId:tcgId,finishBucket:bucket,via}:null;
    let retained=false;
@@ -124,7 +135,8 @@ export function applySkyridgePrices(snapshot,previous,directData,feed,now){
     const previousRows=old.printingQuotes?.filter(r=>plain(r.printing,type))||[];
     const last=previousRows.length===1?previousRows[0].quote:null;
     if(positive(last?.amount)&&fresh(last.updated,now)&&(
-     ((!cmReady||cmExact)&&last.currency==='EUR'&&last.productId===cmId&&last.fieldSuffix===fieldSuffix&&last.via===cmVia&&[cmTrend,cmAvg].includes(last.source))||
+     ((!cmReady||cmExact)&&last.currency==='EUR'&&last.productId===cmId&&last.fieldSuffix===fieldSuffix&&last.via===cmVia&&[cmTrend,cmAvg].includes(last.source)&&
+      !(checked&&last.source===cmTrend&&last.amount<0.10))||
      ((!tcgReady||(tcgExact&&market.length<=1))&&last.currency==='USD'&&last.productId===tcgId&&
       last.finishBucket===bucket&&last.via===via&&last.source===tcgMarket)
     )){quote=last;retained=true;}

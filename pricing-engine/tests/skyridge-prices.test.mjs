@@ -75,3 +75,31 @@ test('Skyridge feed requests only the reviewed set group',async()=>{
  assert.ok(await fetchSkyridgePrices(fake,now));
  assert.ok(urls.filter(u=>u.includes('/1372/')).length===2);
 });
+test('rejects cent trends contradicted by the same finish, without changing the other finish',()=>{
+ const {snapshot,cm,tcg}=fixture();
+ const skarmory=snapshot.cards['ecard3-97'], zubat=snapshot.cards['ecard3-118'];
+ const normal={printing:{type:'normal',foil:'',subtype:'',size:'standard',stamp:[]},quote:{amount:3.31}};
+ const zubatReverse={printing:{type:'reverse',foil:'',subtype:'',size:'standard',stamp:[]},quote:{amount:24.22}};
+ skarmory.quote=normal.quote; skarmory.printingQuotes=[normal]; zubat.printingQuotes=[zubatReverse];
+ const guide=cm.guide.get(275355);
+ Object.assign(guide,{'trend-holo':.02,'low-holo':14.99,'avg30-holo':39.27});
+ Object.assign(cm.guide.get(275375),{trend:.02,low:2.95,avg30:14.83});
+ const quote=(n,type)=>snapshot.cards['ecard3-'+n].printingQuotes.find(x=>x.printing.type===type)?.quote;
+ applySkyridgePrices(snapshot,null,cm,tcg,now);
+ assert.equal(quote('97','normal'),normal.quote);
+ assert.equal(quote('97','reverse').productId,89236);
+ assert.equal(quote('97','reverse').finishBucket,'Reverse Holofoil');
+ assert.equal(snapshot.cards['ecard3-118'].quote.productId,90769);
+ assert.equal(quote('118','reverse'),zubatReverse.quote);
+ const old=structuredClone(snapshot);
+ old.cards['ecard3-97'].printingQuotes.find(x=>x.printing.type==='reverse').quote={
+  amount:.02,currency:'EUR',source:'Cardmarket trend',updated,productId:275355,fieldSuffix:'-holo',via:'Cardmarket daily extract'
+ };
+ applySkyridgePrices(snapshot,old,cm,null,now);
+ assert.equal(quote('97','reverse').amount,39.27);
+ assert.equal(quote('97','reverse').source,'Cardmarket 30-day avg');
+ guide['trend-holo']=27;
+ applySkyridgePrices(snapshot,old,cm,tcg,now);
+ assert.equal(quote('97','reverse').amount,27);
+ assert.equal(quote('97','reverse').source,'Cardmarket trend');
+});

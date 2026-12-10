@@ -17105,15 +17105,19 @@ function getCardDisplayNumber(card, set = null) {
     return /^([a-z0-9]+)\s*\/\s*[a-z]*\d+$/i.exec(text)?.[1] || text;
   };
   // Display only: never alter matching, ownership or pricing IDs.
-  const printed = numerator(card?.printedNumber);
-  if (printed && printed !== '?') return printed;
-  const number = numerator(card?.number);
-  const fallback = number && number !== '?' ? number : numerator(card?.localId) || '?';
-  if (!/^\d{1,2}$/.test(fallback)) return fallback;
   const id = String(card?.id || '');
   const idPrefix = /^(.*)-[^-]+$/.exec(id)?.[1];
   const sourceId = String(card?.setId || card?.set?.id || card?.artworkTcgDexSetId ||
     card?.artworkPokemonSetId || idPrefix || set?.id || '').toLowerCase().trim();
+  // Aquapolis and Skyridge print H1–H9, although catalogue IDs use H01–H09.
+  // Do not strip legitimate leading zeros from another set or number series.
+  const printedHoloNumber = value => /^(ecard[23])$/.test(sourceId)
+    ? value.replace(/^H0([1-9])$/i, 'H$1') : value;
+  const printed = numerator(card?.printedNumber);
+  if (printed && printed !== '?') return printedHoloNumber(printed);
+  const number = numerator(card?.number);
+  const fallback = number && number !== '?' ? number : numerator(card?.localId) || '?';
+  if (!/^\d{1,2}$/.test(fallback)) return printedHoloNumber(fallback);
   // The merged Classic Collections retain their original reprint numbering,
   // even when the app opens them inside the parent Celebration set.
   const sourceName = String(card?.setName || card?.set?.name || set?.name || '').trim();
