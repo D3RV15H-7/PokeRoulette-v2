@@ -1,0 +1,91 @@
+import {fetchRisingRivalsPrices as fetchPokemonGroupPrices} from './rising-rivals-prices.mjs';
+import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from './sun-moon-review-rows.mjs';
+
+const sets={sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS]};
+const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171']);
+const cmVia='Cardmarket daily extract', tcgVia='verified Sun & Moon printing via TCGCSV';
+const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
+const fresh=(date,now)=>{const age=Date.parse(now)-Date.parse(date);return age>=-3600000&&age<=7*86400000;};
+const plain=(p,type)=>p?.type===type&&p.size==='standard'&&!p.foil&&!p.subtype&&p.stamp?.length===0;
+const index=(rows,key)=>{const m=new Map();for(const row of rows){const k=row[key];const r=m.get(k)||[];r.push(row);m.set(k,r);}return m;};
+const printing=type=>({type,foil:'',subtype:'',size:'standard',stamp:[]});
+
+export async function fetchSunMoonReviewPrices(fetchImpl=fetch,now=new Date().toISOString()){
+ return Object.fromEntries(await Promise.all(Object.entries(sets).map(async ([sid,[,group]])=>
+  [sid,await fetchPokemonGroupPrices(fetchImpl,now,group)])));
+}
+
+export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
+ const cmReady=fresh(direct?.updated,now)&&!!direct?.catalogue?.size;
+ for(const [sid,[expansion,group,reviewed]] of Object.entries(sets)){
+  const feed=feeds?.[sid],tcgReady=fresh(feed?.updated,now)&&Array.isArray(feed.products)&&Array.isArray(feed.prices);
+  const products=index(tcgReady?feed.products:[],'productId'),prices=index(tcgReady?feed.prices:[],'productId');
+  for(const [number,[name,cmId,cmName,tcgId,tcgName,printed,baseType,reverse,repairBase]] of Object.entries(reviewed)){
+   const id=sid+'-'+number, card=snapshot.cards[id],old=previous?.cards?.[id];
+   const exact=r=>r?.setId===sid&&r.number===number&&r.name===name;
+   if(!exact(card))continue;
+   const cm=cmReady&&cmId?direct.catalogue.get(cmId):null;
+   const cmMatch=cm?.idProduct===cmId&&cm.idExpansion===expansion&&cm.name===cmName;
+   const guide=cmMatch?direct.guide?.get(cmId):null;
+   const ps=products.get(tcgId)||[],p=ps[0],numberFields=p?.extendedData?.filter(e=>e.name==='Number')||[];
+   const exactNumber=printed ? numberFields.length===1&&numberFields[0].value===printed :
+     !numberFields.length&&p?.extendedData?.some(v=>v.name==='Card Type'&&v.value==='Basic '+name);
+   const tcgMatch=ps.length===1&&p.groupId===group&&p.categoryId===3&&p.name===tcgName&&exactNumber;
+   const market=type=>{
+    const suffix=type==='reverse'?'-holo':'',bucket={holo:'Holofoil',normal:'Normal',reverse:'Reverse Holofoil'}[type];
+    const matches=tcgMatch?(prices.get(tcgId)||[]).filter(x=>x.subTypeName===bucket):[];
+    const guideExact=guide?.idProduct===cmId;
+    const trend=guideExact?guide['trend'+suffix]:null, avg=guideExact?guide['avg30'+suffix]:null,
+     low=guideExact?guide['low'+suffix]:null;
+    const nominal=positive(trend)&&trend<.10&&low>trend*10&&avg>trend*10;
+    const eur=(amount,average=false)=>({amount,currency:'EUR',source:average?'Cardmarket 30-day avg':'Cardmarket trend',
+      productId:cmId,fieldSuffix:suffix,updated:direct.updated,priority:average?2:0,via:cmVia});
+    const isPrevious=row=>{
+     const q=row?.quote;
+     return positive(q?.amount)&&fresh(q.updated,now)&&(
+      cmId&&(!cmReady||cmMatch)&&q.currency==='EUR'&&q.productId===cmId&&q.fieldSuffix===suffix&&q.via===cmVia&&
+       (q.source==='Cardmarket 30-day avg'||q.source==='Cardmarket trend'&&!nominal) ||
+      (!tcgReady||tcgMatch&&matches.length<=1)&&q.currency==='USD'&&q.productId===tcgId&&
+       q.finishBucket===bucket&&q.via===tcgVia&&q.source==='TCGplayer market');
+    };
+    const historical=(exact(old)?old.printingQuotes||[]:[]).filter(r=>plain(r.printing,type));
+    if(positive(trend)&&!nominal)return {quote:eur(trend),retained:false};
+    if(matches.length===1&&positive(matches[0].marketPrice))return {quote:{
+      amount:matches[0].marketPrice,currency:'USD',source:'TCGplayer market',productId:tcgId,
+      finishBucket:bucket,updated:feed.updated,priority:1,via:tcgVia},retained:false};
+    if(historical.length===1&&isPrevious(historical[0]))return {quote:historical[0].quote,retained:true};
+    if(positive(avg))return {quote:eur(avg,true),retained:false};
+    return {quote:null,retained:false};
+   };
+   const rows=card.printingQuotes||[],newRows=[...rows];
+   const setRow=(type,quote,retained)=>{
+    for(let i=newRows.length-1;i>=0;i--)if(plain(newRows[i].printing,type))newRows.splice(i,1);
+    newRows.push({printing:printing(type),quote,reason:quote?null:'verified_printing_quote_unavailable',retained});
+   };
+   // Keep already-correct positive base and reverse prices when an input
+   // disappears. The dated fallback never extends the source timestamp.
+   let baseUpdate={};
+   if(repairBase){
+    const b=market(baseType);
+    if(b.quote){
+     for(let i=newRows.length-1;i>=0;i--)if(['normal','holo'].some(t=>plain(newRows[i].printing,t)))newRows.splice(i,1);
+     setRow(baseType,b.quote,b.retained);
+     baseUpdate={quote:b.quote,baseFinish:baseType,retained:b.retained,noFreshQuote:b.retained,
+      rejectCachedQuote:true,checkedAt:b.retained?(old?.checkedAt||card.checkedAt):now,
+      identityStatus:'reviewed_sun_moon_exact',noPriceReason:null,marketMatchReason:null,
+      identityEvidence:{cardId:id,productId:b.quote.productId,
+       url:b.quote.currency==='EUR'?'https://www.cardmarket.com/en/Pokemon/Products?idProduct='+cmId:
+        'https://www.tcgplayer.com/product/'+tcgId,
+       basis:printed?'Exact expansion, artwork, collector number and marketplace finish':'Exact 2017 unnumbered Basic Energy artwork and market finish'}};
+    }
+   }
+   if(reverse&&!rows.some(r=>plain(r.printing,'reverse')&&positive(r.quote?.amount)&&
+     [cmId,tcgId].includes(r.quote.productId))){
+    const r=market('reverse');
+    if(r.quote||!rows.some(x=>plain(x.printing,'reverse')))setRow('reverse',r.quote,r.retained);
+   }
+   snapshot.cards[id]={...card,...baseUpdate,printingQuotes:newRows,printingQuotesVersion:252,
+    reviewedSunMoonPrintings:{base:baseType,reverse,holoOnly:repairBase&&baseType==='holo'&&!reverse,gold:gold.has(id)}};
+  }
+ }
+}

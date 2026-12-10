@@ -6850,6 +6850,14 @@ function getLegacyExDeltaEventKey(card,key) {
     ? namedVariantKey(normaliseNamedPrinting({type:'normal',stamp:[stamp]})) : '';
 }
 
+// Published scope: exact cards only, never set-family or Energy-name fallback.
+function getReviewedSunMoonPrintings(card) {
+  const identity = /^sm[15]-(\d+)$/.exec(String(card?._tcgDexDetailId || ''));
+  const n = String(card?.number || card?.localId || '').split('/')[0].replace(/^#?0*(?=\d)/,'');
+  const review = card?._reviewedSunMoonPrintings;
+  return identity && identity[1] === n && ['normal','holo'].includes(review?.base) &&
+    typeof review.reverse === 'boolean' ? review : null;
+}
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
   const bw = typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card);
@@ -6898,7 +6906,8 @@ function getNamedCardVariantDefinitions(card) {
   const evidenceBase = hasHolo && !hasNormal ? 'holo' : hasNormal && !hasHolo ? 'normal' :
     evidenceTypes.length && evidenceTypes.every(t => t === 'reverse') ? 'reverse' : null;
   const promoReverse = getSupplementalPromoCard(card)?.finish === 'reverse';
-  const finish = correction?.baseFinish || evidenceBase || card.baseFinish || card._namedBaseFinish;
+  const smReview = getReviewedSunMoonPrintings(card);
+  const finish = smReview?.base || correction?.baseFinish || evidenceBase || card.baseFinish || card._namedBaseFinish;
   const baseType = exDeltaReverse ? (exDeltaReverse <= 18 ? 'holo' : 'normal') :
     promoReverse || finish === 'reverse' ? 'reverse' : finish === 'holo' ? 'holo' : 'normal';
   const raw = card._namedVariantDetails || card._thirtiethPrintings || card.variants_detailed || card.variantsDetailed || [];
@@ -6920,6 +6929,13 @@ function getNamedCardVariantDefinitions(card) {
   const expansionPromo = getExclusiveExpansionPromoPrinting(card, expansionEvidence);
   if (expansionPromo) detailed = detailed.filter(p => !isGenericPromoFinish(p, expansionPromo));
   const simple = v => !v.foil && !v.subtype && !v.stamp.length && v.size === 'standard';
+  if (smReview) {
+    // Only the individually reviewed GX and gold Holo bases rule out a
+    // generic Normal placeholder. Preserve deck variants on booster cards.
+    if (smReview.holoOnly) detailed = detailed.filter(p => !simple(p) || p.type === 'holo');
+    detailed.push(normaliseNamedPrinting({type:baseType}));
+    if (smReview.reverse) detailed.push(normaliseNamedPrinting({type:'reverse'}));
+  }
   const preferredGoldBase = baseType === 'holo'
     ? detailed.find(v => isGoldHoloBasePrinting(v)) || null
     : null;
@@ -6945,6 +6961,7 @@ function getNamedCardVariantDefinitions(card) {
   }) : null;
   const definitions = [{ key: 'standard',
     label: anniversary ? (basePrinting?.foil === 'gold' ? 'Gold Holo' : 'Holo') + ' · Stamp (30th Anniversary)'
+      : smReview?.gold ? 'Gold Holo'
       : basePrinting ? namedPrintingLabel(basePrinting, baseType)
       : baseType === 'holo' ? 'Holo' : baseType === 'reverse' ? 'Reverse' : 'Standard',
     printing:anniversaryBasePrinting || basePrinting || null,
@@ -6996,7 +7013,7 @@ function getNamedCardVariantDefinitions(card) {
     if (legacy.preRelease && !detailed.some(v => v.stamp.includes('pre-release'))) add({type:baseType,stamp:['pre-release']});
     if (legacy.wPromo && !detailed.some(v => v.stamp.includes('w-promo'))) add({type:baseType,stamp:['w-promo']});
   }
-  const reverse = correction?.reverseHolo ?? card.variants?.reverseHolo;
+  const reverse = smReview?.reverse ?? correction?.reverseHolo ?? card.variants?.reverseHolo;
   if (!anniversary && baseType !== 'reverse' && reverse && !detailed.some(v => v.type === 'reverse')) add({type:'reverse'});
   // A printed card may have a regular reverse and a distinct anniversary-stamped
   // reverse. Keep both only when explicitly documented; never infer by Pokémon name.
@@ -7185,7 +7202,7 @@ function migrateNamedSetCardVariants(card) {
     move('reverseHolo', 'standard');
     move(namedVariantKey(normaliseNamedPrinting({type:expansionPromo.type})), 'standard');
   }
-  if (isGoldHoloBasePrinting(base)) {
+  if (isGoldHoloBasePrinting(base) || getReviewedSunMoonPrintings(card)?.gold) {
     move('holo', 'standard');
     move(namedVariantKey(normaliseNamedPrinting({type:'holo'})), 'standard');
   }
@@ -15490,7 +15507,7 @@ function sharedPricePatch(card,record,id){
     _pricingVersion:TCG_PRICING_VERSION,_sharedPriceRetained:!!record.retained||keepLocal||(!quote&&localAmount!==null),
     _sharedPriceError:!!record.error,_sharedPriceMatched:true,_sharedPriceMissingReason:record.noPriceReason,_priceIdentityPolicyVersion:record.identityPolicyVersion||0,
     baseFinish:record.baseFinish||card.baseFinish,_printingQuotes:record.printingQuotes||[],_printingQuotesVersion:record.printingQuotesVersion||0,
-    _bwPromoPrintings:record.bwPromoPrintings||null};
+    _bwPromoPrintings:record.bwPromoPrintings||null,_reviewedSunMoonPrintings:record.reviewedSunMoonPrintings||null};
   const base=typeof getNamedCardVariantDefinitions==='function'
     ?getNamedCardVariantDefinitions(patch).find(v=>v.key==='standard'):null;
   if(base?.requiresExactBaseQuote){
