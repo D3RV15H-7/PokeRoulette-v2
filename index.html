@@ -6814,6 +6814,24 @@ function getReviewedBwPromoOptions(card) {
     printing, requiresExactBaseQuote: i === 0
   }));
 }
+// In EX Delta Species, the numbered #1–107 booster Reverse bears the set
+// logo. Older data describes it as a stamped Normal/Holo or plain Reverse.
+function getExDeltaSpeciesReverseNumber(card) {
+  const id = String(card?._tcgDexDetailId || card?.id || '').toLowerCase();
+  const set = String(card?.setId || card?.set?.id || card?.artworkTcgDexSetId || card?.artworkPokemonSetId || '').toLowerCase();
+  const shown = String(card?.number || card?.localId || '').split('/')[0].replace(/^#/, '').trim();
+  const idNumber = /^ex11-(\d+)$/.exec(id)?.[1];
+  const n = Number(shown || idNumber);
+  return (idNumber && Number(idNumber) === n || set === 'ex11' && !idNumber) &&
+    /^\d+$/.test(shown || idNumber || '') && n >= 1 && n <= 107 ? n : 0;
+}
+function isExDeltaSpeciesReverseAlias(printing) {
+  if (!printing || printing.size !== 'standard' || printing.foil || printing.subtype) return false;
+  return printing.stamp.length === 1 && printing.stamp[0] === 'set-logo' &&
+    ['normal','holo','reverse'].includes(printing.type) ||
+    printing.type === 'reverse' && !printing.stamp.length;
+}
+
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
   const bw = typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card);
@@ -6852,6 +6870,7 @@ function getNamedCardVariantDefinitions(card) {
     // Keep the base storage key stable to preserve existing collection data.
     return [{key:'standard', label:'Stamp (30th Anniversary)', printing:getMeeAnniversaryBasePrinting()}];
   }
+  const exDeltaReverse = typeof getExDeltaSpeciesReverseNumber === 'function' ? getExDeltaSpeciesReverseNumber(card) : 0;
   const correction = getCardVariantSupplement(card);
   const anniversary = getThirtyCelebrationVariantSupplement(card);
   const expansionEvidence = getExpansionCardPrintingEvidence(card);
@@ -6862,14 +6881,15 @@ function getNamedCardVariantDefinitions(card) {
     evidenceTypes.length && evidenceTypes.every(t => t === 'reverse') ? 'reverse' : null;
   const promoReverse = getSupplementalPromoCard(card)?.finish === 'reverse';
   const finish = correction?.baseFinish || evidenceBase || card.baseFinish || card._namedBaseFinish;
-  const baseType = promoReverse || finish === 'reverse' ? 'reverse' : finish === 'holo' ? 'holo' : 'normal';
+  const baseType = exDeltaReverse ? (exDeltaReverse <= 18 ? 'holo' : 'normal') :
+    promoReverse || finish === 'reverse' ? 'reverse' : finish === 'holo' ? 'holo' : 'normal';
   const raw = card._namedVariantDetails || card._thirtiethPrintings || card.variants_detailed || card.variantsDetailed || [];
   let detailed = (Array.isArray(raw) ? raw : []).filter(shouldKeepNamedPrinting) .map(normaliseNamedPrinting).filter(Boolean);
   detailed = detailed.concat(printingEvidence.map(normaliseNamedPrinting).filter(Boolean));
   const reviewedPrinting=typeof getReviewedPriceRuleV322==='function'?getReviewedPriceRuleV322(card):null;
   if(reviewedPrinting?.baseFinish==='holo')detailed=detailed.map(p=>p.type==='normal'&&!p.foil&&!p.subtype&&!p.stamp.length?{...p,type:'holo'}:p);
   if(!detailed.length) detailed=getAuditedStampedBasePrintings(card).map(normaliseNamedPrinting).filter(Boolean);
-  detailed = detailed.filter(p => !isUnsupportedPlainPrinting(card, p));
+  detailed = detailed.filter(p => !isUnsupportedPlainPrinting(card, p) && !(exDeltaReverse && isExDeltaSpeciesReverseAlias(p)));
   // The original 30C Normal/Reverse placeholders were incorrect. Keep the
   // verified Holo base and separately documented physical exceptions.
   if (anniversary) detailed = detailed.filter(v => v.type === 'holo');
@@ -6914,6 +6934,11 @@ function getNamedCardVariantDefinitions(card) {
   const seen = new Set([namedVariantKey(basePrinting || normaliseNamedPrinting({type:baseType}))]);
   const add = printing => {
     const p = normaliseNamedPrinting(printing);
+    if (exDeltaReverse && isExDeltaSpeciesReverseAlias(p)) {
+      if (!definitions.some(v => v.key === 'reverseHolo')) definitions.push({key:'reverseHolo', label:'Stamped Reverse',
+        printing:normaliseNamedPrinting({type:'reverse',stamp:['set-logo']})});
+      return;
+    }
     if (!p || isUnsupportedPlainPrinting(card, p) || isGenericPromoFinish(p, expansionPromo)) return;
     // Generic Holo rows and copies bearing only the set's intrinsic 30th
     // stamp refer to the same base printing, not additional collectables.
@@ -6927,6 +6952,7 @@ function getNamedCardVariantDefinitions(card) {
     if (!definitions.some(v => v.key === key)) definitions.push({ key, label: namedPrintingLabel(p, baseType) });
   };
   detailed.forEach(add);
+  if (exDeltaReverse) add({type:'reverse',stamp:['set-logo']});
   const legacy = card._namedVariantFlags || {};
   const prices = card.variants?._priceVariantNames || [];
   if (!detailed.length && !anniversary) {
@@ -7021,6 +7047,8 @@ function getAvailableSetCardVariants(card) {
     })())) continue;
     if (definitions.some(v => v.key === key)) continue;
     const printing = decodeNamedVariantKey(key);
+    if (typeof getExDeltaSpeciesReverseNumber === 'function' && getExDeltaSpeciesReverseNumber(card) &&
+        isExDeltaSpeciesReverseAlias(printing)) continue;
     if (printing && basePrinting && namedVariantKey(printing) === namedVariantKey(basePrinting)) continue;
     if (printing && isExcludedCardPrinting(printing)) continue;
     if (isExcludedJumboVariantOption({key, printing})) continue;
@@ -7097,6 +7125,11 @@ function migrateNamedSetCardVariants(card) {
     move(namedVariantKey(normaliseNamedPrinting({type:'holo',foil:'cosmos',
       stamp:['whats-your-favourite']})),
       namedVariantKey(normaliseNamedPrinting({type:'holo',stamp:['whats-your-favourite']})));
+  }
+  if (typeof getExDeltaSpeciesReverseNumber === 'function' && getExDeltaSpeciesReverseNumber(card)) {
+    for (const key of getOwnedSetCardVariants(card)) {
+      if (isExDeltaSpeciesReverseAlias(decodeNamedVariantKey(key))) move(key,'reverseHolo');
+    }
   }
   const base = definitions.find(v => v.key === 'standard')?.printing;
   // The main 2026 set now has a stamped Holo base. Consolidate legacy
@@ -15085,6 +15118,8 @@ function selectedSetPriceKeys(card,aliases=[]){
   for(const stored of memSetCardVariants){const split=String(stored).lastIndexOf('__');if(split<0||!prefixes.has(stored.slice(0,split)))continue;
     let key=stored.slice(split+2);
     if(risingIce){if(isRisingRivalsSolePrintingKey(key))result.add('standard');continue;}
+    if(typeof getExDeltaSpeciesReverseNumber==='function'&&getExDeltaSpeciesReverseNumber(card)&&
+        isExDeltaSpeciesReverseAlias(decodeNamedVariantKey(key)))key='reverseHolo';
     if(key==='holo'&&card.baseFinish==='holo')key='standard';
     if(auditedBaseKey&&key===auditedBaseKey)key='standard';
     const reviewedHolo=typeof getReviewedPriceRuleV322==='function'&&getReviewedPriceRuleV322(card)?.baseFinish==='holo';
@@ -15130,7 +15165,11 @@ function selectedPrintingQuote(card,key){
   }
   const rows=card._printingQuotes||[],plain=p=>!p.foil&&!p.subtype&&!p.stamp?.length&&p.size==='standard';
   let matches=[];
-  if(key==='reverseHolo')matches=rows.filter(r=>r.printing.type==='reverse'&&plain(r.printing));
+  if(key==='reverseHolo'&&typeof getExDeltaSpeciesReverseNumber==='function'&&getExDeltaSpeciesReverseNumber(card)){
+    matches=rows.filter(({printing:p})=>p.type==='reverse'&&p.size==='standard'&&!p.foil&&!p.subtype&&
+      p.stamp?.length===1&&p.stamp[0]==='set-logo');
+  }
+  else if(key==='reverseHolo')matches=rows.filter(r=>r.printing.type==='reverse'&&plain(r.printing));
   else if(key==='holo')matches=rows.filter(r=>r.printing.type==='holo'&&plain(r.printing));
   else if(key==='other')matches=rows.filter(r=>r.printing.type!==card.baseFinish&&r.printing.type!=='reverse');
   else if(key.startsWith('v141:')){try{

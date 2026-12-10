@@ -18,6 +18,7 @@ import {applyRisingRivalsPrices,fetchRisingRivalsPrices,applyRisingRivalsCracked
 import {applySkyridgePrices,fetchSkyridgePrices} from './skyridge-prices.mjs';
 import {applyBwPromoPrices,fetchBwPromoPrices} from './bw-promo-prices.mjs';
 import {applyAquapolisPrices,fetchAquapolisPrices} from './aquapolis-prices.mjs';
+import {applyExDeltaSpeciesPrices,fetchExDeltaSpeciesPrices} from './ex-delta-species-prices.mjs';
 export const PRICING_MODEL_VERSION=324;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const day=timestamp=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London'}).format(new Date(timestamp));
@@ -279,7 +280,7 @@ export function applyExpeditionReversePrices(snapshot,previous,directData,feed,n
  }
 }
 
-export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,baseUrl='https://api.tcgdex.net/v2/en',directData=null,directError=null,trickOrTradeCosmos=null,holidayFallback=null,xyPromoPrices=null,expeditionPrices=null,risingRivalsPrices=null,risingRivalsValueBoxPrices=null,skyridgePrices=null,bwPromoPrices=null,aquapolisPrices=null,workers=4,maxMinutes=240,now=new Date().toISOString(),checkpoint=async()=>{}}={}){
+export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,baseUrl='https://api.tcgdex.net/v2/en',directData=null,directError=null,trickOrTradeCosmos=null,holidayFallback=null,xyPromoPrices=null,expeditionPrices=null,risingRivalsPrices=null,risingRivalsValueBoxPrices=null,skyridgePrices=null,bwPromoPrices=null,aquapolisPrices=null,exDeltaSpeciesPrices=null,workers=4,maxMinutes=240,now=new Date().toISOString(),checkpoint=async()=>{}}={}){
  const start=Date.now(),deadline=start+maxMinutes*60000;
  const get=url=>fetchJson(url,{fetchImpl,retries:4});
  const [sets,catalogue]=await Promise.all([get(baseUrl+'/sets'),get(baseUrl+'/cards')]);
@@ -384,6 +385,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  applySkyridgePrices(snapshot,previous,directData,skyridgePrices,now);
  applyBwPromoPrices(snapshot,previous,bwPromoPrices,now);
  applyAquapolisPrices(snapshot,previous,directData,aquapolisPrices,now);
+ applyExDeltaSpeciesPrices(snapshot,previous,directData,exDeltaSpeciesPrices,now);
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;
@@ -432,12 +434,12 @@ export async function main(){
    if(map?.schemaVersion!==1 || !map.mappings)throw new Error('Invalid development map');
    directData.developmentMapping=map;
   }
-  const [trickOrTradeCosmos,holidayFallback,xyPromoPrices,expeditionPrices,risingRivalsPrices,risingRivalsValueBoxPrices,skyridgePrices,bwPromoPrices,aquapolisPrices]=await Promise.all([
+  const [trickOrTradeCosmos,holidayFallback,xyPromoPrices,expeditionPrices,risingRivalsPrices,risingRivalsValueBoxPrices,skyridgePrices,bwPromoPrices,aquapolisPrices,exDeltaSpeciesPrices]=await Promise.all([
    manifest.supplemental?.some(s=>s.id==='tot24')?fetchTrickOrTradeCosmos():null,
    manifest.supplemental?.some(s=>/^hc2[2-5]$/.test(s.id))?fetchHolidayCalendarFallback():null,
-   fetchXyPromoPrices(),fetchExpeditionPrices(),fetchRisingRivalsPrices(),fetchRisingRivalsValueBoxPrices(),fetchSkyridgePrices(),fetchBwPromoPrices(),fetchAquapolisPrices()
+   fetchXyPromoPrices(),fetchExpeditionPrices(),fetchRisingRivalsPrices(),fetchRisingRivalsValueBoxPrices(),fetchSkyridgePrices(),fetchBwPromoPrices(),fetchAquapolisPrices(),fetchExDeltaSpeciesPrices()
   ]);
-  snapshot=await buildSnapshot({previous,manifest,directData,directError,trickOrTradeCosmos,holidayFallback,xyPromoPrices,expeditionPrices,risingRivalsPrices,risingRivalsValueBoxPrices,skyridgePrices,bwPromoPrices,aquapolisPrices,workers:4,maxMinutes:240,checkpoint:async s=>{
+  snapshot=await buildSnapshot({previous,manifest,directData,directError,trickOrTradeCosmos,holidayFallback,xyPromoPrices,expeditionPrices,risingRivalsPrices,risingRivalsValueBoxPrices,skyridgePrices,bwPromoPrices,aquapolisPrices,exDeltaSpeciesPrices,workers:4,maxMinutes:240,checkpoint:async s=>{
    await atomicJson(checkpointPath,s);
    if(s.diagnostics)await atomicJson(resolve('diagnostics/price-report.json'),{schemaVersion:1,generatedAt:s.generatedAt,summary:s.summary,...s.diagnostics});
   }});
