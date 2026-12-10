@@ -6847,18 +6847,22 @@ function isExDeltaSpeciesReverseAlias(printing) {
     printing.type === 'reverse' && !printing.stamp.length;
 }
 
-// The three reviewed event premiums are for independent non-holo cards.
+// Reviewed event stamps are independent non-holo printings, whether priced or not.
 function getExDeltaEventStamp(card, number) {
   if (number === 49 && ['metang','metang δ','metang delta','metang δ delta species'].includes(normalizePokemonCardName(card.name))) return 'pre-release';
-  if (card.name === 'Ditto') return number === 61 ? 'origins' : number === 64 ? 'games-expo' : '';
+  if (card.name === 'Ditto') return number === 61 ? 'origins' : number === 63 ? 'comic-con' : number === 64 ? 'games-expo' : '';
   return '';
 }
+function isLegacyExDeltaEventPrinting(printing,stamp) {
+  return ['pre-release','comic-con'].includes(stamp) && printing?.type === 'holo' &&
+    printing.size === 'standard' && !printing.foil && !printing.subtype &&
+    printing.stamp.length === 1 && printing.stamp[0] === stamp;
+}
 function getLegacyExDeltaEventKey(card,key) {
-  if (!key?.startsWith('v141:') || getExDeltaSpeciesReverseNumber(card) !== 49 ||
-      getExDeltaEventStamp(card,49) !== 'pre-release') return '';
-  const p = decodeNamedVariantKey(key);
-  return p?.type==='holo'&&p.size==='standard'&&!p.foil&&!p.subtype&&p.stamp.join()==='pre-release'
-    ? namedVariantKey(normaliseNamedPrinting({type:'normal',stamp:['pre-release']})) : '';
+  if (!key?.startsWith('v141:')) return '';
+  const stamp = getExDeltaEventStamp(card,getExDeltaSpeciesReverseNumber(card));
+  return isLegacyExDeltaEventPrinting(decodeNamedVariantKey(key),stamp)
+    ? namedVariantKey(normaliseNamedPrinting({type:'normal',stamp:[stamp]})) : '';
 }
 
 function getNamedCardVariantDefinitions(card) {
@@ -6961,12 +6965,10 @@ function getNamedCardVariantDefinitions(card) {
     printing:anniversaryBasePrinting || basePrinting || null,
     requiresExactBaseQuote:!!soleStampedBase && basePrinting === soleStampedBase && !expansionPromo && !anniversary }];
   const seen = new Set([namedVariantKey(basePrinting || normaliseNamedPrinting({type:baseType}))]);
+  const exDeltaEvent = typeof getExDeltaEventStamp === 'function' && getExDeltaEventStamp(card,exDeltaReverse);
   const add = printing => {
     let p = normaliseNamedPrinting(printing);
-    if (typeof getExDeltaEventStamp === 'function' && exDeltaReverse === 49 &&
-        getExDeltaEventStamp(card,49) === 'pre-release' && p?.type === 'holo' &&
-        p.size === 'standard' && !p.foil && !p.subtype && p.stamp.join() === 'pre-release')
-      p = {...p,type:'normal'};
+    if (exDeltaEvent && isLegacyExDeltaEventPrinting(p,exDeltaEvent)) p = {...p,type:'normal'};
     if (exDeltaReverse && isExDeltaSpeciesReverseAlias(p)) {
       if (!definitions.some(v => v.key === 'reverseHolo')) definitions.push({key:'reverseHolo', label:'Stamped Reverse',
         printing:normaliseNamedPrinting({type:'reverse',stamp:['set-logo']})});
@@ -6982,11 +6984,12 @@ function getNamedCardVariantDefinitions(card) {
     if (seen.has(identity)) return;
     seen.add(identity);
     const key = p.type === 'reverse' && simple(p) && baseType !== 'reverse' ? 'reverseHolo' : identity;
-    if (!definitions.some(v => v.key === key)) definitions.push({ key, label: namedPrintingLabel(p, baseType) });
+    const label = exDeltaEvent === 'comic-con' && p.type === 'normal' && p.stamp.join() === 'comic-con'
+      ? 'Stamp (Comic-Con)' : namedPrintingLabel(p, baseType);
+    if (!definitions.some(v => v.key === key)) definitions.push({ key, label });
   };
   detailed.forEach(add);
   if (exDeltaReverse) add({type:'reverse',stamp:['set-logo']});
-  const exDeltaEvent = typeof getExDeltaEventStamp === 'function' && getExDeltaEventStamp(card,exDeltaReverse);
   if (exDeltaEvent) add({type:'normal',stamp:[exDeltaEvent]});
   const legacy = card._namedVariantFlags || {};
   const prices = card.variants?._priceVariantNames || [];
