@@ -4829,6 +4829,7 @@ body.has-active #wheelWrap {
     gap:8px; justify-content:center; align-items:center; min-height:0!important; height:auto; max-height:120px; margin:0; overflow-y:auto; }
   .landscape-zoom-details #tcgZoomTitle { position:static!important; width:100%; min-height:0!important;
     font-size:clamp(17px,2.7vw,26px)!important; white-space:normal!important; margin:0!important; }
+  .landscape-zoom-details .tcg-identity-name { display:block; white-space:normal!important; overflow-wrap:anywhere; }
   .landscape-zoom-details .tcg-zoom-set-link-row { position:static!important; width:100%; height:auto!important; min-height:32px!important; flex-shrink:0; }
   .landscape-zoom-details .tcg-zoom-meta { font-size:13px!important; }
   .landscape-zoom-details .tcg-zoom-meta-label { white-space:normal!important; text-align:center; }
@@ -13690,7 +13691,7 @@ function renderCurrentSetCards() {
 
       <div class="tcg-set-card-name"></div>
     `;
-    renderCardName(item.querySelector('.tcg-set-card-name'), card.name);
+    renderCardName(item.querySelector('.tcg-set-card-name'), getCardDisplayTitle(card));
     const setCardImg = item.querySelector('.tcg-set-card-image-wrap img');
     const checkCircle = item.querySelector('.tcg-set-owned-check');
     paintSetCardOwnershipIndicator(item, card);
@@ -16866,6 +16867,70 @@ async function openDexCardsModal(p, bypassCache = false) {
 function formatCardDisplayName(name) {
   return String(name ?? '').replace(/[ \t]*[-\u2010-\u2015\u2212][ \t]*(EX|GX)(?=\s*$)/i, ' $1');
 }
+// Exact English printings whose provider title omits LV.X. Reference:
+// Pokémon TCG card scans and Level-Up subtype, matched by set, number and name.
+// Keep the correction in display only: card identity, prices and ticks use raw data.
+const CARD_PRINTED_TITLE_OVERRIDES = Object.freeze({
+  "dp1-120": ["Empoleon", "Empoleon LV.X"],
+  "dp1-121": ["Infernape", "Infernape LV.X"],
+  "dp1-122": ["Torterra", "Torterra LV.X"],
+  "dp2-121": ["Electivire", "Electivire LV.X"],
+  "dp2-122": ["Lucario", "Lucario LV.X"],
+  "dp2-123": ["Magmortar", "Magmortar LV.X"],
+  "dp3-131": ["Gardevoir", "Gardevoir LV.X"],
+  "dp3-132": ["Honchkrow", "Honchkrow LV.X"],
+  "dp4-103": ["Cresselia", "Cresselia LV.X"],
+  "dp4-104": ["Darkrai", "Darkrai LV.X"],
+  "dp4-105": ["Dialga", "Dialga LV.X"],
+  "dp4-106": ["Palkia", "Palkia LV.X"],
+  "dp5-100": ["Porygon-Z", "Porygon-Z LV.X"],
+  "dp5-97": ["Garchomp", "Garchomp LV.X"],
+  "dp5-98": ["Glaceon", "Glaceon LV.X"],
+  "dp5-99": ["Leafeon", "Leafeon LV.X"],
+  "dp6-140": ["Azelf", "Azelf LV.X"],
+  "dp6-141": ["Gliscor", "Gliscor LV.X"],
+  "dp6-142": ["Magnezone", "Magnezone LV.X"],
+  "dp6-143": ["Mesprit", "Mesprit LV.X"],
+  "dp6-144": ["Mewtwo", "Mewtwo LV.X"],
+  "dp6-145": ["Rhyperior", "Rhyperior LV.X"],
+  "dp6-146": ["Uxie", "Uxie LV.X"],
+  "dp7-100": ["Regigigas", "Regigigas LV.X"],
+  "dp7-96": ["Dusknoir", "Dusknoir LV.X"],
+  "dp7-97": ["Heatran", "Heatran LV.X"],
+  "dp7-98": ["Machamp", "Machamp LV.X"],
+  "dp7-99": ["Raichu", "Raichu LV.X"],
+  "dpp-dp09": ["Torterra", "Torterra LV.X"],
+  "dpp-dp10": ["Infernape", "Infernape LV.X"],
+  "dpp-dp11": ["Empoleon", "Empoleon LV.X"],
+  "dpp-dp12": ["Lucario", "Lucario LV.X"],
+  "dpp-dp17": ["Dialga", "Dialga LV.X"],
+  "dpp-dp18": ["Palkia", "Palkia LV.X"],
+  "dpp-dp19": ["Darkrai", "Darkrai LV.X"],
+  "dpp-dp28": ["Mewtwo", "Mewtwo LV.X"],
+  "dpp-dp29": ["Rhyperior", "Rhyperior LV.X"],
+  "dpp-dp30": ["Regigigas", "Regigigas LV.X"],
+  "dpp-dp31": ["Heatran", "Heatran LV.X"],
+  "dpp-dp37": ["Dialga", "Dialga LV.X"],
+  "dpp-dp38": ["Giratina", "Giratina LV.X"],
+  "dpp-dp39": ["Shaymin", "Shaymin LV.X"],
+  "dpp-dp45": ["Charizard G", "Charizard G LV.X"],
+  "dpp-dp46": ["Garchomp C", "Garchomp C LV.X"],
+  "dpp-dp47": ["Rayquaza C", "Rayquaza C LV.X"],
+  "dpp-dp53": ["Arceus", "Arceus LV.X"],
+  "dpp-dp56": ["Arceus", "Arceus LV.X"],
+  "swshp-swsh135": ["Zacian", "Zacian LV.X"],
+});
+function getCardDisplayTitle(card) {
+  const name = String(card?.name ?? '').trim();
+  const number = String(card?.number ?? card?.localId ?? '').split('/')[0].trim()
+    .replace(/^#\s*/, '').replace(/^0+(?=\d)/, '').toLowerCase();
+  const setId = String(card?.set?.id || card?.setId || '').toLowerCase();
+  const id = String(card?.id || '').toLowerCase();
+  const correction = number && (
+    (id.endsWith('-' + number) && CARD_PRINTED_TITLE_OVERRIDES[id]) ||
+    CARD_PRINTED_TITLE_OVERRIDES[setId + '-' + number]);
+  return formatCardDisplayName(correction?.[0] === name ? correction[1] : name);
+}
 function renderCardName(element, name) {
   if (!element) return;
   const text = formatCardDisplayName(name);
@@ -17029,13 +17094,6 @@ function cardRarityDisplay(card) {
   if (/^rare(?:\s+(?:holo|secret|ultra|rainbow|shiny))?$/.test(key))
     return {symbol:'★',label:original,kind:key.includes('holo')?'silver':'black'};
   return null;
-}
-function cardNameMechanic(name) {
-  const text=String(name||'').trim();
-  // Match terminal names only. Both "Banette-GX" and "Tatsugiri ex" qualify.
-  const match=/^(.*?)(?:\s+|[-\u2010-\u2015\u2212])((?:V-?UNION)|VMAX|VSTAR|BREAK|GX|EX|ex|V)$/i.exec(text);
-  if(!match || !match[1]) return {main:text,suffix:''};
-  return {main:match[1],suffix:match[2]};
 }
 // Print-specific overrides can be added here after verification against a scan.
 // Key format: exact provider set ID + card number, lowercased.
@@ -17220,11 +17278,8 @@ function renderZoomCardMeta(container,card){
 }
 function renderZoomCardIdentity(container,card) {
   if(!container)return;
-  // ex/EX is part of the printed name. Restore it for all previews without
-  // changing provider names, pricing identities or saved collection keys.
-  const name=String(card?.name||'');
-  const mechanic=cardNameMechanic(name);
-  const displayName=/^ex$/i.test(mechanic.suffix) ? formatCardDisplayName(name) : mechanic.main;
+  // The preview title is the complete printed card name, not just its species.
+  const displayName=getCardDisplayTitle(card);
   const middle=document.createElement('span');
   middle.className='tcg-identity-name';
   renderCardName(middle,displayName);
@@ -17260,8 +17315,8 @@ function renderDexCardsGrid(cardsList) {
     const dexCardImg = cell.querySelector('.tcg-card-thumb');
     setTcgImageFallbacks(dexCardImg, card);
     assignTcgArtworkSource(dexCardImg, card.smallImg);
-    renderCardName(cell.querySelector('.dex-cell-name'), card.name);
-    const displayName = formatCardDisplayName(card.name);
+    renderCardName(cell.querySelector('.dex-cell-name'), getCardDisplayTitle(card));
+    const displayName = getCardDisplayTitle(card);
     cell.querySelector('.dex-cell-name').title = displayName;
     cell.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${getCardDisplayNumber(card)}`);
     const checkCircle = cell.querySelector('.card-check-circle');
@@ -18202,8 +18257,8 @@ function renderTcgCards(cards) {
       stripCardImg.loading = index < 3 ? 'eager' : 'lazy';
       stripCardImg.fetchPriority = index < 3 ? 'high' : 'auto';
       assignTcgArtworkSource(stripCardImg, card.resolvedSmallImg || card.smallImg);
-      renderCardName(node.querySelector('.tcg-card-name'), card.name);
-      const displayName = formatCardDisplayName(card.name);
+      renderCardName(node.querySelector('.tcg-card-name'), getCardDisplayTitle(card));
+      const displayName = getCardDisplayTitle(card);
       node.querySelector('.tcg-card-name').title = displayName;
       node.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${getCardDisplayNumber(card)}`);
       const checkCircle = node.querySelector('.card-check-circle');
