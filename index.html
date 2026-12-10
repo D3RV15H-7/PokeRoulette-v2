@@ -7237,10 +7237,12 @@ function paintSetCardOwnershipIndicator(node, card) {
   // Treat each owned printing as its own segment, not just each distinct colour.
   // For example Standard + Energy Reverse + Poke Ball Reverse = 1/3 green,
   // 1/3 yellow, 1/3 yellow, with a visible divider between both yellows.
+  const rank = {base:0, reverse:1, alternative:2};
   const ownedKeys = new Set(getOwnedSetCardVariants(card));
   const selected = getAvailableSetCardVariants(card)
     .filter(option => ownedKeys.has(option.key))
-    .map(option => ({label: option.label, category: getSetVariantCategory(card, option.key, option.label)}));
+    .map(option => ({label: option.label, category: getSetVariantCategory(card, option.key, option.label)}))
+    .sort((a,b) => rank[a.category] - rank[b.category]);
   node.classList.toggle('card-owned', Boolean(kind));
   const check = node.querySelector('.tcg-set-owned-check');
   if (!check) return;
@@ -7249,27 +7251,16 @@ function paintSetCardOwnershipIndicator(node, card) {
   else delete check.dataset.variantKind;
   const colours = {base:'var(--green)', reverse:'var(--gold)', alternative:'#38bdf8'};
   if (selected.length > 1) {
-    // Draw complete vector wedges with straight, anti-aliased separators.
-    // Conic-gradient gaps used to produce jagged edges at 24px on iOS.
+    // SVG bands make reading order unambiguous and keep thin dividers
+    // between distinct printings even when they share the same colour.
     const count = selected.length;
-    const angle = 2 * Math.PI / count;
-    const point = (radians) => [
-      (50 + 50 * Math.cos(radians)).toFixed(4),
-      (50 + 50 * Math.sin(radians)).toFixed(4)
-    ];
-    const paths = selected.map(({category}, index) => {
-      const start = -Math.PI / 2 + index * angle;
-      const end = start + angle;
-      const [sx, sy] = point(start);
-      const [ex, ey] = point(end);
-      const fill = category === 'base' ? '#10b981' : category === 'reverse' ? '#facc15' : '#38bdf8';
-      return `<path d="M50 50 L${sx} ${sy} A50 50 0 ${angle > Math.PI ? 1 : 0} 1 ${ex} ${ey} Z" fill="${fill}"/>`;
-    });
-    const lines = selected.map((_, index) => {
-      const [x, y] = point(-Math.PI / 2 + index * angle);
-      return `<path d="M50 50 L${x} ${y}"/>`;
-    });
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g>${paths.join('')}</g><g fill="none" stroke="#172238" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round">${lines.join('')}</g></svg>`;
+    const xAt = index => (100 * index / count).toFixed(4);
+    const fills = {base:'#10b981', reverse:'#facc15', alternative:'#38bdf8'};
+    const bands = selected.map(({category}, index) =>
+      `<rect x="${xAt(index)}" width="${(100 / count + 0.0001).toFixed(4)}" height="100" fill="${fills[category]}"/>`);
+    const dividers = selected.slice(1).map((_,index) =>
+      `<path d="M${xAt(index + 1)} 0v100"/>`);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><clipPath id="badge"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#badge)">${bands.join('')}<g fill="none" stroke="#172238" stroke-width="2.6">${dividers.join('')}</g></g></svg>`;
     check.style.setProperty('--owned-variant-background', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
   } else if (selected.length === 1) {
     check.style.setProperty('--owned-variant-background', colours[selected[0].category]);
