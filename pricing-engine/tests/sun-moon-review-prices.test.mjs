@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from '../scripts/sun-moon-review-rows.mjs';
+import {COSMIC_ECLIPSE_ROWS} from '../scripts/cosmic-eclipse-review-rows.mjs';
 import {applySunMoonReviewPrices} from '../scripts/sun-moon-review-prices.mjs';
 
 const now='2026-12-10T20:30:00Z',updated='2026-12-10T01:30:00Z';
 const plain=(type,stamp=[])=>({type,foil:'',subtype:'',size:'standard',stamp});
 function fixture(){
  const snapshot={cards:{}},direct={updated,catalogue:new Map(),guide:new Map()},feeds={};
- for(const [sid,rows,group,exp,ids] of [['sm1',SM_BASE_ROWS,1863,1745,[17,162,163,168]],['sm5',ULTRA_PRISM_ROWS,2178,2065,[67,129,168,170]]]){
+ for(const [sid,rows,group,exp,ids] of [['sm1',SM_BASE_ROWS,1863,1745,[17,162,163,168]],['sm5',ULTRA_PRISM_ROWS,2178,2065,[67,129,168,170]],['sm12',COSMIC_ECLIPSE_ROWS,2534,2644,[29,195,196,197,200,230,232,266]]]){
   const f=feeds[sid]={updated,products:[],prices:[]};
   for(const n of ids){
    const [name,cmid,cmt,tid,tt,num,type,rev,base]=rows[n];
@@ -59,6 +60,37 @@ test('rejects wrong exact number and unnumbered art ID; retains fresh verified r
  assert.deepEqual(rev(f,id).quote,rev(first,id).quote);
  assert.equal(rev(f,id).retained,true);assert.equal(get(f,'sm1-168').quote.updated,updated);
 });
+test('Cosmic Eclipse keeps exact standard, reverse, character art, full-art and secret identities separate',()=>{
+ const f=fixture();
+ const alt={setId:'sm12',number:'237',name:'Torkoal',quote:{amount:10,productId:398524},printingQuotes:[]};
+ f.snapshot.cards['sm12-237']=alt;
+ const existing={printing:plain('reverse'),quote:{amount:2,currency:'EUR',productId:408584,fieldSuffix:'-holo'}};
+ f.snapshot.cards['sm12-195'].printingQuotes.push(existing);
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ assert.equal(alt.quote.productId,398524);
+ assert.equal(get(f,'sm12-237').reviewedSunMoonPrintings.holoOnly,true);
+ assert.equal(get(f,'sm12-29').quote.productId,407794);
+ assert.equal(rev(f,'sm12-29').quote.fieldSuffix,'-holo');
+ assert.equal(rev(f,'sm12-195'),existing);
+ for(const id of ['230','232','266']){
+  assert.equal(get(f,'sm12-'+id).baseFinish,'holo');
+  assert.equal(rev(f,'sm12-'+id),undefined);
+ }
+ assert.equal(get(f,'sm12-266').reviewedSunMoonPrintings.gold,true);
+ assert.notEqual(get(f,'sm12-196').quote.productId,get(f,'sm12-230').quote.productId);
+ assert.notEqual(get(f,'sm12-195').quote.productId,get(f,'sm12-266').quote.productId);
+ assert.equal(Object.values(COSMIC_ECLIPSE_ROWS).filter(r=>r[7]).length,193);
+});
+test('Cosmic Eclipse falls back to the verified numbered TCGplayer product and exact finish',()=>{
+ const f=fixture(),id='sm12-29';
+ f.direct.catalogue.get(407794).idExpansion=22;
+ f.feeds.sm12.prices.push({productId:201206,subTypeName:'Foil',marketPrice:200});
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ assert.equal(get(f,id).quote.productId,201206);
+ assert.equal(get(f,id).quote.finishBucket,'Normal');
+ assert.equal(rev(f,id).quote.finishBucket,'Reverse Holofoil');
+ assert.equal(rev(f,id).quote.amount,12);
+});
 test('frontend uses reviewed booster identity only for a matching set and number',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
  const a=html.indexOf('function getReviewedSunMoonPrintings('),b=html.indexOf('function getNamedCardVariantDefinitions(',a);
@@ -69,4 +101,5 @@ test('frontend uses reviewed booster identity only for a matching set and number
  assert.equal(c.getReviewedSunMoonPrintings(card),review);
  assert.equal(c.getReviewedSunMoonPrintings({...card,number:'129'}),null);
  assert.equal(c.getReviewedSunMoonPrintings({...card,_tcgDexDetailId:'sm6-168'}),null);
+ assert.equal(c.getReviewedSunMoonPrintings({_tcgDexDetailId:'sm12-266',number:'266/236',_reviewedSunMoonPrintings:review}),review);
 });

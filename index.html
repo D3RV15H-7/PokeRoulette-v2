@@ -6840,7 +6840,7 @@ function getLegacyExDeltaEventKey(card,key) {
 
 // Published scope: exact cards only, never set-family or Energy-name fallback.
 function getReviewedSunMoonPrintings(card) {
-  const identity = /^sm[15]-(\d+)$/.exec(String(card?._tcgDexDetailId || ''));
+  const identity = /^sm(?:1|5|12)-(\d+)$/.exec(String(card?._tcgDexDetailId || ''));
   const n = String(card?.number || card?.localId || '').split('/')[0].replace(/^#?0*(?=\d)/,'');
   const review = card?._reviewedSunMoonPrintings;
   return identity && identity[1] === n && ['normal','holo'].includes(review?.base) &&

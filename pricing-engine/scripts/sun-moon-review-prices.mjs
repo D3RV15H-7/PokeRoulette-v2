@@ -1,8 +1,9 @@
 import {fetchRisingRivalsPrices as fetchPokemonGroupPrices} from './rising-rivals-prices.mjs';
 import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from './sun-moon-review-rows.mjs';
+import {COSMIC_ECLIPSE_ROWS} from './cosmic-eclipse-review-rows.mjs';
 
-const sets={sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS]};
-const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171']);
+const sets={sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
+const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171','sm12-266']);
 const cmVia='Cardmarket daily extract', tcgVia='verified Sun & Moon printing via TCGCSV';
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const fresh=(date,now)=>{const age=Date.parse(now)-Date.parse(date);return age>=-3600000&&age<=7*86400000;};
@@ -85,7 +86,7 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
     if(r.quote||!rows.some(x=>plain(x.printing,'reverse')))setRow('reverse',r.quote,r.retained);
    }
    snapshot.cards[id]={...card,...baseUpdate,printingQuotes:newRows,printingQuotesVersion:252,
-    reviewedSunMoonPrintings:{base:baseType,reverse,holoOnly:repairBase&&baseType==='holo'&&!reverse,gold:gold.has(id)}};
+    reviewedSunMoonPrintings:{base:baseType,reverse,holoOnly:(repairBase||sid==='sm12')&&baseType==='holo'&&!reverse,gold:gold.has(id)}};
   }
  }
 }
