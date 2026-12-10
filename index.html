@@ -2626,18 +2626,16 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  border-left: 1px solid rgba(16, 185, 129, 0.35);
-  padding-left: 0.35rem;
 }
 .zoom-ebay-mark > span:nth-child(1) { color: #ff6666; }
 .zoom-ebay-mark > span:nth-child(2) { color: #74a9ff; }
 .zoom-ebay-mark > span:nth-child(3) { color: #ffce4b; }
 .zoom-ebay-mark > span:nth-child(4) { color: #76d45a; }
 .zoom-ebay-mark svg {
-  width: 10px;
-  height: 10px;
-  margin-left: 0.2rem;
-  color: var(--green);
+  width: 12px;
+  height: 12px;
+  margin-left: 0.25rem;
+  color: currentColor;
 }
 /* Keep three price rows visible without changing the artwork size between cards. */
 #zoomVariantArea { width: 100%; min-width: 0; display: grid; justify-items: center; }
@@ -2649,21 +2647,19 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
 #zoomVariantEbayLinks {
   grid-column: 2; grid-row: 1;
   width: 100%; min-width: 0; height: 42px;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; justify-content: safe center;
+  gap: 5px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
 }
+#zoomVariantEbayLinks::-webkit-scrollbar { display: none; }
 #zoomVariantEbayLinks[hidden] { display: none; }
 .zoom-variant-ebay {
-  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-  height: 36px; max-width: 100%; box-sizing: border-box; padding: 2px 8px;
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 48px;
+  height: 40px; box-sizing: border-box; padding: 0 4px;
   color: var(--variant-colour, var(--green));
   border: 1px solid rgba(148,163,184,.38); border-radius: 8px;
   font-size: .69rem; font-weight: 800; line-height: 1.1;
   text-decoration: none; touch-action: manipulation;
 }
-.zoom-variant-ebay .zoom-ebay-version-label {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.zoom-variant-ebay .zoom-ebay-mark { flex-shrink: 0; padding: 0; border: 0; font-size: .66rem; }
 .zoom-variant-ebay:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .zoom-variant-ebay:active { background: rgba(148,163,184,.18); }
 /*v101: store each PNG once and reuse it in the dock and page heading.*/
@@ -5390,7 +5386,7 @@ body.has-active #wheelWrap {
       <div class="tcg-zoom-variants" id="tcgZoomVariants"></div>
     </div>
     <div class="tcg-zoom-bottom-controls">
-      <nav id="zoomVariantEbayLinks" aria-label="eBay search for the main printing" hidden></nav>
+      <nav id="zoomVariantEbayLinks" aria-label="eBay searches by card version" hidden></nav>
       <button type="button" id="zoomAutoplayBtn" class="zoom-autoplay-btn" aria-label="Play card slideshow" aria-pressed="false" title="Play card slideshow" onclick="toggleZoomAutoplay(event)"><svg class="zoom-autoplay-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="zoom-autoplay-track" cx="18" cy="18" r="16"/><circle id="zoomAutoplayProgress" cx="18" cy="18" r="16" pathLength="100"/></svg><span id="zoomAutoplayIcon" aria-hidden="true">▶</span></button>
     </div>
   </div>
@@ -17058,7 +17054,7 @@ function cardRarityDisplay(card) {
 function cardNameMechanic(name) {
   const text=String(name||'').trim();
   // Match terminal names only. Both "Banette-GX" and "Tatsugiri ex" qualify.
-  const match=/^(.*?)(?:\s+|[-–])((?:V-?UNION)|VMAX|VSTAR|BREAK|GX|EX|ex|V)$/i.exec(text);
+  const match=/^(.*?)(?:\s+|[-\u2010-\u2015\u2212])((?:V-?UNION)|VMAX|VSTAR|BREAK|GX|EX|ex|V)$/i.exec(text);
   if(!match || !match[1]) return {main:text,suffix:''};
   return {main:match[1],suffix:match[2]};
 }
@@ -17245,10 +17241,11 @@ function renderZoomCardMeta(container,card){
 }
 function renderZoomCardIdentity(container,card) {
   if(!container)return;
-  // Display only the Pokémon name in the enlarged card viewer. Keep the
-  // original printing name intact for pricing, search and collection identity.
+  // ex/EX is part of the printed name. Restore it for all previews without
+  // changing provider names, pricing identities or saved collection keys.
   const name=String(card?.name||'');
-  const displayName=cardNameMechanic(name).main;
+  const mechanic=cardNameMechanic(name);
+  const displayName=/^ex$/i.test(mechanic.suffix) ? formatCardDisplayName(name) : mechanic.main;
   const middle=document.createElement('span');
   middle.className='tcg-identity-name';
   renderCardName(middle,displayName);
@@ -18794,49 +18791,92 @@ function openTcgZoom(index, fromModal = false, source = null) {
   requestAnimationFrame(()=>requestAnimationFrame(()=>animateZoomPanel(true,zoomCardMotion.rect)));
 }
 
-function getCardEbaySearchUrl(card) {
+function getCardEbaySearchUrl(card, qualifiers = []) {
   const name = String(card?.name || '').trim();
   if (!name) return '';
   const setName = String(card.setName || card.set?.name || '').trim();
   const number = getCardDisplayNumber(card);
-  const query = [name, setName, number !== '?' ? `#${number}` : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const query = [name, setName, number !== '?' ? `#${number}` : '', ...qualifiers].filter(Boolean).join(' ').replace(/\s+/g, ' ');
   const url = new URL('https://www.ebay.co.uk/sch/i.html');
   url.searchParams.set('_nkw', query);
   return url.href;
 }
-function getZoomVariantEbayMarkup(card,option) {
-  const url = getCardEbaySearchUrl(card);
+// Use concrete distinguishing keywords, not the full UI label (which may
+// contain explanatory text such as "Stamp (Expansion Card)").
+function getEbayPrintingTerms(option) {
+  const p = option.printing || decodeNamedVariantKey(option.key);
+  const label = String(option.label || '');
+  const terms = [];
+  if (p?.type === 'reverse' || option.key === 'reverseHolo' || /\breverse\b/i.test(label)) terms.push('reverse');
+  else if (/\bnon[ -]?holo\b/i.test(label) || (option.key !== 'standard' && p?.type === 'normal' && !p.stamp?.length))
+    terms.push('("non holo","non-holo",nonholo)');
+  else if (option.key !== 'standard' && !p?.stamp?.length && !p?.foil && !p?.subtype && (p?.type === 'holo' || /\bholo\b/i.test(label))) terms.push('holo');
+  for (const variant of [p?.foil, p?.subtype, ...(p?.stamp || []).filter(stamp => stamp !== 'set-logo')]) {
+    if (variant) terms.push(variantDisplayName(variant).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g,' ').trim().toLowerCase());
+  }
+  return [...new Set(terms.filter(Boolean))];
+}
+function getZoomVariantEbayMarkup(card, option, terms, kind) {
+  const url = getCardEbaySearchUrl(card, terms);
   if (!url) return '';
   const mark = '<span class="zoom-ebay-mark" aria-hidden="true"><span>e</span><span>B</span><span>a</span><span>y</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7 9M6 3H3v10h10v-3"/></svg></span>';
-  const description = escapeSetVariantHtml('Search eBay for ' + card.name + ' (opens in a new tab)');
+  const description = escapeSetVariantHtml('Search eBay for ' + card.name + ' (' + option.label + ', opens in a new tab)');
   return '<a class="zoom-variant-ebay" data-ebay-variant="' + escapeSetVariantHtml(option.key) +
-    '" data-variant-kind="' + getSetVariantCategory(card,option.key,option.label) +
-    '" href="' + escapeSetVariantHtml(url) + '" target="_blank" rel="noopener noreferrer" title="' + description +
-    '" aria-label="' + description + '"><span class="zoom-ebay-version-label">' +
-    escapeSetVariantHtml(option.label) + ':</span>' + mark + '</a>';
+    '" data-variant-kind="' + kind + '" href="' + escapeSetVariantHtml(url) +
+    '" target="_blank" rel="noopener noreferrer" title="' + description +
+    '" aria-label="' + description + '">' + mark + '</a>';
 }
-function getZoomMainEbayMarkup(card, options) {
+function getZoomEbayLinksMarkup(card, options) {
   if (card?._sharedPriceMissingReason === 'unreleased_english_promo') return '';
-  const base = options.find(option => option.key === 'standard') ||
-    options.find(option => option.key !== 'other');
-  return base ? getZoomVariantEbayMarkup(card,base) : '';
+  // "other" is a legacy ownership placeholder, not a searchable printing.
+  const printings = options.filter(option => option.key !== 'other');
+  const base = printings.find(option => option.key === 'standard') || printings[0];
+  if (!base) return '';
+  if (printings.length === 1) return getZoomVariantEbayMarkup(card, base, [], 'base');
+  const termsByOption = new Map(printings.map(option => [option, getEbayPrintingTerms(option)]));
+  // The green search stays broad unless a sibling provides a specific
+  // differentiator. For example a plain card excludes only its known Reverse.
+  // eBay searches are still listing-keyword matches, not verified SKU results.
+  const baseTerms = termsByOption.get(base);
+  const exclusions = new Set();
+  for (const option of printings) {
+    if (option === base) continue;
+    for (const term of termsByOption.get(option)) {
+      if (baseTerms.includes(term)) continue;
+      if (term.startsWith('(')) { exclusions.add('-"non holo"'); exclusions.add('-nonholo'); }
+      else exclusions.add(term.includes(' ') ? '-"' + term + '"' : '-' + term);
+    }
+  }
+  return [base, ...printings.filter(option => option !== base)].map(option => {
+    const terms = option === base ? [...baseTerms, ...exclusions] : termsByOption.get(option);
+    return getZoomVariantEbayMarkup(card, option, terms, option === base ? 'base' :
+      getSetVariantCategory(card, option.key, option.label));
+  }).join('');
 }
-function renderZoomMainEbayLink(card, options) {
+function renderZoomEbayLinks(card, options) {
   const footer = document.getElementById('zoomVariantEbayLinks');
   if (!footer) return;
-  const focused = footer.contains(document.activeElement);
-  const markup = getZoomMainEbayMarkup(card, options);
+  const focused = footer.contains(document.activeElement) ? document.activeElement : null;
+  const key = focused?.dataset.ebayVariant;
+  const scrollLeft = footer.scrollLeft;
+  const markup = getZoomEbayLinksMarkup(card, options);
+  if (footer._ebayMarkup === markup) return;
+  footer._ebayMarkup = markup;
   footer.innerHTML = markup;
   footer.hidden = !markup;
-  footer.querySelectorAll('a').forEach(link=>link.addEventListener('click', event => {
+  const links = Array.from(footer.querySelectorAll('a'));
+  links.forEach(link=>link.addEventListener('click', event => {
     event.stopPropagation();
     stopZoomAutoplay();
   }));
-  if (focused) footer.querySelector('a')?.focus({preventScroll:true});
+  if (focused) {
+    footer.scrollLeft = scrollLeft;
+    (links.find(link => link.dataset.ebayVariant === key) || links[0])?.focus({preventScroll:true});
+  } else footer.scrollLeft = 0;
 }
 function renderZoomVariantLinks(card) {
   const options = getAvailableSetCardVariants(card);
-  renderZoomMainEbayLink(card,options);
+  renderZoomEbayLinks(card,options);
   const variants = document.getElementById('tcgZoomVariants');
   if (variants) renderZoomSetVariants(variants,card,options,!activeTcgSet);
 }

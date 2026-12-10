@@ -501,7 +501,7 @@ test('printing rows show independent prices including verified Additionals',asyn
  c.getAvailableSetCardVariants=()=>[{key:'standard',label:'Holo'},{key:'reverseHolo',label:'Reverse'},{key:'v141:'+encodeURIComponent(JSON.stringify(['normal','','','standard',[]])),label:'Non Holo'}];
  c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=(_card,key)=>({standard:'base',reverseHolo:'reverse'}[key] || 'alternative');c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
  c.URL=URL;
- for(const name of ['getCardDisplayNumber','getCardEbaySearchUrl','getZoomVariantEbayMarkup','getZoomMainEbayMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['normaliseVariantToken','isExcludedCardPrinting','normaliseNamedPrinting','decodeNamedVariantKey','variantDisplayName','getCardDisplayNumber','getCardEbaySearchUrl','getEbayPrintingTerms','getZoomVariantEbayMarkup','getZoomEbayLinksMarkup','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
@@ -509,20 +509,28 @@ test('printing rows show independent prices including verified Additionals',asyn
  assert.match(output,/Holo.*£0.05/);assert.match(output,/Reverse.*£0.12/);assert.match(output,/Non Holo.*£1.15/);
  assert.equal(output.includes('zoom-variant-ebay'),false);
  const options=c.getAvailableSetCardVariants(card);
- // Use the actual base finish even when another version comes first.
- const strip=c.getZoomMainEbayMarkup(card,[options[1],options[0],options[2]]);
+ // Keep one compact link per physical printing, in base-first order.
+ const strip=c.getZoomEbayLinksMarkup(card,[options[1],options[0],options[2]]);
  const links=[...strip.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('_nkw'));
- assert.equal(links.length,1);
- assert.equal(links[0],'Miraidon Pitch Black #028');
- assert.match(strip,/data-ebay-variant="standard" data-variant-kind="base".*>Holo:<\/span>/);
+ assert.equal(links.length,3);
+ assert.equal(links[0],'Miraidon Pitch Black #028 -reverse -"non holo" -nonholo');
+ assert.equal(links[1],'Miraidon Pitch Black #028 reverse');
+ assert.equal(links[2],'Miraidon Pitch Black #028 ("non holo","non-holo",nonholo)');
+ assert.match(strip,/data-ebay-variant="standard" data-variant-kind="base"/);
+ assert.match(strip,/data-ebay-variant="reverseHolo" data-variant-kind="reverse"/);
+ assert.match(strip,/data-variant-kind="alternative"/);
+ assert.match(strip,/aria-label="Search eBay for Miraidon \(Non Holo, opens in a new tab\)"/);
+ assert.doesNotMatch(strip,/>Holo:|zoom-ebay-version-label/);
  assert.equal(c.getSetVariantOptionsMarkup(card).includes('zoom-variant-ebay'),false);
- const cosmos=c.getZoomMainEbayMarkup(card,[{key:'standard',label:'Cosmos Holo',printing:{type:'holo',foil:'cosmos'}}]);
- assert.match(cosmos,/>Cosmos Holo:<\/span>/);
+ const cosmos=c.getZoomEbayLinksMarkup(card,[{key:'standard',label:'Cosmos Holo',printing:{type:'holo',foil:'cosmos'}}]);
+ assert.match(cosmos,/data-variant-kind="base"/);
  assert.equal(new URL(cosmos.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
- const singleReverse=c.getZoomMainEbayMarkup(card,[options[1]]);
+ const singleReverse=c.getZoomEbayLinksMarkup(card,[options[1]]);
+ assert.match(singleReverse,/data-variant-kind="base"/);
  assert.equal(new URL(singleReverse.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Miraidon Pitch Black #028');
- assert.equal(c.getZoomMainEbayMarkup(card,[{key:'other',label:'Previously saved variant'}]),'');
- const armarouge=c.getZoomMainEbayMarkup({id:'me05-012',name:'Armarouge',setName:'Pitch Black',number:'12'},options);
+ assert.equal(c.getZoomEbayLinksMarkup(card,[{key:'other',label:'Previously saved variant'}]),'');
+ assert.equal(c.getZoomEbayLinksMarkup({...card,_sharedPriceMissingReason:'unreleased_english_promo'},options),'');
+ const armarouge=c.getZoomEbayLinksMarkup({id:'me05-012',name:'Armarouge',setName:'Pitch Black',number:'12'},[options[0]]);
  assert.equal(new URL(armarouge.match(/href="([^"]+)"/)[1]).searchParams.get('_nkw'),'Armarouge Pitch Black #012');
  for(const [card,expected] of [
   [{id:'svp-5',name:'Quaquaval',setName:'SV Promos',number:'5'},'Quaquaval SV Promos #005'],

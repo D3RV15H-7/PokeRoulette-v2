@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-test('the card viewer footer has only the existing eBay action',async()=>{
+test('the card viewer footer links stop autoplay and retain keyboard focus',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
- const a=html.indexOf('function renderZoomMainEbayLink(');
+ const a=html.indexOf('function renderZoomEbayLinks(');
  const b=html.indexOf('function renderZoomVariantLinks(',a);
  assert.ok(a>=0&&b>a);
  let clicks=0,focus=0,stops=0;
- const button={addEventListener(type,fn){assert.equal(type,'click');fn({stopPropagation(){clicks++;}});},
+ const button={dataset:{ebayVariant:'standard'},addEventListener(type,fn){assert.equal(type,'click');fn({stopPropagation(){clicks++;}});},
   focus(){focus++;}};
  const footer={contains:()=>true,querySelectorAll:()=>[button],querySelector:()=>button};
  const c=vm.createContext({document:{getElementById:()=>footer,activeElement:button},
-  getZoomMainEbayMarkup:()=>'<a href="https://www.ebay.co.uk/">eBay</a>',stopZoomAutoplay(){stops++;}});
+  getZoomEbayLinksMarkup:()=>'<a href="https://www.ebay.co.uk/">eBay</a>',stopZoomAutoplay(){stops++;}});
  vm.runInContext(html.slice(a,b),c);
- c.renderZoomMainEbayLink({id:'ex11-63'},[]);
+ c.renderZoomEbayLinks({id:'ex11-63'},[]);
  assert.equal(footer.innerHTML,'<a href="https://www.ebay.co.uk/">eBay</a>');
  assert.equal(footer.hidden,false);
  assert.equal(clicks,1); assert.equal(stops,1); assert.equal(focus,1);
