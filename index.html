@@ -6801,8 +6801,23 @@ function isRisingRivalsSolePrintingKey(key) {
     ((p.type === 'holo' && !p.foil) || (p.type === 'reverse' && (!p.foil || p.foil === 'cracked-ice')));
 }
 
+// The price snapshot carries exact physical printings for the reviewed BW
+// promos. Do not turn the upstream generated Normal row into an extra option.
+function getReviewedBwPromoOptions(card) {
+  const cardId = String(card?._tcgDexDetailId || card?.id || '');
+  if (!/^bwp-BW\d{2}$/i.test(cardId) || !Array.isArray(card?._bwPromoPrintings)) return null;
+  const printings = card._bwPromoPrintings.map(normaliseNamedPrinting).filter(Boolean);
+  if (!printings.length) return null;
+  return printings.map((printing,i) => ({
+    key: i ? namedVariantKey(printing) : 'standard',
+    label: printing.type === 'normal' ? 'Non Holo' : namedPrintingLabel(printing,printings[0].type),
+    printing, requiresExactBaseQuote: i === 0
+  }));
+}
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
+  const bw = typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card);
+  if (bw) return bw;
   const risingIce = typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card);
   if (risingIce) return [{key:'standard',label:'Cracked Ice Reverse',printing:risingIce,requiresExactBaseQuote:true}];
   const calendarPrinting = getVerifiedHolidayCalendarPrinting(card);
@@ -6977,6 +6992,7 @@ function isExcludedJumboVariantOption(option) {
 }
 function getAvailableSetCardVariants(card) {
   let definitions = getNamedCardVariantDefinitions(card).filter(option => !isExcludedJumboVariantOption(option));
+  if (typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card)) return definitions;
   // Stale generic variant flags are not evidence of a second seasonal printing.
   if (getVerifiedTrickOrTradeCosmosPrinting(card) || getVerifiedHolidayCalendarPrinting(card) ||
       (typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card))) return definitions;
@@ -7204,6 +7220,9 @@ function updateSetCardOwnershipIndicators(card) {
   });
 }
 function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSetCardVariants(card), readOnly = false) {
+  if (card?._sharedPriceMissingReason === 'unreleased_english_promo') {
+    return '<span style="grid-column:1/-1;align-self:center;text-align:center;padding:.65rem;color:var(--sub);font-size:.84rem">Artwork only · No physical English release</span>';
+  }
   const optionClass = zoom ? 'tcg-zoom-variant-option' : 'tcg-variant-option';
   const circleClass = zoom ? 'tcg-zoom-variant-circle' : 'tcg-variant-circle';
   const count = options.length;
@@ -15404,7 +15423,8 @@ function sharedPricePatch(card,record,id){
     _priceCheckedAt:keepLocal?card._priceCheckedAt:Date.parse(record.checkedAt)||card._priceCheckedAt||0,
     _pricingVersion:TCG_PRICING_VERSION,_sharedPriceRetained:!!record.retained||keepLocal||(!quote&&localAmount!==null),
     _sharedPriceError:!!record.error,_sharedPriceMatched:true,_sharedPriceMissingReason:record.noPriceReason,_priceIdentityPolicyVersion:record.identityPolicyVersion||0,
-    baseFinish:record.baseFinish||card.baseFinish,_printingQuotes:record.printingQuotes||[],_printingQuotesVersion:record.printingQuotesVersion||0};
+    baseFinish:record.baseFinish||card.baseFinish,_printingQuotes:record.printingQuotes||[],_printingQuotesVersion:record.printingQuotesVersion||0,
+    _bwPromoPrintings:record.bwPromoPrintings||null};
   const base=typeof getNamedCardVariantDefinitions==='function'
     ?getNamedCardVariantDefinitions(patch).find(v=>v.key==='standard'):null;
   if(base?.requiresExactBaseQuote){
@@ -17111,8 +17131,11 @@ function getCardDisplayNumber(card, set = null) {
     card?.artworkPokemonSetId || idPrefix || set?.id || '').toLowerCase().trim();
   // Aquapolis and Skyridge print H1–H9, although catalogue IDs use H01–H09.
   // Do not strip legitimate leading zeros from another set or number series.
-  const printedHoloNumber = value => /^(ecard[23])$/.test(sourceId)
-    ? value.replace(/^H0([1-9])$/i, 'H$1') : value;
+  const printedHoloNumber = value => {
+    if (/^ecard[23]$/.test(sourceId)) return value.replace(/^H0([1-9])$/i, 'H$1');
+    if (sourceId === 'bwp') return value.replace(/^BW0([45])$/i, 'BW00$1');
+    return value;
+  };
   const printed = numerator(card?.printedNumber);
   if (printed && printed !== '?') return printedHoloNumber(printed);
   const number = numerator(card?.number);
@@ -17133,7 +17156,8 @@ function renderZoomCardMeta(container,card){
   if(!container)return;
   const label=document.createElement('span');
   label.className='tcg-zoom-meta-label';
-  label.textContent=`${collectorDisplaySetName(card)} · #${getCardDisplayNumber(card)}`;
+  const unreleased=card._sharedPriceMissingReason==='unreleased_english_promo';
+  label.textContent=`${collectorDisplaySetName(card)} · #${getCardDisplayNumber(card)}${unreleased?' · Unreleased':''}`;
   container.replaceChildren(label);
 }
 function renderZoomCardIdentity(container,card) {
@@ -18709,6 +18733,7 @@ function getZoomVariantEbayMarkup(card,option) {
     escapeSetVariantHtml(option.label) + ':</span>' + mark + '</a>';
 }
 function getZoomMainEbayMarkup(card, options) {
+  if (card?._sharedPriceMissingReason === 'unreleased_english_promo') return '';
   const base = options.find(option => option.key === 'standard') ||
     options.find(option => option.key !== 'other');
   return base ? getZoomVariantEbayMarkup(card,base) : '';

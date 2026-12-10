@@ -23,6 +23,9 @@ test('card results show printed numbers without changing catalogue identity', as
   assert.equal(display({id:'sm1-9', number:'9'}), '9');
   assert.equal(display({id:'30th-c-02', number:'3', setId:'30th'}), '3');
   assert.equal(display({id:'cel25cc-5', number:'2', setId:'cel25'}), '2');
+  assert.equal(display({id:"bwp-BW04",number:"BW04"}), "BW004");
+  assert.equal(display({id:"bwp-BW05",number:"BW05"}), "BW005");
+  assert.equal(display({id:"bwp-BW06",number:"BW06"}), "BW06");
   const alakazam = Object.freeze({id:'ecard3-H01', number:'H01'});
   assert.equal(display(alakazam), 'H1');
   assert.equal(alakazam.number, 'H01');
