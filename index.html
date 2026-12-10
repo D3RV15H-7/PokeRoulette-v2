@@ -6781,8 +6781,30 @@ function getVerifiedHolidayCalendarPrinting(card) {
       sharedPriceCanonicalNumber(card.number ?? card.localId) !== sharedPriceCanonicalNumber(entry.number)) return null;
   return normaliseNamedPrinting({type:'holo', foil:HOLIDAY_CALENDAR_FOILS[entry.id], stamp:['snowflake']});
 }
+// Rising Rivals RT1–RT6 are one physical printing each, despite older
+// generic provider flags and price records suggesting extra finishes.
+const RISING_RIVALS_RT_NAMES = ['Fan Rotom','Frost Rotom','Heat Rotom','Mow Rotom','Wash Rotom',"Charon's Choice"];
+function getVerifiedRisingRivalsCrackedIce(card) {
+  if (!card) return null;
+  const n = /^RT([1-6])$/i.exec(String(card.number || card.localId || '').split('/')[0].trim());
+  if (!n || normalizePokemonCardName(card.name) !== normalizePokemonCardName(RISING_RIVALS_RT_NAMES[Number(n[1])-1])) return null;
+  const id = String(card._tcgDexDetailId || card.id || '').toLowerCase();
+  const setId = String(card.setId || card.set?.id || card.artworkTcgDexSetId || card.artworkPokemonSetId || '').toLowerCase();
+  const setName = String(card.setName || card.set?.name || '').trim();
+  if (id !== 'pl2-rt' + n[1] && setId !== 'pl2' && !/^Rising Rivals$/i.test(setName)) return null;
+  return normaliseNamedPrinting({type:'reverse',foil:'cracked-ice'});
+}
+function isRisingRivalsSolePrintingKey(key) {
+  if (['standard','holo','reverseHolo'].includes(key)) return true;
+  const p = decodeNamedVariantKey(key);
+  return !!p && p.size === 'standard' && !p.subtype && !p.stamp.length &&
+    ((p.type === 'holo' && !p.foil) || (p.type === 'reverse' && (!p.foil || p.foil === 'cracked-ice')));
+}
+
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
+  const risingIce = typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card);
+  if (risingIce) return [{key:'standard',label:'Cracked Ice Reverse',printing:risingIce,requiresExactBaseQuote:true}];
   const calendarPrinting = getVerifiedHolidayCalendarPrinting(card);
   if (calendarPrinting) {
     const label = (calendarPrinting.foil === 'cosmos' ? 'Cosmos Holo' : 'Holo') + ' · Stamp (Snowflake)';
@@ -6956,7 +6978,8 @@ function isExcludedJumboVariantOption(option) {
 function getAvailableSetCardVariants(card) {
   let definitions = getNamedCardVariantDefinitions(card).filter(option => !isExcludedJumboVariantOption(option));
   // Stale generic variant flags are not evidence of a second seasonal printing.
-  if (getVerifiedTrickOrTradeCosmosPrinting(card) || getVerifiedHolidayCalendarPrinting(card)) return definitions;
+  if (getVerifiedTrickOrTradeCosmosPrinting(card) || getVerifiedHolidayCalendarPrinting(card) ||
+      (typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card))) return definitions;
   const isRebelButterfree = /butterfree/i.test(String(card?.name || '')) &&
     /^(?:0*3)$/i.test(String(card?.localId || card?.number || '').replace(/^0+/, '') || '0') &&
     (/swsh2/i.test(String(card?.id || '')) || /rebel clash/i.test(String(activeTcgSet?.name || '')));
@@ -7071,6 +7094,12 @@ function migrateNamedSetCardVariants(card) {
           (!p.stamp.length || p.stamp.every(stamp => stamp === '30th-anniversary')))
         move(key, 'standard');
     }
+  }
+  if (typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card)) {
+    for (const key of getOwnedSetCardVariants(card)) {
+      if (key !== 'standard' && isRisingRivalsSolePrintingKey(key)) move(key,'standard');
+    }
+    return changed;
   }
   // A named printing may itself be the base (for example Cosmos-only promos).
   // Preserve its old tick without presenting the same physical version twice.
@@ -15029,12 +15058,15 @@ function selectedSetPriceKeys(card,aliases=[]){
       return split>=0 && prefixes.has(stored.slice(0,split));
     }) ? ['standard'] : [];
   }
+  const risingIce = typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card);
   const result=new Set(), exclusive=getExclusiveExpansionPromoPrinting(card);
   const auditedBase=typeof getNamedCardVariantDefinitions==='function'
     ?getNamedCardVariantDefinitions(card).find(v=>v.key==='standard'&&v.requiresExactBaseQuote):null;
   const auditedBaseKey=auditedBase?namedVariantKey(auditedBase.printing):'';
   for(const stored of memSetCardVariants){const split=String(stored).lastIndexOf('__');if(split<0||!prefixes.has(stored.slice(0,split)))continue;
-    let key=stored.slice(split+2);if(key==='holo'&&card.baseFinish==='holo')key='standard';
+    let key=stored.slice(split+2);
+    if(risingIce){if(isRisingRivalsSolePrintingKey(key))result.add('standard');continue;}
+    if(key==='holo'&&card.baseFinish==='holo')key='standard';
     if(auditedBaseKey&&key===auditedBaseKey)key='standard';
     const reviewedHolo=typeof getReviewedPriceRuleV322==='function'&&getReviewedPriceRuleV322(card)?.baseFinish==='holo';
     if(reviewedHolo&&key.startsWith('v141:')){const p=decodeNamedVariantKey(key);if(p?.type==='normal'&&!p.foil&&!p.subtype&&!p.stamp.length&&p.size==='standard')key='standard';}

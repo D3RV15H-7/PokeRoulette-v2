@@ -36,7 +36,7 @@ const fresh=(updated,now)=>{
 const exactPrinting=(p,type)=>p?.type===type&&p.size==='standard'&&!p.foil&&!p.subtype&&
  Array.isArray(p.stamp)&&p.stamp.length===0;
 
-export async function fetchRisingRivalsPrices(fetchImpl=fetch,now=new Date().toISOString()){
+export async function fetchRisingRivalsPrices(fetchImpl=fetch,now=new Date().toISOString(),sourceGroup=group){
  const get=async path=>{
   const r=await fetchImpl('https://tcgcsv.com'+path,{signal:AbortSignal.timeout(12000),
    headers:{Accept:'*/*','User-Agent':'PokeRoulette-daily-price-snapshot/1'}});
@@ -44,7 +44,7 @@ export async function fetchRisingRivalsPrices(fetchImpl=fetch,now=new Date().toI
   return r;
  };
  try{
-  const base='/tcgplayer/3/'+group;
+  const base='/tcgplayer/3/'+sourceGroup;
   const [stamp,p,m]=await Promise.all([get('/last-updated.txt'),get(base+'/products'),get(base+'/prices')]);
   const [updated,products,prices]=await Promise.all([stamp.text().then(t=>t.trim()),p.json(),m.json()]);
   const modified=m.headers.get('last-modified');
@@ -114,6 +114,81 @@ export function applyRisingRivalsPrices(snapshot,previous,directData,feed,now){
    identityEvidence:{cardId:id,productId:mainQuote.productId,
     url:mainQuote.currency==='EUR'?'https://api.tcgdex.net/v2/en/cards/'+id:'https://www.tcgplayer.com/product/'+tcgId,
     basis:'Rising Rivals printed number, exact card and separate market finish'}
+  }:{})};
+ }
+}
+
+const valueBoxGroup=2374;
+const crackedVia='verified Rising Rivals Cracked Ice printing via TCGCSV';
+// TCGdex's detailed RT printings each contain exactly one foil and both
+// product IDs. In Cardmarket's guide only the foil sales/averages are populated
+// for those products. Use the foil bucket, never the generic trend bucket.
+export const RISING_RIVALS_ICE = {
+ RT1:['Fan Rotom',85380,278570,'Fan Rotom Lv.46 [Fan Shift | Spin Storm | Air Slash]'],
+ RT2:['Frost Rotom',85576,278569,'Frost Rotom Lv.46 [Frost Shift | Hail | Crushing Ice]'],
+ RT3:['Heat Rotom',86043,278572,'Heat Rotom Lv.46 [Heat Shift | Warm Up | Heat Burn]'],
+ RT4:['Mow Rotom',87584,278571,'Mow Rotom Lv.46 [Mow Shift | Slash | Mow Down]'],
+ RT5:['Wash Rotom',90494,278573,'Wash Rotom Lv.46 [Wash Shift | Cleanse Away | Drain Wash]'],
+ RT6:["Charon's Choice",84238,278574,"Charon's Choice"],
+ 60:['Flareon E4',272511],
+ 62:['Gliscor E4',272510]
+};
+export const fetchRisingRivalsValueBoxPrices=(fetchImpl=fetch,now=new Date().toISOString())=>
+ fetchRisingRivalsPrices(fetchImpl,now,valueBoxGroup);
+
+const crackedPrinting=()=>({type:'reverse',foil:'cracked-ice',subtype:'',size:'standard',stamp:[]});
+const isCracked=p=>p?.type==='reverse'&&p.foil==='cracked-ice'&&p.size==='standard'&&!p.subtype&&
+ Array.isArray(p.stamp)&&!p.stamp.length;
+export function applyRisingRivalsCrackedIce(snapshot,previous,directData,rtMarket,boxMarket,now){
+ const cmReady=fresh(directData?.updated,now)&&!!directData?.catalogue?.size;
+ for(const [number,[name,tcgId,cmId,cmName]] of Object.entries(RISING_RIVALS_ICE)){
+  const id='pl2-'+number, card=snapshot.cards[id],old=previous?.cards?.[id],sole=number.startsWith('RT');
+  const exactRecord=r=>r?.setId==='pl2'&&r.number===number&&r.name===name;
+  if(!exactRecord(card))continue;
+
+  const cm=sole&&cmReady?directData.catalogue.get(cmId):null;
+  const cmExact=cm?.idProduct===cmId&&cm?.idExpansion===expansion&&cm?.name===cmName;
+  const guide=cmExact?directData.guide?.get(cmId):null;
+  const cmFoil=guide?.idProduct===cmId&&guide?.avg==null&&positive(guide?.['avg-holo']);
+  const cmQuote=(amount,average=false)=>({amount,currency:'EUR',source:average?'Cardmarket 30-day avg':cmSource,
+   updated:directData.updated,priority:average?2:0,productId:cmId,fieldSuffix:'-holo',via:cmVia});
+
+  const feed=sole?rtMarket:boxMarket, expectedGroup=sole?group:valueBoxGroup;
+  const tcgReady=fresh(feed?.updated,now)&&Array.isArray(feed.products)&&Array.isArray(feed.prices);
+  const products=tcgReady?feed.products.filter(p=>p.productId===tcgId):[];
+  const tcg=products[0], nums=tcg?.extendedData?.filter(x=>x.name==='Number')||[];
+  const expectedName=sole?name:name+' - '+number+'/111 (Cracked Ice)';
+  const expectedNumber=sole?number:number+'/111';
+  const tcgExact=products.length===1&&tcg.groupId===expectedGroup&&tcg.categoryId===3&&tcg.name===expectedName&&
+   nums.length===1&&String(nums[0].value).replace(/^0+(?=\d)/,'')===expectedNumber;
+  const priceRows=tcgExact?feed.prices.filter(q=>q.productId===tcgId):[];
+  // These exact products each contain just this finish. If the marketplace
+  // starts returning additional buckets, do not guess how to split them.
+  const finishBucket='Reverse Holofoil';
+  const market=priceRows.length===1&&priceRows[0].subTypeName===finishBucket?priceRows[0].marketPrice:null;
+  let quote=cmFoil&&positive(guide['trend-holo'])?cmQuote(guide['trend-holo']):
+   positive(market)?{amount:market,currency:'USD',source:tcgSource,updated:feed.updated,priority:1,
+    productId:tcgId,finishBucket,via:crackedVia}:
+   cmFoil&&positive(guide['avg30-holo'])?cmQuote(guide['avg30-holo'],true):null;
+  let retained=false;
+  if(!quote&&exactRecord(old)){
+   const rows=old.printingQuotes?.filter(r=>isCracked(r.printing))||[],last=rows.length===1?rows[0].quote:null;
+   if(positive(last?.amount)&&fresh(last.updated,now)&&(
+    (sole&&(!cmReady||(cmExact&&(!guide||guide.avg==null)))&&last.productId===cmId&&last.currency==='EUR'&&last.fieldSuffix==='-holo'&&
+     last.via===cmVia&&[cmSource,'Cardmarket 30-day avg'].includes(last.source))||
+    ((!tcgReady||(tcgExact&&!priceRows.length))&&last.productId===tcgId&&last.currency==='USD'&&
+     last.finishBucket===finishBucket&&last.via===crackedVia&&last.source===tcgSource)
+   )){quote=last;retained=true;}
+  }
+  const reason=quote?null:'verified_printing_quote_unavailable';
+  const row={printing:crackedPrinting(),quote,reason,retained};
+  const printingQuotes=sole?[row]:[...(card.printingQuotes||[]).filter(r=>!isCracked(r.printing)),row];
+  snapshot.cards[id]={...card,printingQuotes,printingQuotesVersion:252,...(sole?{
+   baseFinish:'reverse',quote,retained,noFreshQuote:retained,checkedAt:retained?old.checkedAt:now,lastAttemptAt:now,
+   rejectCachedQuote:true,identityStatus:'reviewed_rising_rivals_cracked_ice',noPriceReason:reason,marketMatchReason:reason,
+   identityEvidence:{cardId:id,productId:quote?.productId||null,
+    url:quote?.currency==='EUR'?'https://api.tcgdex.net/v2/en/cards/'+id:'https://www.tcgplayer.com/product/'+tcgId,
+    basis:'Exact sole Rising Rivals Cracked Ice printing and market finish'}
   }:{})};
  }
 }

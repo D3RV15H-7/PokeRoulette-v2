@@ -63,3 +63,46 @@ test('rejects a stale daily TCGplayer feed even when all three requests succeed'
  assert.ok(await fetchRisingRivalsPrices(fake,now));
  assert.equal(await fetchRisingRivalsPrices(fake,'2026-12-30T20:00:00Z'),null);
 });
+
+test('RT cards have only a Cracked Ice price; Value Box variants keep main and regular Reverse',async()=>{
+ const {applyRisingRivalsCrackedIce,RISING_RIVALS_ICE}=await import('../scripts/rising-rivals-prices.mjs');
+ const {snapshot,cm,tcg}=fixtures(), box={updated,products:[],prices:[]};
+ const prior={amount:2,currency:'EUR'};
+ for(const [number,[name,id,cmId,cmName]] of Object.entries(RISING_RIVALS_ICE)){
+  const sole=number.startsWith('RT'), feed=sole?tcg:box;
+  feed.products.push({productId:id,categoryId:3,groupId:sole?1367:2374,
+   name:sole?name:name+' - '+number+'/111 (Cracked Ice)',
+   extendedData:[{name:'Number',value:sole?number:'0'+number+'/111'}]});
+  feed.prices.push({productId:id,subTypeName:'Reverse Holofoil',marketPrice:42});
+  if(sole){
+   snapshot.cards['pl2-'+number]={setId:'pl2',name,number,baseFinish:'holo',quote:prior,
+    printingQuotes:['holo','reverse'].map(type=>({printing:printing(type),quote:prior}))};
+   cm.catalogue.set(cmId,{idProduct:cmId,idExpansion:1563,name:cmName});
+   cm.guide.set(cmId,{idProduct:cmId,trend:3,'trend-holo':9,avg:null,'avg-holo':10});
+  }else{
+   snapshot.cards['pl2-'+number].quote=prior;
+   snapshot.cards['pl2-'+number].printingQuotes[1].quote=prior;
+  }
+ }
+ const before=structuredClone(snapshot);
+ applyRisingRivalsCrackedIce(snapshot,null,cm,tcg,box,now);
+ for(const id of ['RT1','RT2','RT3','RT4','RT5','RT6']){
+  const r=snapshot.cards['pl2-'+id];assert.equal(r.baseFinish,'reverse');assert.equal(r.quote.amount,9);
+  assert.equal(r.quote.fieldSuffix,'-holo');assert.equal(r.printingQuotes.length,1);
+  assert.equal(r.printingQuotes[0].printing.foil,'cracked-ice');assert.equal(r.printingQuotes[0].quote,r.quote);
+ }
+ for(const [n,id] of [['60',272511],['62',272510]]){
+  const r=snapshot.cards['pl2-'+n];assert.equal(r.quote,prior);
+  assert.equal(r.printingQuotes[1].quote,prior);assert.equal(r.printingQuotes[2].quote.productId,id);
+ }
+ const bad=structuredClone(before);
+ box.products.find(p=>p.productId===272510).groupId=1367;
+ cm.guide.get(278570).avg=2;
+ tcg.prices.push({productId:85380,subTypeName:'Holofoil',marketPrice:42});
+ applyRisingRivalsCrackedIce(bad,null,cm,tcg,box,now);
+ assert.equal(bad.cards['pl2-RT1'].quote,null);assert.equal(bad.cards['pl2-RT1'].printingQuotes.length,1);
+ assert.equal(bad.cards['pl2-62'].printingQuotes[2].quote,null);
+ applyRisingRivalsCrackedIce(before,snapshot,{updated:null,catalogue:new Map()},null,null,now);
+ assert.equal(before.cards['pl2-RT1'].quote.amount,9);assert.ok(before.cards['pl2-RT1'].retained);
+ assert.equal(before.cards['pl2-60'].printingQuotes[2].quote.amount,42);
+});
