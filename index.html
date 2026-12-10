@@ -2652,6 +2652,21 @@ html.is-standalone body.has-active #pokeCard { --encounter-card-size: 112px; }
   display: flex; align-items: center; justify-content: center;
 }
 #zoomVariantEbayLinks[hidden] { display: none; }
+#zoomVariantEbayLinks.has-price-reference { gap: 5px; }
+#zoomVariantEbayLinks.has-price-reference .zoom-variant-ebay { min-width: 0; }
+@media (max-width: 350px) {
+  #zoomVariantEbayLinks.has-price-reference .zoom-ebay-version-label { display: none; }
+}
+.zoom-price-reference {
+  display: inline-flex; flex-direction: column; justify-content: center;
+  align-items: center; flex: 0 0 auto; height: 36px; box-sizing: border-box;
+  padding: 2px 6px; color: var(--sub); border: 1px solid rgba(148,163,184,.38);
+  border-radius: 8px; text-decoration: none; white-space: nowrap;
+  line-height: 1.1; font-size: .67rem; font-weight: 800;
+}
+.zoom-price-reference small { font-size: .60rem; }
+.zoom-price-reference:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.zoom-price-reference:active { background: rgba(148,163,184,.18); }
 .zoom-variant-ebay {
   display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   height: 36px; max-width: 100%; box-sizing: border-box; padding: 2px 8px;
@@ -18801,19 +18816,39 @@ function getZoomMainEbayMarkup(card, options) {
     options.find(option => option.key !== 'other');
   return base ? getZoomVariantEbayMarkup(card,base) : '';
 }
+// Verified external reference only. No downloaded prices, scraping, or
+// inclusion in shared prices or collection valuation.
+function getZoomExactPriceReference(card) {
+  if (card?.name !== 'Ditto' || getExDeltaSpeciesReverseNumber(card) !== 63) return null;
+  return {provider:'PriceCharting',variant:'Comic-Con',url:'https://www.pricecharting.com/game/pokemon-delta-species/ditto-pikachu-comic-con-63'};
+}
 function renderZoomMainEbayLink(card, options) {
   const footer = document.getElementById('zoomVariantEbayLinks');
   if (!footer) return;
   const focused = footer.contains(document.activeElement);
+  const focusedReference = focused && document.activeElement.classList.contains('zoom-price-reference');
   const markup = getZoomMainEbayMarkup(card, options);
+  const reference = markup ? getZoomExactPriceReference(card) : null;
   footer.innerHTML = markup;
   footer.hidden = !markup;
-  const link = footer.querySelector('a');
-  link?.addEventListener('click', event => {
+  footer.classList.toggle('has-price-reference',!!reference);
+  footer.setAttribute('aria-label',reference?'Card price reference and eBay search':'eBay search for the main printing');
+  if (reference) {
+    const link = document.createElement('a'), detail = document.createElement('small');
+    link.className='zoom-price-reference';
+    link.href=reference.url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.setAttribute('aria-label','View '+reference.variant+' price on '+reference.provider+' (opens in a new tab)');
+    detail.textContent=reference.variant;
+    link.append(detail,reference.provider);
+    footer.appendChild(link);
+  }
+  footer.querySelectorAll('a').forEach(link=>link.addEventListener('click', event => {
     event.stopPropagation();
     stopZoomAutoplay();
-  });
-  if (focused) link?.focus({preventScroll:true});
+  }));
+  if (focused) (footer.querySelector(focusedReference?'.zoom-price-reference':'a')||footer.querySelector('a'))?.focus({preventScroll:true});
 }
 function renderZoomVariantLinks(card) {
   const options = getAvailableSetCardVariants(card);
