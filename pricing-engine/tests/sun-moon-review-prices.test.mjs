@@ -10,7 +10,7 @@ const now='2026-12-10T20:30:00Z',updated='2026-12-10T01:30:00Z';
 const plain=(type,stamp=[])=>({type,foil:'',subtype:'',size:'standard',stamp});
 function fixture(){
  const snapshot={cards:{}},direct={updated,catalogue:new Map(),guide:new Map()},feeds={};
- for(const [sid,rows,group,exp,ids] of [['sm1',SM_BASE_ROWS,1863,1745,[17,162,163,168]],['sm5',ULTRA_PRISM_ROWS,2178,2065,[67,129,168,170]],['sm12',COSMIC_ECLIPSE_ROWS,2534,2644,[29,195,196,197,200,230,232,266]],['xy7',ANCIENT_ORIGINS_ROWS,1576,1660,[11,87,90,93]]]){
+ for(const [sid,rows,group,exp,ids] of [['sm1',SM_BASE_ROWS,1863,1745,[17,162,163,168]],['sm5',ULTRA_PRISM_ROWS,2178,2065,[67,129,168,170]],['sm12',COSMIC_ECLIPSE_ROWS,2534,2644,[29,195,196,197,200,230,232,266]],['xy7',ANCIENT_ORIGINS_ROWS,1576,1660,[11,87,90,93,96,98]]]){
   const f=feeds[sid]={updated,products:[],prices:[]};
   for(const n of ids){
    const [name,cmid,cmt,tid,tt,num,type,rev,base]=rows[n];
@@ -120,6 +120,61 @@ test('Ancient Origins uses only the exact numbered Holofoil fallback when Cardma
  bad.feeds.xy7.products.find(p=>p.productId===101515).extendedData[0].value='57/98';
  applySunMoonReviewPrices(bad.snapshot,null,bad.direct,bad.feeds,now);
  assert.equal(get(bad,'xy7-93').quote,null);
+});
+test('the two Ancient Origins 2p outliers use their distinct Holofoil markets and recover back to a valid Trend',()=>{
+ const f=fixture();
+ const exact=[[96,284277,101518,416.91],[98,284279,101520,1102.88]];
+ for(const [n,cm,tcg,amount] of exact){
+  Object.assign(f.direct.guide.get(cm),{trend:.02,low:60,avg30:500});
+  const rows=f.feeds.xy7.prices;
+  rows.find(r=>r.productId===tcg&&r.subTypeName==='Holofoil').marketPrice=amount;
+  rows.push({productId:tcg,subTypeName:'Normal',marketPrice:2.3});
+ }
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ for(const [n,cm,tcg,amount] of exact){
+  const card=get(f,'xy7-'+n);
+  assert.equal(card.quote.productId,tcg);
+  assert.equal(card.quote.amount,amount);
+  assert.equal(card.quote.finishBucket,'Holofoil');
+  assert.equal(card.reviewedSunMoonPrintings.holoOnly,true);
+  assert.equal(rev(f,'xy7-'+n),undefined);
+  f.direct.guide.get(cm).trend=330;
+ }
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ for(const [n,cm] of exact){
+  assert.equal(get(f,'xy7-'+n).quote.productId,cm);
+  assert.equal(get(f,'xy7-'+n).quote.source,'Cardmarket trend');
+ }
+});
+test('a missing fallback cannot resurrect a 2p outlier, including after cache restore',()=>{
+ const f=fixture(),id='xy7-96',card=get(f,id);
+ const bad={amount:.02,currency:'EUR',productId:284277,fieldSuffix:'',updated,
+  via:'Cardmarket daily extract',source:'Cardmarket trend'};
+ card.quote=bad;card.printingQuotes=[{printing:plain('holo'),quote:bad}];
+ const old=structuredClone(f.snapshot);
+ f.direct.guide.set(284277,{idProduct:284277,trend:.02,avg30:450});
+ // A wrong footer bucket isn't a matching raw Holofoil.
+ f.feeds.xy7.prices.find(r=>r.productId===101518).subTypeName='Normal';
+ applySunMoonReviewPrices(f.snapshot,old,f.direct,f.feeds,now);
+ assert.equal(get(f,id).quote.source,'Cardmarket 30-day avg');
+ assert.equal(get(f,id).quote.amount,450);
+ f.snapshot=structuredClone(old);
+ applySunMoonReviewPrices(f.snapshot,old,{catalogue:new Map(),guide:new Map()},null,now);
+ assert.equal(get(f,id).quote,null);
+ assert.equal(get(f,id).rejectCachedQuote,true);
+ assert.equal(get(f,id).printingQuotes[0].quote,null);
+});
+test('a verified TCGplayer fallback survives an outage with its original date',()=>{
+ const f=fixture(),id='xy7-98';
+ f.direct.guide.get(284279).trend=.02;
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ const prev=structuredClone(f.snapshot), q=get(f,id).quote;
+ f.snapshot.cards[id].quote={amount:.02,currency:'EUR',productId:284279};
+ f.snapshot.cards[id].printingQuotes=[];
+ applySunMoonReviewPrices(f.snapshot,prev,{catalogue:new Map(),guide:new Map()},null,now);
+ assert.deepEqual(get(f,id).quote,q);
+ assert.equal(get(f,id).quote.updated,updated);
+ assert.equal(get(f,id).retained,true);
 });
 test('frontend uses reviewed booster identity only for a matching set and number',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');

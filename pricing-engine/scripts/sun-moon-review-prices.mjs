@@ -2,17 +2,24 @@ import {fetchRisingRivalsPrices as fetchPokemonGroupPrices} from './rising-rival
 import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from './sun-moon-review-rows.mjs';
 import {COSMIC_ECLIPSE_ROWS} from './cosmic-eclipse-review-rows.mjs';
 
-// Only the four separately identified Ancient Origins printings are repaired.
+// Exact Ancient Origins repairs; these are product identities, not fixed prices.
 export const ANCIENT_ORIGINS_ROWS={
  11:['Vespiquen',284192,'Vespiquen [Bee Drain | Fury Swipes]',101436,'Vespiquen (11)','11/98','normal',true,true],
  87:['Ampharos EX',284268,'Ampharos EX [Thunder Rod | Sparkling Tail]',101509,'Ampharos EX (87 Full Art)','87/98','holo',false,true],
  90:['Machamp EX',284271,'Machamp EX [Steaming Mad | Crazy Hammer]',101512,'Machamp EX (90 Full Art)','90/98','holo',false,true],
- 93:['Giratina EX',284274,'Giratina EX [Renegade Pulse | Chaos Wheel]',101515,'Giratina EX (93 Full Art)','93/98','holo',false,true]
+ 93:['Giratina EX',284274,'Giratina EX [Renegade Pulse | Chaos Wheel]',101515,'Giratina EX (93 Full Art)','93/98','holo',false,true],
+ 96:['Primal Kyogre EX',284277,'Primal Kyogre EX [Tidal Storm]',101518,'Primal Kyogre EX (Shiny Full Art)','96/98','holo',false,true],
+ 98:['M Rayquaza EX',284279,'MRayquaza EX [Emerald Break]',101520,'M Rayquaza EX (Shiny Full Art)','98/98','holo',false,true]
 };
 const sets={xy7:[1660,1576,ANCIENT_ORIGINS_ROWS],sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
 const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171','sm12-266']);
 const cmVia='Cardmarket daily extract';
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
+// Both exact Shinies have published a €0.02 Trend alongside much higher
+// same-product observations. Leave other cards and finish buckets alone.
+const guardedTrendCards=new Set(['xy7-96','xy7-98']);
+const guardedTrendOutlier=(amount,low,average)=>positive(amount)&&
+ (amount<.10 || positive(low)&&positive(average)&&amount*10<low&&amount*10<average);
 const fresh=(date,now)=>{const age=Date.parse(now)-Date.parse(date);return age>=-3600000&&age<=7*86400000;};
 const plain=(p,type)=>p?.type===type&&p.size==='standard'&&!p.foil&&!p.subtype&&p.stamp?.length===0;
 const index=(rows,key)=>{const m=new Map();for(const row of rows){const k=row[key];const r=m.get(k)||[];r.push(row);m.set(k,r);}return m;};
@@ -33,6 +40,7 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
    const id=sid+'-'+number, card=snapshot.cards[id],old=previous?.cards?.[id];
    const exact=r=>r?.setId===sid&&r.number===number&&r.name===name;
    if(!exact(card))continue;
+   const guardTrend=guardedTrendCards.has(id);
    const cm=cmReady&&cmId?direct.catalogue.get(cmId):null;
    const cmMatch=cm?.idProduct===cmId&&cm.idExpansion===expansion&&cm.name===cmName;
    const guide=cmMatch?direct.guide?.get(cmId):null;
@@ -46,24 +54,25 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
     const guideExact=guide?.idProduct===cmId;
     const trend=guideExact?guide['trend'+suffix]:null, avg=guideExact?guide['avg30'+suffix]:null,
      low=guideExact?guide['low'+suffix]:null;
-    const nominal=positive(trend)&&trend<.10&&low>trend*10&&avg>trend*10;
+    const nominal=guardTrend?guardedTrendOutlier(trend,low,avg):positive(trend)&&trend<.10&&low>trend*10&&avg>trend*10;
     const eur=(amount,average=false)=>({amount,currency:'EUR',source:average?'Cardmarket 30-day avg':'Cardmarket trend',
       productId:cmId,fieldSuffix:suffix,updated:direct.updated,priority:average?2:0,via:cmVia});
     const isPrevious=row=>{
      const q=row?.quote;
      return positive(q?.amount)&&fresh(q.updated,now)&&(
       cmId&&(!cmReady||cmMatch)&&q.currency==='EUR'&&q.productId===cmId&&q.fieldSuffix===suffix&&q.via===cmVia&&
-       (q.source==='Cardmarket 30-day avg'||q.source==='Cardmarket trend'&&!nominal) ||
+       (q.source==='Cardmarket 30-day avg'&&(!guardTrend||q.amount>=.10)||q.source==='Cardmarket trend'&&!nominal&&
+        (!guardTrend||!guardedTrendOutlier(q.amount,low,avg))) ||
       (!tcgReady||tcgMatch&&matches.length<=1)&&q.currency==='USD'&&q.productId===tcgId&&
-       q.finishBucket===bucket&&q.via===tcgVia&&q.source==='TCGplayer market');
+       q.finishBucket===bucket&&q.via===tcgVia&&q.source==='TCGplayer market'&&(!guardTrend||q.amount>=.10));
     };
     const historical=(exact(old)?old.printingQuotes||[]:[]).filter(r=>plain(r.printing,type));
     if(positive(trend)&&!nominal)return {quote:eur(trend),retained:false};
-    if(matches.length===1&&positive(matches[0].marketPrice))return {quote:{
+    if(matches.length===1&&positive(matches[0].marketPrice)&&(!guardTrend||matches[0].marketPrice>=.10))return {quote:{
       amount:matches[0].marketPrice,currency:'USD',source:'TCGplayer market',productId:tcgId,
       finishBucket:bucket,updated:feed.updated,priority:1,via:tcgVia},retained:false};
     if(historical.length===1&&isPrevious(historical[0]))return {quote:historical[0].quote,retained:true};
-    if(positive(avg))return {quote:eur(avg,true),retained:false};
+    if(positive(avg)&&(!guardTrend||avg>=.10))return {quote:eur(avg,true),retained:false};
     return {quote:null,retained:false};
    };
    const rows=card.printingQuotes||[],newRows=[...rows];
@@ -86,6 +95,14 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
        url:b.quote.currency==='EUR'?'https://www.cardmarket.com/en/Pokemon/Products?idProduct='+cmId:
         'https://www.tcgplayer.com/product/'+tcgId,
        basis:printed?'Exact expansion, artwork, collector number and marketplace finish':'Exact 2017 unnumbered Basic Energy artwork and market finish'}};
+    } else if(guardTrend){
+     // Never fall back to the generic updater's unverified Trend if the
+     // reviewed sources are temporarily unavailable. A blank is safer.
+     for(let i=newRows.length-1;i>=0;i--)if(['normal','holo'].some(t=>plain(newRows[i].printing,t)))newRows.splice(i,1);
+     setRow(baseType,null,false);
+     baseUpdate={quote:null,baseFinish:baseType,retained:false,noFreshQuote:true,
+      rejectCachedQuote:true,checkedAt:now,identityStatus:'reviewed_ancient_origins_exact',
+      identityEvidence:null,noPriceReason:'verified_printing_quote_unavailable',marketMatchReason:'verified_printing_quote_unavailable'};
     }
    }
    if(reverse&&!rows.some(r=>plain(r.printing,'reverse')&&positive(r.quote?.amount)&&
