@@ -2,9 +2,16 @@ import {fetchRisingRivalsPrices as fetchPokemonGroupPrices} from './rising-rival
 import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from './sun-moon-review-rows.mjs';
 import {COSMIC_ECLIPSE_ROWS} from './cosmic-eclipse-review-rows.mjs';
 
-const sets={sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
+// Only the four separately identified Ancient Origins printings are repaired.
+export const ANCIENT_ORIGINS_ROWS={
+ 11:['Vespiquen',284192,'Vespiquen [Bee Drain | Fury Swipes]',101436,'Vespiquen (11)','11/98','normal',true,true],
+ 87:['Ampharos EX',284268,'Ampharos EX [Thunder Rod | Sparkling Tail]',101509,'Ampharos EX (87 Full Art)','87/98','holo',false,true],
+ 90:['Machamp EX',284271,'Machamp EX [Steaming Mad | Crazy Hammer]',101512,'Machamp EX (90 Full Art)','90/98','holo',false,true],
+ 93:['Giratina EX',284274,'Giratina EX [Renegade Pulse | Chaos Wheel]',101515,'Giratina EX (93 Full Art)','93/98','holo',false,true]
+};
+const sets={xy7:[1660,1576,ANCIENT_ORIGINS_ROWS],sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
 const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171','sm12-266']);
-const cmVia='Cardmarket daily extract', tcgVia='verified Sun & Moon printing via TCGCSV';
+const cmVia='Cardmarket daily extract';
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const fresh=(date,now)=>{const age=Date.parse(now)-Date.parse(date);return age>=-3600000&&age<=7*86400000;};
 const plain=(p,type)=>p?.type===type&&p.size==='standard'&&!p.foil&&!p.subtype&&p.stamp?.length===0;
@@ -19,6 +26,7 @@ export async function fetchSunMoonReviewPrices(fetchImpl=fetch,now=new Date().to
 export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
  const cmReady=fresh(direct?.updated,now)&&!!direct?.catalogue?.size;
  for(const [sid,[expansion,group,reviewed]] of Object.entries(sets)){
+  const tcgVia=sid==='xy7'?'verified Ancient Origins printing via TCGCSV':'verified Sun & Moon printing via TCGCSV';
   const feed=feeds?.[sid],tcgReady=fresh(feed?.updated,now)&&Array.isArray(feed.products)&&Array.isArray(feed.prices);
   const products=index(tcgReady?feed.products:[],'productId'),prices=index(tcgReady?feed.prices:[],'productId');
   for(const [number,[name,cmId,cmName,tcgId,tcgName,printed,baseType,reverse,repairBase]] of Object.entries(reviewed)){
@@ -73,7 +81,7 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
      setRow(baseType,b.quote,b.retained);
      baseUpdate={quote:b.quote,baseFinish:baseType,retained:b.retained,noFreshQuote:b.retained,
       rejectCachedQuote:true,checkedAt:b.retained?(old?.checkedAt||card.checkedAt):now,
-      identityStatus:'reviewed_sun_moon_exact',noPriceReason:null,marketMatchReason:null,
+      identityStatus:sid==='xy7'?'reviewed_ancient_origins_exact':'reviewed_sun_moon_exact',noPriceReason:null,marketMatchReason:null,
       identityEvidence:{cardId:id,productId:b.quote.productId,
        url:b.quote.currency==='EUR'?'https://www.cardmarket.com/en/Pokemon/Products?idProduct='+cmId:
         'https://www.tcgplayer.com/product/'+tcgId,

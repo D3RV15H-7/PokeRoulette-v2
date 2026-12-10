@@ -4,13 +4,13 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from '../scripts/sun-moon-review-rows.mjs';
 import {COSMIC_ECLIPSE_ROWS} from '../scripts/cosmic-eclipse-review-rows.mjs';
-import {applySunMoonReviewPrices} from '../scripts/sun-moon-review-prices.mjs';
+import {applySunMoonReviewPrices,ANCIENT_ORIGINS_ROWS} from '../scripts/sun-moon-review-prices.mjs';
 
 const now='2026-12-10T20:30:00Z',updated='2026-12-10T01:30:00Z';
 const plain=(type,stamp=[])=>({type,foil:'',subtype:'',size:'standard',stamp});
 function fixture(){
  const snapshot={cards:{}},direct={updated,catalogue:new Map(),guide:new Map()},feeds={};
- for(const [sid,rows,group,exp,ids] of [['sm1',SM_BASE_ROWS,1863,1745,[17,162,163,168]],['sm5',ULTRA_PRISM_ROWS,2178,2065,[67,129,168,170]],['sm12',COSMIC_ECLIPSE_ROWS,2534,2644,[29,195,196,197,200,230,232,266]]]){
+ for(const [sid,rows,group,exp,ids] of [['sm1',SM_BASE_ROWS,1863,1745,[17,162,163,168]],['sm5',ULTRA_PRISM_ROWS,2178,2065,[67,129,168,170]],['sm12',COSMIC_ECLIPSE_ROWS,2534,2644,[29,195,196,197,200,230,232,266]],['xy7',ANCIENT_ORIGINS_ROWS,1576,1660,[11,87,90,93]]]){
   const f=feeds[sid]={updated,products:[],prices:[]};
   for(const n of ids){
    const [name,cmid,cmt,tid,tt,num,type,rev,base]=rows[n];
@@ -91,6 +91,36 @@ test('Cosmic Eclipse falls back to the verified numbered TCGplayer product and e
  assert.equal(rev(f,id).quote.finishBucket,'Reverse Holofoil');
  assert.equal(rev(f,id).quote.amount,12);
 });
+test('Ancient Origins keeps each numbered full art and both Vespiquen cards distinct',()=>{
+ const f=fixture();
+ for(const [n, productId] of [[10,284191],[27,284208],[37,284218],[57,284238]]){
+  f.snapshot.cards['xy7-'+n]={setId:'xy7',number:String(n),name:'Regular printing',quote:{amount:2,productId},printingQuotes:[]};
+ }
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ assert.equal(get(f,'xy7-10').quote.productId,284191);
+ assert.equal(get(f,'xy7-11').quote.productId,284192);
+ assert.equal(rev(f,'xy7-11').quote.fieldSuffix,'-holo');
+ for(const [n,productId] of [[87,284268],[90,284271],[93,284274]]){
+  const card=get(f,'xy7-'+n);
+  assert.equal(card.quote.productId,productId);
+  assert.equal(card.baseFinish,'holo');
+  assert.equal(card.reviewedSunMoonPrintings.holoOnly,true);
+  assert.equal(rev(f,'xy7-'+n),undefined);
+ }
+ assert.equal(get(f,'xy7-57').quote.productId,284238);
+});
+test('Ancient Origins uses only the exact numbered Holofoil fallback when Cardmarket fails validation',()=>{
+ const f=fixture();
+ f.direct.catalogue.get(284274).idExpansion=999;
+ applySunMoonReviewPrices(f.snapshot,null,f.direct,f.feeds,now);
+ assert.equal(get(f,'xy7-93').quote.productId,101515);
+ assert.equal(get(f,'xy7-93').quote.finishBucket,'Holofoil');
+ const bad=fixture();
+ bad.direct.catalogue.delete(284274);
+ bad.feeds.xy7.products.find(p=>p.productId===101515).extendedData[0].value='57/98';
+ applySunMoonReviewPrices(bad.snapshot,null,bad.direct,bad.feeds,now);
+ assert.equal(get(bad,'xy7-93').quote,null);
+});
 test('frontend uses reviewed booster identity only for a matching set and number',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
  const a=html.indexOf('function getReviewedSunMoonPrintings('),b=html.indexOf('function getNamedCardVariantDefinitions(',a);
@@ -100,6 +130,7 @@ test('frontend uses reviewed booster identity only for a matching set and number
  const card={_tcgDexDetailId:'sm5-168',number:'168/156',_reviewedSunMoonPrintings:review};
  assert.equal(c.getReviewedSunMoonPrintings(card),review);
  assert.equal(c.getReviewedSunMoonPrintings({...card,number:'129'}),null);
+ assert.equal(c.getReviewedSunMoonPrintings({...card,_tcgDexDetailId:'xy7-93',number:'93/98'}),review);
  assert.equal(c.getReviewedSunMoonPrintings({...card,_tcgDexDetailId:'sm6-168'}),null);
  assert.equal(c.getReviewedSunMoonPrintings({_tcgDexDetailId:'sm12-266',number:'266/236',_reviewedSunMoonPrintings:review}),review);
 });
