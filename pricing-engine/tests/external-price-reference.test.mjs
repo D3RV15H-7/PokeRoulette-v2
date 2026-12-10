@@ -2,20 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-test('PriceCharting lookup is link-only and scoped to the correct EX Delta Species card',async()=>{
+test('the card viewer footer has only the existing eBay action',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
- const c=vm.createContext({});
- for(const name of ['getExDeltaSpeciesReverseNumber','getZoomExactPriceReference']){
-  const a=html.indexOf('function '+name+'(');assert.ok(a>=0);
-  vm.runInContext(html.slice(a,html.indexOf('\n}',a)+2),c);
- }
- const ref=c.getZoomExactPriceReference({id:'ex11-63',name:'Ditto',number:'63'});
- assert.equal(ref.variant,'Comic-Con');
- assert.equal(ref.url,'https://www.pricecharting.com/game/pokemon-delta-species/ditto-pikachu-comic-con-63');
- assert.equal('price' in ref,false);
- for(const x of [{id:'ex11-39',name:'Ditto',number:'39'},{id:'ex11-63',name:'Ditto',number:'39',setId:'ex11'},
-  {id:'neo1-63',name:'Ditto',number:'63',setId:'neo1'},{id:'ex11-63',name:'Pikachu',number:'63'}])
-  assert.equal(c.getZoomExactPriceReference(x),null);
+ const a=html.indexOf('function renderZoomMainEbayLink(');
+ const b=html.indexOf('function renderZoomVariantLinks(',a);
+ assert.ok(a>=0&&b>a);
+ let clicks=0,focus=0,stops=0;
+ const button={addEventListener(type,fn){assert.equal(type,'click');fn({stopPropagation(){clicks++;}});},
+  focus(){focus++;}};
+ const footer={contains:()=>true,querySelectorAll:()=>[button],querySelector:()=>button};
+ const c=vm.createContext({document:{getElementById:()=>footer,activeElement:button},
+  getZoomMainEbayMarkup:()=>'<a href="https://www.ebay.co.uk/">eBay</a>',stopZoomAutoplay(){stops++;}});
+ vm.runInContext(html.slice(a,b),c);
+ c.renderZoomMainEbayLink({id:'ex11-63'},[]);
+ assert.equal(footer.innerHTML,'<a href="https://www.ebay.co.uk/">eBay</a>');
+ assert.equal(footer.hidden,false);
+ assert.equal(clicks,1); assert.equal(stops,1); assert.equal(focus,1);
+ assert.doesNotMatch(html,/getZoomExactPriceReference|zoom-price-reference|ditto-pikachu-comic-con-63/i);
 });
 
 test('Comic-Con is a distinct non-holo event and inherits only its own older saved tick',async()=>{
