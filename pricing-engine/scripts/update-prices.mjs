@@ -2,14 +2,15 @@ import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {selectQuote,baseFinish,clean,normalNumber} from './price-model.mjs';
-import {CARDMARKET_URLS,indexCardmarket,directCardmarketQuote,preferDirectQuote,hydrateCardmarketIdentity,verifiedPrintingName} from './cardmarket-source.mjs';
+import {CARDMARKET_URLS,indexCardmarket,directCardmarketQuote,directCardmarketListing,preferDirectQuote,hydrateCardmarketIdentity,verifiedPrintingName} from './cardmarket-source.mjs';
 import {auditIdentities,identityPolicy,correctedCard} from './identity-policy.mjs';
 import {printingPrices} from './printing-prices.mjs';
 import {resolveIdentities} from './resolve-identities.mjs';
 import {normalizeMarketplaceName} from './marketplace-identity.mjs';
 import {writeCoverageReport} from './coverage-report.mjs';
 import {sourceBasePolicy} from './source-base-links.mjs';
-import {applyVerifiedProviderFallback} from './verified-provider-fallback.mjs';
+import {applyVerifiedProviderFallback,verifiedProviderQuote} from './verified-provider-fallback.mjs';
+import {applyWeeklyMarketPolicy,weeklyMarketEvidence} from './weekly-market-policy.mjs';
 import {applyDevelopmentFallback} from './development-fallback.mjs';
 import {addTrickOrTradePrices,addTrickOrTradeCosmosPrices,fetchTrickOrTradeCosmos} from './trick-or-trade-prices.mjs';
 import {addHolidayCalendarPrices,fetchHolidayCalendarFallback} from './holiday-calendar-prices.mjs';
@@ -69,7 +70,9 @@ export function priceRecord(card,previous,now,directData=null){
   policy=sourceBasePolicy(originalCard,directData)||{kind:'conflict'};
   if(policy.kind==='verified_base')card=correctedCard(originalCard,policy,directData);
  }
- const finish=baseFinish(card),quote=policy?.kind==='conflict'?null:preferDirectQuote(selectQuote(card,finish),directCardmarketQuote(card,directData));
+ const finish=baseFinish(card);
+ const marketListing=policy?.kind==='conflict'?null:directCardmarketListing(card,directData,finish);
+ const quote=policy?.kind==='conflict'?null:preferDirectQuote(selectQuote(card,finish),directCardmarketQuote(card,directData,finish,marketListing));
  const anyPricing=card.pricing?.cardmarket||card.pricing?.tcgplayer||(card.variants_detailed||card.variantsDetailed||[]).some(v=>v.pricing?.cardmarket||v.pricing?.tcgplayer);
  const noPriceReason=directData||anyPricing?'source_has_no_supported_market_quote':'source_pricing_empty';
  const marketMatchReason=card._identityMapRejected?'identity_not_verified':card._identitySourceApplied?'market_quote_missing':directData&&!anyPricing?'no_verified_marketplace_link':noPriceReason;
@@ -93,9 +96,14 @@ export function priceRecord(card,previous,now,directData=null){
  // Preserve its real quote and source date, but report the retention explicitly.
  if(!quote&&!record.noPriceReason){record.noPriceReason=noPriceReason;record.marketMatchReason=marketMatchReason;}
  const sameVerifiedProduct=['numbered','corrected','verified_base'].includes(policy?.kind)&&Number(previous?.quote?.productId)===Number(policy.productId);
- if(!quote&&previous?.quote&&['Cardmarket trend','TCGplayer market'].includes(previous.quote.source)&&(!policy||sameVerifiedProduct)){record.quote=previous.quote;record.checkedAt=previous.checkedAt;record.retained=true;record.noFreshQuote=true;}
+ if(!quote&&previous?.quote&&['Cardmarket trend','Cardmarket 7-day avg','TCGplayer market'].includes(previous.quote.source)&&(!policy||sameVerifiedProduct)){record.quote=previous.quote;record.checkedAt=previous.checkedAt;record.retained=true;record.noFreshQuote=true;}
  record=applyVerifiedProviderFallback(record,originalCard,now);
  record=applyDevelopmentFallback(record,originalCard,now,directData?.developmentMapping,policy|| (card._identityMapRejected ? {kind:'conflict'} : null));
+ if(marketListing){
+  const baseVariant=record.printingQuotes.find(row=>row.printing.type===finish&&!row.printing.foil&&!row.printing.subtype&&!row.printing.stamp.length);
+  Object.defineProperty(record,weeklyMarketEvidence,{value:{market:marketListing,
+   tcg:verifiedProviderQuote(originalCard,finish,now)||baseVariant?.[weeklyMarketEvidence]?.tcg,quote:record.quote},enumerable:false});
+ }
  return record;
 }
 // Per-card pricing exception: use the requested rolling EU product average,
@@ -390,6 +398,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  applyExDeltaSpeciesPrices(snapshot,previous,directData,exDeltaSpeciesPrices,now);
  applyExDeltaEventPrices(snapshot,previous,exDeltaEventPrices,now);
  applySunMoonReviewPrices(snapshot,previous,directData,sunMoonReviewPrices,now);
+ Object.assign(summary,applyWeeklyMarketPolicy(snapshot,previous,directData,now));
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;

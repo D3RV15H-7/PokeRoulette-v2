@@ -72,7 +72,7 @@ export function hydrateCardmarketIdentity(card,data){
  }
  return {...card,_identityMapRejected:true};
 }
-export function directCardmarketQuote(card,data,finishOverride=null){
+export function directCardmarketListing(card,data,finishOverride=null){
  if(!data||card._identityMapRejected)return null;
  const finish=finishOverride||baseFinish(card);
  const details=(card.variants_detailed||card.variantsDetailed||[]).filter(v=>v.variantId!=='generated'&&v.type===finish&&(!v.size||v.size==='standard')&&(!v.languages?.length||v.languages.some(l=>/^en(?:-|$)/i.test(l)))&&!v.staff);
@@ -95,14 +95,18 @@ export function directCardmarketQuote(card,data,finishOverride=null){
   const parsed=known&&/^(.+?)\s*\[([^\]]+)\]\s*$/.exec(known.name);
   id=parsed&&signature(parsed[1],parsed[2].split('|').map(s=>s.trim()))===signature(card.name,moves)?anchor[0]:card._cardmarketNameUnique===true?data.release.get(signature(card.name,moves))||null:null;
  }
- const product=data.catalogue.get(id),row=data.guide.get(id);
+ const product=data.catalogue.get(id);
  const pair=data.approvedFinishPairs?.get(card.id);if(pair&&pair.productId===id&&pair.finish===finish)suffix=pair.fieldSuffix;
  const numbered=data.numberedLinks?.get(card.id)?.printings?.find(v=>v.type===finish&&Number(v.productId)===Number(id));
  if(numbered&&['','-holo'].includes(numbered.fieldSuffix))suffix=numbered.fieldSuffix;
- if(!product||!row||(!productMatchesCard(card,product)&&!numberedProductMatches(card,product,data)))return null;
- const candidates=[['trend',0,'Cardmarket trend']];
- for(const [field,priority,source] of candidates){const amount=positive(row[field+suffix]);if(amount!==null)return {amount,currency:'EUR',source,updated:data.updated,priority,via:'Cardmarket daily extract',productId:id,fieldSuffix:suffix};}
- return null;
+ if(!product||(!productMatchesCard(card,product)&&!numberedProductMatches(card,product,data)))return null;
+ return {productId:id,fieldSuffix:suffix};
+}
+export function directCardmarketQuote(card,data,finishOverride=null,listing=directCardmarketListing(card,data,finishOverride)){
+ if(!listing)return null;
+ const {productId,fieldSuffix}=listing;
+ const amount=positive(data.guide.get(productId)?.['trend'+fieldSuffix]);
+ return amount===null?null:{amount,currency:'EUR',source:'Cardmarket trend',updated:data.updated,priority:0,via:'Cardmarket daily extract',productId,fieldSuffix};
 }
 export function preferDirectQuote(existing,direct){
  if(!direct)return existing;

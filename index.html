@@ -4616,6 +4616,7 @@ body.has-active #wheelWrap {
   display:flex; align-items:center; justify-content:space-between; padding:1px 2px; gap:4px;
 }
 #tcgZoomVariants .tcg-variant-label {min-width:0;flex:1;overflow:hidden;line-height:1.1;}
+#tcgZoomVariants .tcg-version-price-source { text-decoration:none; color:var(--sub); font-weight:600; margin-left:.2em; }
 #tcgZoomVariants .tcg-variant-label-line {display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.15;}
 #tcgZoomVariants .zoom-variant-notice { grid-column:1/-1; grid-row:1 / span 4; align-self:center; text-align:center; color:var(--sub); font-size:.84rem; }
 </style>
@@ -5626,7 +5627,7 @@ body.has-active #wheelWrap {
       </details>
       <details class="info-accordion-card info-card-3">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">£</span><span class="info-accordion-heading"><strong>Prices &amp; Card Data</strong><small>Understand values, sources and updates.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
-        <div class="info-accordion-detail"><p>GBP estimates prioritise Cardmarket Trend, then TCGplayer Market and Cardmarket AVG when available.<br>Missing quotes display N/A.</p>
+        <div class="info-accordion-detail"><p>GBP estimates use Cardmarket Trend when reliable, then its 7-day average, then the exact TCGplayer Market price. TCGplayer is a US estimate converted to GBP.<br>Missing quotes display N/A.</p>
         <p>Source dates reflect supplied pricing data.<br>Prices update daily.</p></div>
       </details>
       <details class="info-accordion-card info-card-4">
@@ -7291,7 +7292,10 @@ function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSe
     const value = printingPriceLabel(card,key) || (zoom && count === 1 &&
       legacyPrice != null && legacyPrice !== '' && Number.isFinite(Number(legacyPrice)) &&
       Number(legacyPrice) >= 0 ? '£' + Number(legacyPrice).toFixed(2) : zoom ? 'N/A' : '');
-    const price = value ? `<span class="tcg-version-price" style="font-size:.78em;opacity:.85;margin-left:.4em;white-space:nowrap">${escapeSetVariantHtml(value)}</span>` : '';
+    const source = zoom && value && value !== 'N/A' && typeof getPrintingPriceSource === 'function'
+      ? getPrintingPriceSource(card,key) : null;
+    const badge = source ? ` <abbr class="tcg-version-price-source" title="${escapeSetVariantHtml(source.full)}" aria-label="${escapeSetVariantHtml(source.full)}">${source.label}</abbr>` : '';
+    const price = value ? `<span class="tcg-version-price" style="font-size:.78em;opacity:.85;margin-left:.4em;white-space:nowrap">${escapeSetVariantHtml(value)}${badge}</span>` : '';
     const keyHtml = escapeSetVariantHtml(key);
     const kind = getSetVariantCategory(card,key,label);
     const labelMarkup = '<span class="tcg-variant-label">' + getSetVariantLabelMarkup(label,price,zoom) + '</span>';
@@ -12150,12 +12154,18 @@ function getTcgDexFinishEvidence(card) {
 function getPriceFromTcgDexVariantPricing(pricing, withPriority = false) {
   if (!pricing || typeof pricing !== 'object') return null;
   const tcg = pricing.tcgplayer || {}, cm = pricing.cardmarket || {};
-  // A low listing or an asking-price median is not a market valuation.
+  // A low listing corroborates an anomaly; it is never used as a valuation.
+  const trend=getNumericPrice(cm.trend??pricing.trend), week=getNumericPrice(cm.avg7??pricing.avg7);
+  const month=getNumericPrice(cm.avg30??pricing.avg30), today=getNumericPrice(cm.avg1??pricing.avg1);
+  const low=getNumericPrice(cm.low??pricing.low);
+  const badLow=trend>0&&low>trend*10&&(week>trend*10||month>trend*10);
+  const badHigh=week>0&&month>0&&Math.max(week,month)<=3*Math.min(week,month)&&trend>10*Math.max(week,month);
+  const useWeek=week>0&&[month,today].some(n=>n>0&&Math.max(n,week)<=5*Math.min(n,week))&&!(low>week*10&&month>week*10);
   const candidates = [
-    [cm.trend ?? pricing.trend, 'EUR', 'Cardmarket trend', cm.updated],
+    [badLow||badHigh?null:trend, 'EUR', 'Cardmarket trend', cm.updated],
+    [useWeek?week:null, 'EUR', 'Cardmarket 7-day avg', cm.updated],
     [tcg.marketPrice ?? tcg.market, 'USD', 'TCGplayer market', tcg.updated],
-    [cm.avg30 ?? pricing.avg30, 'EUR', 'Cardmarket 30-day avg', cm.updated],
-    [cm.avg7 ?? pricing.avg7, 'EUR', 'Cardmarket 7-day avg', cm.updated],
+    [month, 'EUR', 'Cardmarket 30-day avg', cm.updated],
     [cm.avg ?? cm.average ?? pricing.average ?? pricing.avg, 'EUR', 'Cardmarket average', cm.updated],
     [cm.avg1 ?? pricing.avg1, 'EUR', 'Cardmarket 1-day avg', cm.updated]
   ];
@@ -12171,8 +12181,12 @@ function getPriceFromTcgDexVariantPricing(pricing, withPriority = false) {
 function chooseTcgPriceQuote(a, b) {
   // Re-rank saved quotes by source: their stored priority may predate
   // the Cardmarket-first preference.
-  const sources = ['Cardmarket trend', 'TCGplayer market', 'Cardmarket 30-day avg',
-    'Cardmarket 7-day avg', 'Cardmarket average', 'Cardmarket 1-day avg'];
+  // The exact shared quote already passed outlier checks. Raw provider
+  // details for this same card must not resurrect the rejected Trend.
+  if (a?.pricingPolicy && !b?.pricingPolicy) return a;
+  if (b?.pricingPolicy && !a?.pricingPolicy) return b;
+  const sources = ['Cardmarket trend', 'Cardmarket 7-day avg', 'TCGplayer market',
+    'Cardmarket 30-day avg', 'Cardmarket average', 'Cardmarket 1-day avg'];
   const rank = quote => {
     if (!quote) return null;
     const priority = sources.indexOf(quote.source);
@@ -15215,6 +15229,16 @@ function printingPriceLabel(card,key){
   const quote=selectedPrintingQuote(card,key);
   return quote?'£'+convertTcgQuote(quote).toFixed(2):'N/A';
 }
+function getPrintingPriceSource(card,key){
+  const quote=(card?._printingQuotesVersion>=252?selectedPrintingQuote(card,key):null) ||
+    (key==='standard'?card?._priceQuote:null);
+  return {
+    'Cardmarket trend':{label:'CM Trend',full:'Cardmarket Trend'},
+    'Cardmarket 7-day avg':{label:'CM 7d',full:'Cardmarket 7-day average'},
+    'Cardmarket 30-day avg':{label:'CM 30d',full:'Cardmarket 30-day average'},
+    'TCGplayer market':{label:'TCGplayer',full:'TCGplayer US Market, converted to GBP'}
+  }[quote?.source]||null;
+}
 function calculateProfileValues(cards,stats){
   const result={};
   for(const [section,owned] of [['dex',memCardCol],['sets',stats.ownedCardKeys]]){
@@ -15714,7 +15738,7 @@ function reviewedSnapshotIdentityMatchesV322(record,rule){
 function reviewedPublishedQuoteV322(record,rule,now){
   const q=record?.quote,e=record?.identityEvidence;
   if(!q||!reviewedQuoteDateValidV322(q.updated,now)||getNumericPrice(q.amount)===null||record.identityStatus==='conflict'||record.baseFinish!==rule.baseFinish)return null;
-  if(q.source==='Cardmarket trend'&&q.currency==='EUR'&&
+  if(['Cardmarket trend','Cardmarket 7-day avg'].includes(q.source)&&q.currency==='EUR'&&
     (rule.cardmarketIds.includes(Number(q.productId))||
      ['numbered','verified_base'].includes(record.identityStatus)&&e?.cardId===rule.id&&Number(e.productId)===Number(q.productId)&&e.url))return q;
   if(q.source==='TCGplayer market'&&q.currency==='USD'&&Number(q.productId)===rule.tcgplayerId)return q;
@@ -15725,12 +15749,16 @@ function reviewedRecordFromDetailV322(record,detail,rule,now=Date.now()){
   let quote=reviewedQuoteFromDetailV322(detail,rule,rule.baseFinish,now);
   const published=reviewedPublishedQuoteV322(record,rule,now);
   // An independently verified Cardmarket feed correction still takes priority.
-  if(published&&(!quote||published.source==='Cardmarket trend'&&quote.source!=='Cardmarket trend'||
+  if(published&&(published.pricingPolicy||!quote||published.source==='Cardmarket trend'&&quote.source!=='Cardmarket trend'||
       published.source===quote.source&&Date.parse(published.updated)>Date.parse(quote.updated)))quote=published;
   if(!quote)return null;
   const plain=p=>!p?.foil&&!p?.subtype&&!p?.stamp?.length&&(!p?.size||p.size==='standard');
   const extra=(record.printingQuotes||[]).filter(r=>!plain(r.printing)).map(r=>record.identityStatus==='conflict'?{...r,quote:null,reason:'printing_identity_still_unverified'}:r);
-  const printingQuotes=rule.finishes.map(type=>({printing:{type,foil:'',subtype:'',size:'standard',stamp:[]},quote:type===rule.baseFinish?quote:reviewedQuoteFromDetailV322(detail,rule,type,now),reason:null}));
+  const printingQuotes=rule.finishes.map(type=>{
+    const selected=typeof reviewedPublishedPrintingV327==='function'?reviewedPublishedPrintingV327(record,rule,type,now):null;
+    const amount=type===rule.baseFinish?quote:selected?.pricingPolicy?selected:reviewedQuoteFromDetailV322(detail,rule,type,now);
+    return {printing:{type,foil:'',subtype:'',size:'standard',stamp:[]},quote:amount,reason:null};
+  });
   for(const row of printingQuotes)if(!row.quote)row.reason='verified_printing_quote_unavailable';
   return {...record,nameAliases:[...new Set([...(record.nameAliases||[]),...(rule.nameAliases||[])])],baseFinish:rule.baseFinish,quote,printingQuotes:[...printingQuotes,...extra],printingQuotesVersion:252,
     identityStatus:'html_reviewed_v322',identityPolicyVersion:322,rejectCachedQuote:true,
@@ -15757,8 +15785,8 @@ function reviewedPublishedPrintingV327(record,rule,type,now){
   const row=(record.printingQuotes||[]).find(p=>p.printing?.type===type&&
     (!p.printing.size||p.printing.size==='standard')&&!p.printing.foil&&!p.printing.subtype&&!p.printing.stamp?.length);
   const q=row?.quote;if(!q||!reviewedQuoteDateValidV322(q.updated,now)||getNumericPrice(q.amount)===null)return null;
-  if(q.source==='Cardmarket trend'&&q.currency==='EUR'&&
-    (rule.cardmarketIds.includes(Number(q.productId))||base.source==='Cardmarket trend'&&Number(q.productId)===Number(base.productId)))return q;
+  if(['Cardmarket trend','Cardmarket 7-day avg'].includes(q.source)&&q.currency==='EUR'&&
+    (rule.cardmarketIds.includes(Number(q.productId))||base.currency==='EUR'&&Number(q.productId)===Number(base.productId)))return q;
   if(q.source==='TCGplayer market'&&q.currency==='USD'&&Number(q.productId)===rule.tcgplayerId)return q;
   return null;
 }
@@ -15772,7 +15800,7 @@ async function applyReviewedPriceCorrectionsV322(data,fetcher=fetchJsonWithRetry
   const cards={...data.cards};let changed=false;
   const queue=Object.values(REVIEWED_PRICE_RULES_V322);let next=0;
   const applyRule=async rule=>{
-    const record=cards[rule.id];if(!reviewedSnapshotIdentityMatchesV322(record,rule))return;
+    const record=cards[rule.id];if(!reviewedSnapshotIdentityMatchesV322(record,rule)||record.noPriceReason==='weekly_or_exact_market_unavailable'||record.printingQuotes?.some(r=>r.reason==='weekly_or_exact_market_unavailable'))return;
     const published=reviewedPublishedQuoteV322(record,rule,now);
     const complete=rule.finishes.every(type=>reviewedPublishedPrintingV327(record,rule,type,now));
     if(published&&complete)return;
