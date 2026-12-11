@@ -10,7 +10,7 @@
     ++epoch;
     panel?.parentElement?.classList.remove('variant-artwork-eligible', 'variant-artwork-alternate');
     panel?.remove(); panel = null;
-    artworkNote?.remove(); artworkNote = null;
+    if (artworkNote) artworkNote.textContent = '';
     ctx = null; gesture = null; selected = 0; paintedKey = 'standard';
   };
   function paint(force = false) {
@@ -74,7 +74,19 @@
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       panel.animate([{opacity:.55}, {opacity:1}], {duration:155, easing:'ease-out'});
   }
+  function syncArtworkNote(card) {
+    const enabled = isSampleSet(card);
+    if (enabled && !artworkNote) {
+      artworkNote = document.createElement('small');
+      artworkNote.className = 'variant-artwork-note';
+      artworkNote.setAttribute('role', 'status');
+      document.getElementById('zoomVariantArea')?.prepend(artworkNote);
+    }
+    // Every card in the trial set gets the same space, even single-print cards.
+    if (artworkNote) artworkNote.hidden = !enabled;
+  }
   function rows(card, container, options, readOnly) {
+    syncArtworkNote(card);
     const printings = options.filter(option => option.key !== 'other');
     const slot = front()?.closest('.tcg-carousel-card');
     if (!slot || !isSampleSet(card) || !printings.some(p => p.key === 'standard') || printings.length < 2) { clear(); return; }
@@ -88,10 +100,6 @@
       panel.innerHTML = '<div class="variant-artwork-content"></div><span class="variant-artwork-label" aria-live="polite"></span>';
       slot.append(panel);
       slot.classList.add('variant-artwork-eligible');
-      artworkNote = document.createElement('small');
-      artworkNote.className = 'variant-artwork-note';
-      artworkNote.setAttribute('role', 'status');
-      document.getElementById('zoomVariantArea')?.append(artworkNote);
     }
     container.querySelectorAll('[data-printing-key]').forEach(row => {
       const index = printings.findIndex(p => p.key === row.dataset.printingKey);
