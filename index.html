@@ -5088,6 +5088,7 @@ body.has-active #wheelWrap {
   }
 }
 </style>
+<link rel="stylesheet" href="assets/variant-artwork/zoom-variant-artwork.css?v=1">
 </head>
 <body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="dockArtworkAlpha433" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.8 2.8 2.8 0 -1.25" result="maskRaw"/><feComposite in="SourceGraphic" in2="maskRaw" operator="in"/></filter><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
@@ -7369,27 +7370,27 @@ function fitSetVariantLabels(container) {
 function renderZoomSetVariants(container, card, options = getAvailableSetCardVariants(card), readOnly = false) {
   const sameCard = container._variantPreviewCardId === card.id;
   const focused = sameCard && container.contains(document.activeElement) ? document.activeElement : null;
-  const focusKey = focused?.dataset.ebayVariant ?? focused?.dataset.variant;
-  const onLink = focused?.dataset.ebayVariant != null;
+  const focusAttr = ['ebayVariant','artworkPreview','variant'].find(attr => focused?.dataset[attr] != null);
+  const focusKey = focusAttr ? focused.dataset[focusAttr] : null;
   const scrollTop = sameCard ? container.scrollTop : 0;
   container._variantPreviewCardId = card.id;
   container.classList.toggle('has-few-variants', options.length > 0 && options.length < 4);
   container.style.display='grid';
   const links = getZoomEbayLinksByVariant(card,options);
   container.innerHTML=getSetVariantOptionsMarkup(card,true,options,readOnly,links);
+  globalThis.zoomVariantArtwork?.rows(card,container,options,readOnly);
   fitSetVariantLabels(container);
   requestAnimationFrame(() => fitSetVariantLabels(container));
   container.scrollTop = scrollTop;
   if (focusKey) {
-    const selector = onLink ? 'a[data-ebay-variant]' : 'button[data-variant]';
-    [...container.querySelectorAll(selector)].find(el =>
-      (onLink ? el.dataset.ebayVariant : el.dataset.variant) === focusKey)?.focus({preventScroll:true});
+    const selector = {ebayVariant:'a[data-ebay-variant]',artworkPreview:'button[data-artwork-preview]',variant:'button[data-variant]'}[focusAttr];
+    [...container.querySelectorAll(selector)].find(el => el.dataset[focusAttr] === focusKey)?.focus({preventScroll:true});
   }
   container.querySelectorAll('a.zoom-variant-ebay').forEach(link => link.addEventListener('click',event => {
     event.stopPropagation();
     stopZoomAutoplay();
   }));
-  container.querySelectorAll('button.tcg-zoom-variant-option').forEach(option => {
+  container.querySelectorAll('button.tcg-zoom-variant-option[data-variant]').forEach(option => {
     option.onclick=event=>{
       event.preventDefault();event.stopPropagation();
       toggleSetCardVariant(card,option.dataset.variant);
@@ -18411,9 +18412,10 @@ async function makeShareableCardImage(blob, signal) {
   }
 }
 
-async function prepareZoomCardShare(card) {
+async function prepareZoomCardShare(card, displayedVariantUrl = '') {
   const artwork = getCardArtworkSources(card);
-  const sources = [...new Set([...artwork.large, card.resolvedSmallImg, ...artwork.small])]
+  const candidates = displayedVariantUrl ? [displayedVariantUrl] : [...artwork.large, card.resolvedSmallImg, ...artwork.small];
+  const sources = [...new Set(candidates)]
     .filter(url => url && url !== TCG_CARD_ARTWORK_UNAVAILABLE && isValidFrontCardImage(url)).slice(0, 3);
   const key = JSON.stringify([card.id, getCardFingerprint(card), sources]);
   if (zoomShareState.key === key) { updateZoomShareButton(); return; }
@@ -18881,6 +18883,7 @@ function openTcgZoom(index, fromModal = false, source = null) {
   stopTcgAutoplay();
   cancelZoomCarousel();
   zoomCardMotion.closing=false;
+  window.zoomVariantArtwork?.clear();
   openedFromDexModal = fromModal;
   currentZoomIndex = index;
   const card=currentCardsList[index];
@@ -19202,7 +19205,7 @@ function toggleZoomCardMagnifier(event) {
   if (zoomCardMotion.closing || zoomCarousel.animating ||
       performance.now() < zoomCarousel.ignoreClickUntil ||
       document.getElementById('tcgZoomModal')?.style.display !== 'flex') return;
-  const source = document.getElementById('tcgZoomImg');
+  const source = window.zoomVariantArtwork?.artworkForMagnifier() || document.getElementById('tcgZoomImg');
   if (!source || !source.getAttribute('src')) return;
   stopZoomAutoplay();
   zoomCardMagnifierRestoreFocus = document.activeElement;
@@ -19222,7 +19225,7 @@ document.addEventListener('keydown', event => {
 // Keep a magnified card current if its HD artwork arrives just after tapping.
 document.getElementById('tcgZoomImg')?.addEventListener('load', event => {
   const layer = document.getElementById('zoomCardMagnifier');
-  if (!layer?.hidden) document.getElementById('zoomCardMagnifierImage').src = event.target.currentSrc || event.target.src;
+  if (!layer?.hidden && !window.zoomVariantArtwork?.showingAlternate()) document.getElementById('zoomCardMagnifierImage').src = event.target.currentSrc || event.target.src;
 });
 // Keep the current card and two neighbours per side; recycle only the farthest slot.
 const zoomCarousel = { frame: null, animating: false, drag: 0, pointer: null, ignoreClickUntil: 0, generation: 0 };
@@ -19311,6 +19314,7 @@ function renderZoomCarousel() {
 
 function commitZoomCarousel(direction) {
   if (direction) {
+    window.zoomVariantArtwork?.clear();
     const oldImg = document.getElementById('tcgZoomImg');
     const newImg = zoomViewArea.querySelector(`[data-offset="${direction}"] img`);
     // Promote the visible neighbour itself, so its artwork stays painted while
@@ -19544,7 +19548,7 @@ function zoomDragGeometry(panel, image, source) {
   const blocked=target=>Boolean(target?.closest('button,a,input,[role="button"],#tcgZoomVariants'));
   const start=event=>{
     if (zoomCardMotion.closing || modal.style.display!=='flex' || event.touches.length!==1 ||
-        blocked(event.target) || (panel.scrollTop>1 && !handle?.contains(event.target))) {gesture=null;return;}
+        window.zoomVariantArtwork?.ownsTarget(event.target) || blocked(event.target) || (panel.scrollTop>1 && !handle?.contains(event.target))) {gesture=null;return;}
     const t=event.touches[0];
     gesture={id:t.identifier,x:t.clientX,y:t.clientY,dy:0,progress:0,active:false,geometry:null};
   };
@@ -19634,6 +19638,7 @@ function closeTcgZoom(instant = false) {
 }
 function finishCloseTcgZoom() {
   hideZoomCardMagnifier();
+  window.zoomVariantArtwork?.clear();
   clearZoomInteractiveDismiss();
   stopZoomAutoplay();
   resetZoomShare();
@@ -23540,6 +23545,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 </style>
 
 
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=1"></script>
 </body>
 </html>
 

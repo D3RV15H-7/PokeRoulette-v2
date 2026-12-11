@@ -43,3 +43,25 @@ test('no borrowing when numbered identity changes; preserve exact variant on a t
  applySmPromoPrintingReview(c.snapshot,a.snapshot,c.feed,now);
  assert.equal(c.snapshot.cards['smp-SM198'].printingQuotes.find(p=>p.printing.stamp.length).quote,null);
 });
+
+test('Water Web labels are printing-specific and do not change quote identity',()=>{
+ const {snapshot,feed,quote}=fixture();
+ const updatedProduct={productId:196992,name:'Detective Pikachu - SM190 (Stamped)',groupId:1861,categoryId:3,extendedData:[{name:'Number',value:'SM190'}]};
+ feed.products.push(updatedProduct);
+ feed.prices.push({productId:196992,subTypeName:'Holofoil',marketPrice:10});
+ applySmPromoPrintingReview(snapshot,null,feed,now);
+ const meta=id=>snapshot.cards['smp-'+id].reviewedSunMoonPrintings;
+ for(const id of ['SM01','SM02','SM03']){
+  assert.deepEqual(meta(id).printings.map(p=>p.label),['Water Web Holo','Sequin Holo']);
+  assert.equal(snapshot.cards['smp-'+id].quote,quote);
+ }
+ for(const id of ['SM12','SM21','SM204']){
+  const [{label,printing}]=meta(id).printings;
+  assert.equal(label,'Water Web Holo · Stamp (Prerelease)');
+  assert.deepEqual(printing.stamp,['pre-release']);
+  assert.equal(printing.foil,'');
+ }
+ assert.deepEqual(meta('SM190').printings.map(p=>p.label),['Holo','Water Web Holo · Stamp (Detective Pikachu)']);
+ assert.equal(snapshot.cards['smp-SM190'].printingQuotes.find(p=>p.printing.stamp.includes('detective-pikachu')).quote.productId,196992);
+ for(const id of ['SM22','SM23','SM24']) assert.equal(meta(id).printings[0].label,'Cosmos Holo');
+});

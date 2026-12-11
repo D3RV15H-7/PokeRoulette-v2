@@ -142,6 +142,8 @@ jobs:
         run: |
           mkdir -p _app/_site/assets/embedded_images
           cp -R assets/embedded_images/. _app/_site/assets/embedded_images/
+          mkdir -p _app/_site/assets/variant-artwork
+          cp -R assets/variant-artwork/. _app/_site/assets/variant-artwork/
       - name: Include catalogue audit report
         run: |
           if [ -f data/catalogue-audit.json ]; then

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "byVariant": {
+    "smp-sm01:v141:%5B%22holo%22%2C%22sequin%22%2C%22%22%2C%22standard%22%2C%5B%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm01?copy=sequin-holo"
+    },
+    "smp-sm02:v141:%5B%22holo%22%2C%22sequin%22%2C%22%22%2C%22standard%22%2C%5B%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm02?copy=sequin-holo"
+    },
+    "smp-sm03:v141:%5B%22holo%22%2C%22sequin%22%2C%22%22%2C%22standard%22%2C%5B%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm03?copy=sequin-holo"
+    },
+    "smp-sm86:v141:%5B%22normal%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22build-a-bear%22%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm86?copy=build-a-bear-workshop-stamp"
+    },
+    "smp-sm170:v141:%5B%22holo%22%2C%22sheen%22%2C%22%22%2C%22standard%22%2C%5B%22detective-pikachu%22%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm170?copy=sheen-holo-detective-pikachu-stamp"
+    },
+    "smp-sm190:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22detective-pikachu%22%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm190?copy=water-web-holo-detective-pikachu-stamp"
+    },
+    "smp-sm198:v141:%5B%22holo%22%2C%22sheen%22%2C%22%22%2C%22standard%22%2C%5B%22detective-pikachu%22%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm198?copy=sheen-holo-detective-pikachu-stamp"
+    },
+    "smp-sm199:v141:%5B%22holo%22%2C%22sheen%22%2C%22%22%2C%22standard%22%2C%5B%22detective-pikachu%22%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm199?copy=sheen-holo-detective-pikachu-stamp"
+    },
+    "smp-sm200:v141:%5B%22holo%22%2C%22sheen%22%2C%22%22%2C%22standard%22%2C%5B%22detective-pikachu%22%5D%5D": {
+      "reference": "https://pennysleeve.app/sets/english/sm-black-star-promos/sm200?copy=sheen-holo-detective-pikachu-stamp"
+    },
+    "smp-sm186:v141:%5B%22normal%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-charizard-27%22%5D%5D": {
+      "reference": "https://www.tcgplayer.com/product/219066"
+    },
+    "smp-sm186:v141:%5B%22normal%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-charizard-44%22%5D%5D": {
+      "reference": "https://www.tcgplayer.com/product/219067"
+    },
+    "smp-sm65:v141:%5B%22normal%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-pikachu-25%22%5D%5D": {
+      "reference": "https://www.tcgplayer.com/product/219106"
+    },
+    "smp-sm65:v141:%5B%22normal%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-pikachu-56%22%5D%5D": {
+      "reference": "https://www.tcgplayer.com/product/219107"
+    }
+  }
+}
