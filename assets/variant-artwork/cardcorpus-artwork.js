@@ -6,7 +6,10 @@
   const slug = /^english\/[a-z0-9-]+$/;
   // Match printed identities, never Pokémon names or artwork alone.
   const name = value => String(value ?? '').normalize('NFKC').toLowerCase()
-    .replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,'-').replace(/-(?=(?:ex|gx)\b)/g,' ').replace(/\s+/g,' ').trim();
+    .replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,'-').replace(/-(?=(?:ex|gx)\b)/g,' ')
+    .replace(/(nidoran)\s*([♀♂])[\uFE0E\uFE0F]?/g,'$1$2')
+    .replace(/^unown\s+\[([a-z!?])\]$/,'unown $1')
+    .replace(/\s+(?:star|[★☆])$/,' ☆').replace(/\s+/g,' ').trim();
   function number(value) {
     return String(value ?? '').trim().toUpperCase().replace(/^#/,'').split('/')[0]
       .replace(/^([A-Z]*)0+(?=\d)/,'$1');
@@ -20,6 +23,9 @@
     tinsel_holo:['holo','tinsel'], starlight_holo:['holo','starlight'],
     poke_ball:['reverse','pokeball'], master_ball:['reverse','masterball'],
     great_ball:['reverse','greatball'], ultra_ball:['reverse','ultraball'],
+    friend_ball:['reverse','friendball'], love_ball:['reverse','loveball'],
+    dusk_ball:['reverse','duskball'], quick_ball:['reverse','quickball'],
+    energy_symbol:['reverse','energy'],
     lenticular:['lenticular','']
   };
   // Explicit equivalents only. Unrecognised or composite source stamps fail closed.
@@ -29,16 +35,27 @@
     gamestop_stamp:'gamestop', ebgames_stamp:'eb-games', toys_r_us_stamp:'toys-r-us',
     whats_your_favorite_stamp:'whats-your-favourite',  '30th_anniversary_stamp':'30th-anniversary',
     '25th_anniversary_stamp':'25th-anniversary', detective_pikachu_stamp:'detective-pikachu',
-    snowflake_stamp:'snowflake', pikachu_jack_o_lantern_stamp:'pumpkin'
+    snowflake_stamp:'snowflake', pikachu_jack_o_lantern_stamp:'pumpkin',
+    regional_championships_stamp:'regional-championships', professor_program_stamp:'professor-program',
+    pokemon_together_stamp:'pokemon-together', pokemon_day_stamp:'pokemon-day',
+    comic_con_stamp:'comic-con', origins_stamp:'origins', games_expo_stamp:'games-expo'
   };
   function signature(p) {
     return p?.size === 'standard' && Array.isArray(p.stamp)
       ? JSON.stringify([p.type,p.foil || '',p.subtype || '',[...p.stamp].sort()]) : '';
   }
-  function sourceSignature(v) {
+  // These early English releases sometimes list the e-Reader dot code
+  // on the regular front or its parallel. It is not a separate serial-code
+  // printing. A different code variant must never stand in for either.
+  const codeSets = new Set(['english/aquapolis','english/ex-ruby-sapphire','english/ex-sandstorm','english/ex-dragon']);
+  function sourceSignature(v, target) {
     if (!v || !['standard','print_run','parallel','special'].includes(v.role) ||
-      v.errorState || v.serialCode || v.serialCodeVariantOf || v.material || v.size ||
+      v.errorState || v.serialCodeVariantOf || v.material || v.size ||
       v.distributions?.some(d => ['staff','test','prototype'].includes(d.category))) return '';
+    if (v.serialCode && !(codeSets.has(target) && ['standard','parallel'].includes(v.role) &&
+        ['blank','dot_code','holo_bars'].includes(v.eReaderStrip) &&
+        /^[A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4}){2}$/i.test(v.serialCode))) return '';
+    if (v.finish === 'energy_symbol' && target !== 'english/ascended-heroes') return '';
     const finish = Object.hasOwn(finishes,v.finish) && finishes[v.finish];
     if (!finish) return '';
     const marks = [];
@@ -53,6 +70,7 @@
       if (v.editionMark !== 'first_edition') return '';
       marks.push('1st-edition');
     } else if (edition === 'shadowless') subtype = 'shadowless';
+    else if (edition === 'no_e_reader' && target === 'english/ex-ruby-sapphire' && finish[0] === 'normal') subtype = 'no-e-reader';
     else if (edition === '4th_print') subtype = '1999-2000-copyright';
     else if (edition && edition !== 'unlimited') return '';
     if (v.editionMark && edition !== 'first_edition') return '';
@@ -72,17 +90,18 @@
     }
     return {target,byNumber};
   }
-  function identify(index, card, numberValue) {
+  function identify(index, card, numberValue, printedTitle) {
     const candidates = index?.byNumber.get(number(numberValue)) || [];
-    const matches = candidates.filter(c => name(c.name) === name(card.name) ||
-      (c.englishName && name(c.englishName) === name(card.name)));
+    const names = new Set([name(card.name),name(printedTitle)].filter(Boolean));
+    const matches = candidates.filter(c => names.has(name(c.name)) ||
+      (c.englishName && names.has(name(c.englishName))));
     return matches.length === 1 ? matches[0] : null;
   }
   function exactScan(card, printing, target, isDefault) {
     const key = signature(printing);
     if (!key || !Array.isArray(card?.variants)) return null;
     const matches = card.variants.filter(v => {
-      let candidate = sourceSignature(v);
+      let candidate = sourceSignature(v,target);
       if (target === 'english/base-set' && v.edition === 'first_edition' && candidate) {
         const parts = JSON.parse(candidate); parts[2] = 'shadowless'; candidate = JSON.stringify(parts);
       }
@@ -96,10 +115,10 @@
     if (card.variants.some(other => other !== v && other.picture?.front?.image === front.image &&
       !Object.hasOwn(other.picture.front,'of'))) return null;
     return {image:'https://img.cardcorpus.com/s1/480/'+front.image+'.avif',
-      reference:'https://pennysleeve.app/sets/'+target+'/'+encodeURIComponent(card.id)};
+      reference:'https://pennysleeve.app/sets/'+target+'/'+encodeURIComponent(card.id)+'?copy='+encodeURIComponent(v.id)};
   }
   // Only one source request per visited set. Never fetch on grid render.
-  function createResolver({loadMap,fetchSet}) {
+  function createResolver({loadMap,fetchSet,displayName}) {
     const requests = new Map();
     return async (card,printing,isDefault) => {
       if (!signature(printing) || !card?.id || !card.name ||
@@ -126,7 +145,7 @@
       }
       const index = await requests.get(set);
       // If a set displays a denominator, reject a scan with a different one.
-      const candidate = identify(index,card,n);
+      const candidate = identify(index,card,n,displayName?.(card));
       const denom = value => number(String(value).split('/')[1]);
       if (denom(n) && denom(candidate?.number?.printed) !== denom(n)) return null;
       return exactScan(candidate,printing,set,isDefault);

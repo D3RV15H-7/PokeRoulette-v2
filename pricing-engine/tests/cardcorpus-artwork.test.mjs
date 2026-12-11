@@ -72,3 +72,63 @@ test('retains precise app labels without changing printed ownership keys', () =>
   assert.equal(print.foil,'');
   assert.equal(art.uiPrinting({}, {key:'standard',label:'Stamped Holo'},()=>null),null);
 });
+
+test('uses English Nidoran and Unown typography without merging different cards', async () => {
+  const t='english/delta-reign';
+  const c={...row('055','Nidoran ♀','055/103'),set:t};
+  const resolve=art.createResolver({loadMap:async()=>({me06:t}),
+    fetchSet:async()=>({id:t,language:'en',cards:[c]})});
+  const card={id:'me06-055',setId:'me06',number:'055/103',name:'Nidoran♀'};
+  assert.ok(await resolve(card,option(),true));
+  assert.equal(await resolve({...card,name:'Nidoran♂'},option(),true),null);
+  assert.equal(await resolve({...card,number:'055/104'},option(),true),null);
+  assert.equal(art.name('Unown [H]'),art.name('Unown H'));
+  assert.notEqual(art.name('Unown [H]'),art.name('Unown [I]'));
+  assert.equal(art.name('Espeon ★'),art.name('Espeon ☆'));
+});
+
+test('allows an audited app title only within the same numbered printing',async()=>{
+ const t='english/diamond-pearl';
+ const c={...row('121','Infernape LV.X','121/130'),set:t};
+ const resolve=art.createResolver({loadMap:async()=>({dp1:t}),
+   fetchSet:async()=>({id:t,language:'en',cards:[c]}),
+   displayName: card=>card.id==='dp1-121'&&card.name==='Infernape'?'Infernape LV.X':card.name});
+ const card={id:'dp1-121',setId:'dp1',number:'121/130',name:'Infernape'};
+ assert.ok(await resolve(card,option(),true));
+ assert.equal(await resolve({...card,id:'dp1-5',number:'5/130'},option(),true),null);
+ assert.equal(await resolve({...card,name:'Torterra'},option(),true),null);
+});
+
+test('preserves e-Reader A/B identity and never upgrades an alternate serial-code photo',async()=>{
+ const t='english/aquapolis';
+ const e=(suffix,n)=>({id:'50'+suffix,set:t,language:'en',name:'Golduck',
+  number:{short:'50'+suffix,printed:'50'+suffix+'/147'},defaultVariant:'non-holo',
+  variants:[{id:'non-holo',role:'standard',finish:'non_holo',serialCode:'C-12-'+suffix,eReaderStrip:'dot_code',picture:front(n)},
+   {id:'reverse-holo',role:'parallel',finish:'reverse_holo',eReaderStrip:'holo_bars',picture:front(n+1)},
+   {id:'different-code',role:'serial_code',finish:'non_holo',serialCode:'C-12-Q',serialCodeVariantOf:{id:'non-holo'},
+    eReaderStrip:'dot_code',picture:front(n+2)}]});
+ const c=e('a',41), b=e('b',48);
+ assert.match(art.exactScan(c,option('normal'),t,true).image,new RegExp(id(41)));
+ assert.match(art.exactScan(b,option('normal'),t,true).image,new RegExp(id(48)));
+ assert.match(art.exactScan(c,option('reverse'),t,false).image,new RegExp(id(42)));
+ assert.equal(art.exactScan(c,option('normal'),'english/jungle',true),null);
+ assert.equal(art.exactScan({...c,variants:[c.variants[2]]},option('normal'),t,false),null);
+ const resolve=art.createResolver({loadMap:async()=>({ecard2:t}),fetchSet:async()=>({id:t,language:'en',cards:[c,b]})});
+ assert.equal(await resolve({id:'ecard2-50a',number:'50b/147',name:'Golduck'},option('normal'),true),null);
+});
+
+test('allows only exact special foil patterns and refuses a borrowed Reverse on Giratina',()=>{
+ const t='english/delta-reign';
+ const g={...row('045','Giratina','045/103'),set:t,variants:[
+  {id:'holo',role:'standard',finish:'holo',picture:front(61)},
+  {id:'reverse-holo',role:'parallel',finish:'reverse_holo',picture:front(61,'holo')},
+  {id:'stamp',role:'special',finish:'holo',stamp:'whats_your_favorite_stamp',picture:front(62)}],defaultVariant:'holo'};
+ assert.ok(art.exactScan(g,option(),t,true));
+ assert.match(art.exactScan(g,option('holo',['whats-your-favourite']),t,false).image,new RegExp(id(62)));
+ assert.equal(art.exactScan(g,option('reverse'),t,false),null);
+ const pattern={role:'parallel',finish:'energy_symbol',picture:front(23)};
+ assert.ok(art.sourceSignature(pattern,'english/ascended-heroes'));
+ assert.equal(art.sourceSignature(pattern,'english/black-white'),'');
+ assert.notEqual(art.sourceSignature(pattern,'english/ascended-heroes'),
+   art.sourceSignature({...pattern,finish:'friend_ball'},'english/ascended-heroes'));
+});

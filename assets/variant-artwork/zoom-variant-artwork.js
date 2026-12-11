@@ -26,7 +26,8 @@
       }
       return setMapRequest;
     },
-    fetchSet: fetchJson
+    fetchSet: fetchJson,
+    displayName: card => getCardDisplayTitle(card)
   });
   let assetsRequest;
   let assetsRetryAfter = 0;
