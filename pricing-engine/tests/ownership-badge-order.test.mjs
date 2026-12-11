@@ -61,3 +61,14 @@ test('single-print cards are green, two types show two dots, and artwork-only ca
   assert.equal(button.hidden,true);
   assert.deepEqual(getDots(button),[]);
 });
+
+test('collection dots only render on thumbnails, not the large card preview', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const zoom = html.slice(html.indexOf('id="tcgZoomModal"'), html.indexOf('id="dexCardsModal"'));
+  assert.match(zoom, /id="tcgZoomImg"/);
+  assert.match(zoom, /id="tcgZoomVariants"/);
+  assert.doesNotMatch(zoom, /tcg-collection-dots|tcg-variant-selector/);
+  const grid = html.slice(html.indexOf('function renderCurrentSetCards('), html.indexOf('const TCG_SERIES_STATE_KEY'));
+  assert.match(grid, /tcg-collection-dots/);
+  assert.match(grid, /bindSetCollectionPicker/);
+});

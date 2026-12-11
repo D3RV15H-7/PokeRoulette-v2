@@ -723,12 +723,6 @@ body.has-active .wheel-wrap {
   font: 900 8px/1 system-ui, sans-serif;
 }
 .tcg-collection-dot.checked { background: var(--variant-colour); }
-.tcg-carousel-card .tcg-collection-dot { width: 14px; height: 14px; font-size: 10px; }
-.tcg-carousel-card .tcg-variant-selector { max-width: 220px; touch-action: pan-y; }
-.tcg-carousel-card .tcg-variant-option { min-height: 32px; font-size: 0.75rem; }
-.tcg-carousel-card:has(#zoomCollectionDots[aria-expanded="true"]) { touch-action: pan-y; }
-.zoom-artwork-keyboard-target { position:absolute; inset:2px; border:0; background:none; pointer-events:none; }
-.zoom-artwork-keyboard-target:focus-visible { outline:2px solid #fff; outline-offset:-2px; border-radius:8px; }
 .tcg-card-name, .tcg-card-set {
   font-size: 0.56rem;
   font-weight: 700;
@@ -5347,9 +5341,6 @@ body.has-active #wheelWrap {
       </div>
       <div class="flat-card-container tcg-carousel-card" data-offset="0">
         <img class="tcg-zoom-img" id="tcgZoomImg" src="" alt="Card HD" onerror="handleTcgImageError(this)" />
-        <button type="button" class="zoom-artwork-keyboard-target" aria-label="Enlarge card"></button>
-        <button type="button" id="zoomCollectionDots" class="tcg-collection-dots" hidden></button>
-        <div id="zoomCollectionPicker" class="tcg-variant-selector" style="display:none"></div>
       </div>
       <div class="flat-card-container tcg-carousel-card" data-offset="1" role="button" tabindex="0" aria-label="Next card" onclick="navigateZoomCard(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateZoomCard(1);}" hidden>
         <img class="tcg-zoom-img" alt="Next card" />
@@ -10854,9 +10845,6 @@ function paintVisibleCardDetails(card) {
     renderZoomVariantLinks(card);
     if (activeTcgSet) {
       document.getElementById('zoomContainer')?.classList.toggle('card-owned', isSetCardCollected(card));
-      paintSetCollectionDots(document.getElementById('zoomCollectionDots'), card);
-      const picker = document.getElementById('zoomCollectionPicker');
-      if (picker === openSetCardVariantSelector) refreshSetCollectionPicker(picker, card);
     }
   }
 }
@@ -13651,7 +13639,7 @@ function refreshSetCollectionPicker(selector, card) {
   if (focused) Array.from(selector.querySelectorAll('[data-variant]'))
     .find(row => row.dataset.variant === focused)?.focus({preventScroll:true});
 }
-function bindSetCollectionPicker(button, selector, getCard, beforeOpen = null) {
+function bindSetCollectionPicker(button, selector, getCard) {
   const toggle = (card, variant) => {
     const previous = isSetCardVariantOwned(card, variant);
     toggleSetCardVariant(card, variant);
@@ -13665,7 +13653,6 @@ function bindSetCollectionPicker(button, selector, getCard, beforeOpen = null) {
     const card = getCard();
     const options = card && getAvailableSetCardVariants(card);
     if (!options?.length) return;
-    beforeOpen?.();
     const wasOpen = selector === openSetCardVariantSelector;
     closeSetCardVariantSelector();
     if (options.length === 1) {
@@ -19154,9 +19141,6 @@ function updateZoomModalContent() {
   // Rows reset when moving cards, but can preserve the visible scan on refresh.
   // Read the actual front after that decision; never share another printing.
   prepareZoomCardShare(card, window.zoomVariantArtwork?.artworkForMagnifier()?.src);
-  const zoomDots = document.getElementById('zoomCollectionDots');
-  if (activeTcgSet) paintSetCollectionDots(zoomDots, card);
-  else zoomDots.hidden = true;
 
   const zoomCheckCircle = document.getElementById('zoomCheckCircle');
   const zoomContainer = document.getElementById('zoomContainer');
@@ -19411,7 +19395,9 @@ function renderZoomCarousel() {
       slot.removeAttribute('aria-label');
       if (offset === 0) {
         slot.removeAttribute('aria-hidden');
-        slot.querySelector('.zoom-artwork-keyboard-target').setAttribute('aria-label', `Enlarge card: ${card.name}`);
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('tabindex', '0');
+        slot.setAttribute('aria-label', `Enlarge card: ${card.name}`);
       } else slot.setAttribute('aria-hidden', 'true');
     }
     if (offset !== 0) {
@@ -19538,9 +19524,6 @@ function endZoomSwipe(cancelled = false) {
   settleZoomCarousel(direction);
 }
 if (zoomViewArea) {
-  bindSetCollectionPicker(document.getElementById('zoomCollectionDots'), document.getElementById('zoomCollectionPicker'),
-    () => activeTcgSet && currentCardsList[currentZoomIndex], stopZoomAutoplay);
-  const isCollectionControl = target => target?.closest?.('.tcg-collection-dots,.tcg-variant-selector');
   zoomViewArea.querySelectorAll('.tcg-carousel-card').forEach(slot => {
     slot.onclick = () => {
       const direction = Number(slot.dataset.offset);
@@ -19548,7 +19531,6 @@ if (zoomViewArea) {
       else toggleZoomCardMagnifier();
     };
     slot.onkeydown = event => {
-      if (isCollectionControl(event.target)) return;
       const direction = Number(slot.dataset.offset);
       if (['Enter', ' '].includes(event.key)) {
         event.preventDefault();
@@ -19566,7 +19548,7 @@ if (zoomViewArea) {
     zoomViewArea.addEventListener('pointerdown', event => {
       // Touch is handled below, including on Safari versions with PointerEvent.
       // Never handle the same finger through both event streams.
-      if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0 || isCollectionControl(event.target)) return;
+      if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0) return;
       beginZoomSwipe(event.clientX, event.clientY, event.pointerId);
     });
     window.addEventListener('pointermove', event => {
@@ -19588,7 +19570,6 @@ if (zoomViewArea) {
     });
   }
   zoomViewArea.addEventListener('touchstart', event => {
-    if (isCollectionControl(event.target)) return;
     if (event.touches.length !== 1) return endZoomSwipe(true);
     const touch = event.touches[0]; beginZoomSwipe(touch.clientX, touch.clientY, `touch:${touch.identifier}`);
   }, { passive: true });
@@ -23670,7 +23651,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 
 <script src="assets/variant-artwork/cardcorpus-artwork.js?v=3"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=7"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=6"></script>
 </body>
 </html>
 
