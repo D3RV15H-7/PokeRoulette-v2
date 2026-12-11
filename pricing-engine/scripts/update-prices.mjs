@@ -21,6 +21,7 @@ import {applyBwPromoPrices,fetchBwPromoPrices} from './bw-promo-prices.mjs';
 import {applyAquapolisPrices,fetchAquapolisPrices} from './aquapolis-prices.mjs';
 import {applyExDeltaSpeciesPrices,fetchExDeltaSpeciesPrices} from './ex-delta-species-prices.mjs';
 import {applyExDeltaEventPrices,fetchExDeltaEventPrices} from './ex-delta-event-prices.mjs';
+import {applyNeoDiscoveryFirstEdition} from './neo-discovery-first-edition.mjs';
 import {applySunMoonReviewPrices,fetchSunMoonReviewPrices} from './sun-moon-review-prices.mjs';
 export const PRICING_MODEL_VERSION=324;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -399,6 +400,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  applyExDeltaEventPrices(snapshot,previous,exDeltaEventPrices,now);
  applySunMoonReviewPrices(snapshot,previous,directData,sunMoonReviewPrices,now);
  Object.assign(summary,applyWeeklyMarketPolicy(snapshot,previous,directData,now));
+ Object.assign(summary,applyNeoDiscoveryFirstEdition(snapshot,previous,sunMoonReviewPrices?.neo2,now));
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
  summary.publishedIdentityApplied=Object.values(cards).filter(r=>r.identitySourceApplied).length;
