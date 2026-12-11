@@ -143,6 +143,19 @@
         if (candidates.length === 1 && !candidates[0].v.distributions?.some(
           d => d.category === 'retailer_promotion')) return null;
       }
+      // The two legacy 30C UI keys describe the physical variants without
+      // encoding every foil/stamp detail. Keep the stored selection keys.
+      if (target === 'english/30th-celebration' && card.number?.printed === '063/128' &&
+          name(card.name) === 'mewtwo' && key === '["holo","","",["whats-your-favourite"]]') {
+        candidates = variants.filter(({v,key:k}) => k === '["holo","cosmos","",["whats-your-favourite"]]' &&
+          v.role === 'special' && v.distributions?.some(d=>d.category === 'retailer_promotion'));
+      }
+      if (target === 'english/30th-celebration' && card.number?.printed === '116/128' &&
+          name(card.name) === 'eevee' && key === '["holo","cosmos","",[]]') {
+        candidates = variants.filter(({v,key:k}) => k === '["holo","cosmos","",["30th-anniversary"]]' &&
+          v.role === 'special' && v.distributions?.some(d=>['30th-celebration-two-pack-blister',
+            '30th-celebration-knock-out-collection'].includes(d.id) && d.category === 'product_promotion'));
+      }
       // These expansions' booster parallels carry the expansion logo even
       // when CardCorpus lists them as plain Reverse. Only the booster parallel.
       if (['["reverse","","",["set-logo"]]','["normal","","",["set-logo"]]',

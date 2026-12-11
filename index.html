@@ -7059,7 +7059,7 @@ function getNamedCardVariantDefinitions(card) {
     else if (printing === 'build-a-bear-stamp') add({type:baseType,stamp:['build-a-bear']});
   }
   if (anniversary?.other) {
-    const number = String(card.number || card.localId || card.id?.split('-').pop() || '').replace(/^0+(?=\d)/,'');
+    const number = String(card.number || card.localId || card.id?.split('-').pop() || '').split('/')[0].trim().replace(/^0+(?=\d)/,'');
     if (number === '63' && !detailed.some(v => v.stamp.includes('whats-your-favourite'))) add({type:'holo',stamp:['whats-your-favourite']});
     if (number === '116') add({type:'holo',foil:'cosmos'});
   }
@@ -23649,7 +23649,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 </style>
 
 
-<script src="assets/variant-artwork/cardcorpus-artwork.js?v=6"></script>
+<script src="assets/variant-artwork/cardcorpus-artwork.js?v=7"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
 <script src="assets/variant-artwork/zoom-variant-artwork.js?v=7"></script>
 </body>

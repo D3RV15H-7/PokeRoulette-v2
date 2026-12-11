@@ -256,3 +256,21 @@ test('cross-pack lookup does not choose between competing images or ignore an un
   assert.equal(art.prizePackScan([indexed('one',3),null],c,p),null);
   assert.match(art.prizePackScan([indexed('one',3),indexed('two',3)],c,p).image,new RegExp(id(3)));
 });
+
+test('matches both 30C alternate scans to their existing rows without changing the key',()=>{
+ const set='english/30th-celebration';
+ const mewtwo=row('063','Mewtwo','063/128',[
+  {id:'cosmos-holo-whats-your-favorite-stamp',role:'special',finish:'cosmos_holo',
+   stamp:'whats_your_favorite_stamp',distributions:[{category:'retailer_promotion'}],picture:front(30)}
+ ]);
+ const eevee=row('116','Eevee','116/128',[
+  {id:'cosmos-holo-30th-anniversary-stamp',role:'special',finish:'cosmos_holo',
+   stamp:'30th_anniversary_stamp',distributions:[{id:'30th-celebration-two-pack-blister',category:'product_promotion'}],picture:front(31)}
+ ]);
+ const m=option('holo',['whats-your-favourite']), e=option('holo',[],'','cosmos');
+ assert.match(art.matchScan(mewtwo,m,set,false,true).image,new RegExp(id(30)));
+ assert.match(art.matchScan(eevee,e,set,false,true).image,new RegExp(id(31)));
+ assert.equal(art.matchScan(mewtwo,m,'english/delta-reign',false,true),null);
+ assert.equal(art.matchScan({...eevee,number:{printed:'117/128'}},e,set,false,true),null);
+ assert.equal(art.matchScan(eevee,e,set,true,true),null);
+});
