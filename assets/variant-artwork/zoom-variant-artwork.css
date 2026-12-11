@@ -24,3 +24,11 @@
   justify-content:center; min-width:28px; cursor:pointer;
 }
 .variant-artwork-note a { color:inherit; text-decoration:underline; }
+
+/* The default scan is independent from the selected alternate in the centre. */
+.variant-default-pending > .tcg-zoom-img,
+.variant-default-ready > .tcg-zoom-img,
+.variant-default-ready > .tcg-carousel-artwork-message,
+.variant-artwork-alternate > .variant-default-layer { visibility:hidden; }
+.variant-default-layer { z-index:1; overflow:hidden; border-radius:5%; }
+.variant-default-layer img { width:100%; height:100%; display:block; object-fit:contain; }

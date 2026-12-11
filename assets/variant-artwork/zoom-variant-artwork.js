@@ -54,6 +54,82 @@
     if (typeof value !== 'string' || !/^(?:images\/|assets\/variant-artwork\/scans\/)[a-z\d][a-z\d/_ -]*\.(?:avif|webp|png|jpe?g)$/i.test(value)) return '';
     return new URL(value, document.baseURI).href;
   }
+  // Every carousel slot has its own default front; alternate swipes never modify it.
+  // A promoted/demoted slot keeps this layer, so horizontal navigation cannot flash a stamped scan.
+  const defaults = new WeakMap();
+  function defaultImageFor(baseImg) {
+    return defaults.get(baseImg?.closest('.tcg-carousel-card'))?.image || null;
+  }
+  const defaultSourceFor = baseImg => defaultImageFor(baseImg)?.src || '';
+  function refreshDisplayedDefault(slot,card,image) {
+    if (Number(slot.dataset.offset) !== 0 || modal.style.display !== 'flex' ||
+        slot.classList.contains('variant-artwork-alternate')) return;
+    const magnifier = document.getElementById('zoomCardMagnifier');
+    const enlarged = document.getElementById('zoomCardMagnifierImage');
+    if (image && enlarged && magnifier?.hidden === false) {
+      enlarged.src = image.src;
+      enlarged.alt = image.alt;
+    }
+    prepareZoomCardShare(card,image?.src || '');
+  }
+  function syncDefault(slot,card) {
+    const previous = defaults.get(slot);
+    const options = card?.id ? getNamedCardVariantDefinitions(card) : [];
+    const option = options.find(o=>o.key === 'standard') || options[0];
+    const printing = cardCorpus?.uiPrinting(card,option,decodeNamedVariantKey);
+    const nativeExact = !!card && (getFossilEditionPair(card) || getVerifiedVintageUnlimitedScan(card));
+    const key = printing && !nativeExact && card?.id ? JSON.stringify([
+      card.id,card.name,card.number ?? card.localId,card.originalSetId || card.setId || card.set?.id,card.language,printing
+    ]) : '';
+    if (key && previous?.key === key && (previous.image || previous.pending || previous.retryAfter > Date.now())) return;
+    previous?.cancel?.();
+    clearTimeout(previous?.placeholderTimer);
+    previous?.layer?.remove();
+    defaults.delete(slot);
+    slot.classList.remove('variant-default-pending','variant-default-ready');
+    if (!key || !resolveCorpus) return;
+    const entry = {key,pending:true,image:null,layer:null,retryAfter:0,cancel:null};
+    defaults.set(slot,entry);
+    slot.classList.add('variant-default-pending');
+    const current = () => defaults.get(slot) === entry && slot.isConnected;
+    entry.placeholderTimer = setTimeout(() => {
+      if (current()) slot.classList.remove('variant-default-pending');
+    },2300);
+    const finish = (image) => {
+      if (!current()) return;
+      clearTimeout(entry.placeholderTimer);
+      entry.pending = false;
+      entry.retryAfter = Date.now()+30000;
+      slot.classList.remove('variant-default-pending');
+      if (!image) return;
+      const layer = document.createElement('div');
+      layer.className = 'variant-artwork-layer variant-default-layer';
+      layer.append(image);
+      slot.append(layer);
+      entry.layer = layer;
+      entry.image = image;
+      slot.classList.add('variant-default-ready');
+      refreshDisplayedDefault(slot,card,image);
+    };
+    resolveCorpus(card,printing,true).then(scan => {
+      if (!current()) return;
+      const url = approvedImageUrl(scan?.image);
+      if (!url) { finish(null); return; }
+      const image = new Image();
+      image.alt = card.name;
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      const settle = (success) => {
+        entry.cancel();
+        finish(success && image.naturalWidth >= 10 && image.naturalHeight >= 10 ? image : null);
+      };
+      const timeout = setTimeout(()=>settle(false),6500);
+      entry.cancel = () => { clearTimeout(timeout); image.onload = image.onerror = null; entry.cancel = null; };
+      image.onload = () => settle(true);
+      image.onerror = () => settle(false);
+      image.src = url;
+    },()=>finish(null));
+  }
   function catalogReference(value) {
     if (typeof value !== 'string') return '';
     try {
@@ -87,20 +163,19 @@
     const plot = panel.querySelector('.variant-artwork-content');
     status.textContent = `${label} · ${selected + 1}/${ctx.options.length}`;
     if (artworkNote) artworkNote.textContent = '';
-    const isDefault = key === ctx.defaultKey;
     const card = ctx.card;
     const option = ctx.options[selected];
-    if (isDefault) {
+    if (key === ctx.defaultKey) {
       plot.replaceChildren();
       paintedKey = key;
       panel.parentElement.classList.remove('variant-artwork-alternate');
-      prepareZoomCardShare(card);
-      // These already open on the correct exact scan, including offline.
-      if (getFossilEditionPair(card) || getVerifiedVintageUnlimitedScan(card)) return;
-    } else if (key === paintedKey) return;
+      prepareZoomCardShare(card,defaultSourceFor(front()));
+      return;
+    }
+    if (key === paintedKey) return;
     // Keep the last genuine art of this card until the new scan decodes.
     const lookupKey = String(card.id).toLowerCase() + ':' + key;
-    const fossilScan = !isDefault && getFossilFirstEditionScan(card,option);
+    const fossilScan = getFossilFirstEditionScan(card,option);
     const printing = cardCorpus?.uiPrinting(card,option,decodeNamedVariantKey);
     const showEntry = entry => {
       if (token !== epoch) return;
@@ -116,11 +191,10 @@
         }
       };
       const imageUrl = approvedImageUrl(entry?.image);
-      if (!imageUrl) { if (!isDefault) unavailable(); return; }
-      loadArtwork(imageUrl, label, plot, token, key, isDefault ? () => {} : unavailable);
+      if (!imageUrl) { unavailable(); return; }
+      loadArtwork(imageUrl, label, plot, token, key, unavailable);
     };
     if (fossilScan) showEntry(fossilScan);
-    else if (isDefault) resolveCorpus?.(card,printing,true).then(showEntry,()=>{});
     else artworkManifest().then(async manifest => {
       if (token !== epoch) return;
       const fallback = Object.hasOwn(manifest,lookupKey) ? manifest[lookupKey] : null;
@@ -268,8 +342,8 @@
     choose(selected + (event.key === 'ArrowUp' ? 1 : -1));
   });
   window.zoomVariantArtwork = {
-    clear, rows, ownsTarget,
-    showingAlternate: () => !!panel?.querySelector('.variant-artwork-content img'),
-    artworkForMagnifier: () => panel?.querySelector('.variant-artwork-content img') || null
+    clear, rows, ownsTarget, syncDefault, defaultSourceFor,
+    showingAlternate: () => !!(panel?.querySelector('.variant-artwork-content img') || defaultImageFor(front())),
+    artworkForMagnifier: () => panel?.querySelector('.variant-artwork-content img') || defaultImageFor(front())
   };
 })();

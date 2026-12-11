@@ -5088,7 +5088,7 @@ body.has-active #wheelWrap {
   }
 }
 </style>
-<link rel="stylesheet" href="assets/variant-artwork/zoom-variant-artwork.css?v=2">
+<link rel="stylesheet" href="assets/variant-artwork/zoom-variant-artwork.css?v=3">
 </head>
 <body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="dockArtworkAlpha433" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.8 2.8 2.8 0 -1.25" result="maskRaw"/><feComposite in="SourceGraphic" in2="maskRaw" operator="in"/></filter><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
@@ -6123,20 +6123,21 @@ function namedPrintingLabel(printing, baseType) {
   return [prefix, ...decorations].filter(Boolean).join(' · ');
 }
 function sortSetCardVariantDefinitions(card, definitions) {
-  // Keep the base printing first, then reverse printings, non-holo,
-  // cosmos finishes, other foils, and finally stamped/special printings.
+  // Green first, yellow next, then First Edition ahead of the other blues.
   const rank = option => {
     const label = String(option?.label || '').trim().toLowerCase();
     const p = option?.printing || decodeNamedVariantKey(option?.key);
     if (option.key === 'standard') return 0;
     const isCosmos = /cosmos/.test(label) || p?.foil === 'cosmos';
-    const isReverse = /reverse/.test(label) || option.key === 'reverseHolo' || p?.type === 'reverse';
+    const isReverse = /reverse/.test(label) || option.key === 'reverseHolo' || p?.type === 'reverse' ||
+      (typeof isRegularExpansionReverse === 'function' && isRegularExpansionReverse(card,p));
     // Every reverse printing, including Cosmos Reverse and stamped
     // reverses, precedes blue Non Holo, Cosmos Holo and other alternatives.
     if (isReverse) {
       const plainReverse = /^(?:reverse|reverse holo)$/i.test(label) && !p?.stamp?.length && !p?.foil && !p?.subtype;
       return plainReverse ? 10 : 11;
     }
+    if (p?.stamp?.includes('1st-edition') || (!p && /\b(?:1st|first)[ -]edition\b/.test(label))) return 15;
     if (/non[ -]?holo/.test(label) || (p?.type === 'normal' && !p.foil && !p.subtype && !p.stamp?.length)) return 20;
     if (isCosmos) return 40;
     if (p?.stamp?.length || /stamp|stamped|1st edition|prerelease|pre-release/.test(label)) return 60;
@@ -9734,15 +9735,17 @@ function getFossilFirstEditionScan(card, option) {
 }
 
 function getVerifiedVintageUnlimitedScan(card) {
-  const id = String(card?.id || '').toLowerCase();
+  const id = /^([a-z0-9]+)-(\d+)$/.exec(String(card?.id || '').toLowerCase());
   const index = window.pokeRouletteVintageUnlimited;
-  if (!index || !Object.hasOwn(index,id) || (card?.language && !/^en(?:glish|[-_]|$)/i.test(card.language))) return '';
-  const [number,name,image] = index[id];
-  const tools = window.cardCorpusArtwork;
-  if (!tools || tools.number(card.number ?? card.localId) !== tools.number(number) || tools.name(name) !== tools.name(card.name)) return '';
-  const set = String(card.originalSetId || card.setId || card.set?.id || '').toLowerCase();
-  if (!set || !id.startsWith(set+'-')) return '';
-  return image;
+  const identity = window.cardCorpusArtwork;
+  if (!id || !index || !identity || (card?.language && !/^en(?:glish|[-_]|$)/i.test(card.language))) return '';
+  const set = String(card.originalSetId || card.setId || card.set?.id || id[1]).toLowerCase();
+  if (set !== id[1]) return '';
+  const key = set+'-'+identity.number(id[2]);
+  if (!Object.hasOwn(index,key)) return '';
+  const [number,name,image] = index[key];
+  return identity.number(card.number ?? card.localId) === identity.number(number) &&
+    identity.name(name) === identity.name(card.name) ? image : '';
 }
 function getCardArtworkSources(card) {
   const fossil = getFossilEditionPair(card);
@@ -19144,7 +19147,7 @@ function updateZoomModalContent() {
   if (tcgZoomImg) {
     showTcgZoomArtwork(tcgZoomImg, card);
   }
-  prepareZoomCardShare(card);
+  prepareZoomCardShare(card,window.zoomVariantArtwork?.defaultSourceFor(tcgZoomImg));
   renderZoomCardIdentity(tcgZoomTitle, card);
   // Fetch only once, without blocking the preview or the wheel.
   if(!publishedRarityIndex)loadPublishedCardRarities().then(()=>{
@@ -19391,6 +19394,7 @@ function renderZoomCarousel() {
       img.removeAttribute('src');
       img._tcgCard = null;
       img._tcgArtworkFallbacks = [];
+      window.zoomVariantArtwork?.syncDefault(slot,null);
       return;
     }
     img.alt = card.name;
@@ -19422,6 +19426,7 @@ function renderZoomCarousel() {
         }
       }
     }
+    window.zoomVariantArtwork?.syncDefault(slot,card);
   });
   paintZoomCarousel();
 }
@@ -23661,7 +23666,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 
 <script src="assets/variant-artwork/cardcorpus-artwork.js?v=1"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=3"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=4"></script>
 </body>
 </html>
 
