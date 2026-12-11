@@ -15240,10 +15240,9 @@ function getPrintingPriceSource(card,key){
   if(quote?.source==='UK sold estimate'&&quote.currency==='GBP'){
     const day=new Date(quote.updated);
     const valid=Number.isFinite(day.getTime());
-    const dated=valid?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(day):'';
     const fullDate=valid?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(day):'';
     const lp=quote.condition==='lightly_played';
-    return {label:['UK est.',lp?'LP':'Raw',dated].filter(Boolean).join(' · '),
+    return {label:'eBay',
       full:['Dated UK sold estimate',lp?'Raw, lightly played':'Raw, mixed condition',fullDate].filter(Boolean).join(' · ')};
   }
   return {
