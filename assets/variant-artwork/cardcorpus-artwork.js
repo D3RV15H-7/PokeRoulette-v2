@@ -163,7 +163,22 @@
       option?.key === 'reverseHolo' && /^Reverse(?: Holo)?$/.test(option.label) ? 'reverse' : null;
     return type ? {type,foil:'',subtype:'',size:'standard',stamp:[]} : null;
   }
-  const api = {uiPrinting,name,number,sourceSignature,indexSet,identify,exactScan,createResolver};
+  // The live app can receive Delta Reign as me6-45 even after it has
+  // verified the English checklist. Never accept that ambiguous ID
+  // by itself: the expansion name and the app's numbered check must agree.
+  function deltaReignArtworkIdentity(card, verifyDeltaNumber) {
+    const declared = String(card?.setId || card?.set?.id || '').toLowerCase();
+    const original = String(card?.originalSetId || declared).toLowerCase();
+    const setName = String(card?.setName || card?.set?.name || '').trim().toLowerCase();
+    const id = /^me(?:06|6)-(\d{1,3})$/i.exec(String(card?.id || ''));
+    if (!id || !['me06','me6',''].includes(declared) ||
+        !['me06','me6',''].includes(original) || setName !== 'delta reign') return card;
+    const n = verifyDeltaNumber(card);
+    if (!Number.isInteger(n) || n<1 || n>141 || Number(id[1])!==n ||
+        number(card.number ?? card.localId)!==String(n)) return card;
+    return {...card,id:'me06-'+String(n).padStart(3,'0'),setId:'me06',originalSetId:'me06'};
+  }
+  const api = {deltaReignArtworkIdentity,uiPrinting,name,number,sourceSignature,indexSet,identify,exactScan,createResolver};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.cardCorpusArtwork = api;
 })(globalThis);

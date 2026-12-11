@@ -16,7 +16,7 @@
   let setMapRequest;
   let setMapRetryAfter = 0;
   const cardCorpus = window.cardCorpusArtwork;
-  const resolveCorpus = cardCorpus?.createResolver({
+  const resolveCorpusFront = cardCorpus?.createResolver({
     loadMap: () => {
       if (Date.now() < setMapRetryAfter) return Promise.resolve(null);
       if (!setMapRequest) {
@@ -29,6 +29,8 @@
     fetchSet: fetchJson,
     displayName: card => getCardDisplayTitle(card)
   });
+  const resolveCorpus = resolveCorpusFront && ((card, printing, isDefault) =>
+    resolveCorpusFront(cardCorpus.deltaReignArtworkIdentity(card,getVerifiedDeltaReignVariantNumber),printing,isDefault));
   let assetsRequest;
   let assetsRetryAfter = 0;
   function artworkManifest() {

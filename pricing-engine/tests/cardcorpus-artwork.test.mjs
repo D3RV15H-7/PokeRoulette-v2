@@ -132,3 +132,18 @@ test('allows only exact special foil patterns and refuses a borrowed Reverse on 
  assert.notEqual(art.sourceSignature(pattern,'english/ascended-heroes'),
    art.sourceSignature({...pattern,finish:'friend_ball'},'english/ascended-heroes'));
 });
+
+test('uses the audited live Delta Reign alias without confusing it with 30th Celebration',async()=>{
+ const t='english/delta-reign', c={...row('045','Giratina','045/103'),set:t};
+ const resolve=art.createResolver({loadMap:async()=>({me06:t}),fetchSet:async()=>({id:t,language:'en',cards:[c]})});
+ const live={id:'me6-45',number:'045',setId:'me6',setName:'Delta Reign',name:'Giratina'};
+ const verify=x=>x.name==='Giratina'?45:0;
+ const mapped=art.deltaReignArtworkIdentity(live,verify);
+ assert.equal(mapped.id,'me06-045');
+ assert.equal(mapped.originalSetId,'me06');
+ assert.ok(await resolve(mapped,option(),true));
+ assert.equal(live.id,'me6-45');
+ for(const patch of [{setName:'30th Celebration'},{originalSetId:'30th'},{name:'Rayquaza'},{number:'044'},{id:'me6-44'}]){
+  const bad={...live,...patch};assert.equal(art.deltaReignArtworkIdentity(bad,verify),bad);
+ }
+});
