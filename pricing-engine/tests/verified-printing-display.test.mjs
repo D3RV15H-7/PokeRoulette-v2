@@ -12,7 +12,7 @@ function extract(name) {
   return html.slice(start, html.indexOf('\n}',start)+2);
 }
 const names=['getSupplementalPromoCard','normalizePokemonCardName','sharedPriceCanonicalNumber',
- 'isExcludedCardPrinting','normaliseNamedPrinting','normaliseVariantToken','isExcludedJumboVariantOption',
+ 'isExcludedCardPrinting','normaliseNamedPrinting','normaliseVariantToken','isExcludedJumboVariantOption','isMissingExpansionSymbolPrinting','isMissingSymbolSetVariant',
  'getVerifiedTrickOrTradeCosmosPrinting','getVerifiedHolidayCalendarPrinting','getNamedCardVariantDefinitions','getAvailableSetCardVariants',
  'getSetVariantCategory','getCardFingerprint','getSetCardVariantKey','exactBasePrintingQuote',
  'isSetCardVariantOwned','getSetVariantOptionsMarkup','escapeSetVariantHtml','getSetVariantLabelMarkup'];

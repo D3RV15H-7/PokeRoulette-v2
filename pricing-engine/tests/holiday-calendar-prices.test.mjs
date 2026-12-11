@@ -56,7 +56,7 @@ test('all 32 app cards have a single stamped green option and preserve their own
  const sets=JSON.parse(/^const SUPPLEMENTAL_PROMO_SETS = Object\.freeze\((\[.*\])\);$/m.exec(html)[1]).filter(s=>/^hc2[2-5]$/.test(s.id));
  const names=['getSupplementalPromoCard','normalizePokemonCardName','sharedPriceCanonicalNumber','normaliseNamedPrinting',
   'normaliseVariantToken','isExcludedCardPrinting','getVerifiedHolidayCalendarPrinting','getNamedCardVariantDefinitions',
-  'getAvailableSetCardVariants','isExcludedJumboVariantOption','getVerifiedTrickOrTradeCosmosPrinting','getSetVariantCategory',
+  'getAvailableSetCardVariants','isExcludedJumboVariantOption','isMissingExpansionSymbolPrinting','isMissingSymbolSetVariant','getVerifiedTrickOrTradeCosmosPrinting','getSetVariantCategory',
   'getCardFingerprint','getSetCardVariantKey','exactBasePrintingQuote'];
  const funcs=names.map(n=>{const i=html.indexOf('function '+n+'(');assert.ok(i>=0,n);return html.slice(i,html.indexOf('\n}',i)+2);});
  const foils=/^const HOLIDAY_CALENDAR_FOILS = .*$/m.exec(html)[0];

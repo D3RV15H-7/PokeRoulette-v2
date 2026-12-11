@@ -6016,7 +6016,9 @@ function isSetCardVariantOwned(card, variant) {
 let setVariantOwnershipIndex = null;
 function invalidateSetVariantOwnershipIndex() { setVariantOwnershipIndex = null; }
 function isStoredSetVariantName(value) {
-  return ['standard', 'holo', 'reverseHolo', 'other'].includes(value) || Boolean(decodeNamedVariantKey(value));
+  if (['standard', 'holo', 'reverseHolo', 'other'].includes(value)) return true;
+  const printing = decodeNamedVariantKey(value);
+  return !!printing && !isMissingExpansionSymbolPrinting(printing);
 }
 function getOwnedSetCardVariants(card) {
   const fingerprint = getCardFingerprint(card);
@@ -6036,14 +6038,28 @@ function getOwnedSetCardVariants(card) {
     }
     setVariantOwnershipIndex = { ref: memSetCardVariants, size: memSetCardVariants.size, byCard };
   }
-  // Keep previous Jumbo ownership keys stored for compatibility, but never count
-  // or display them as collectible versions.
+  // Keep old ownership keys stored for compatibility, but leave out excluded versions.
   return [...(setVariantOwnershipIndex.byCard.get(fingerprint) || [])]
     .filter(key => !isExcludedJumboVariantOption({key}));
 }
 function normaliseVariantToken(value) {
   const token = String(value || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
   return /^(?:whats|what-s)-your-favou?rite(?:-stamp)?$/.test(token) ? 'whats-your-favourite' : token;
+}
+function isMissingExpansionSymbolPrinting(value) {
+  if (!value) return false;
+  const stamps = value.stamp || value.stamps || [];
+  const tokens = [value.subtype,value.foil,value.variantId,value.errorState,value.name,value.label,value.finish,
+    ...(Array.isArray(stamps) ? stamps : [stamps])].map(normaliseVariantToken);
+  // Limit this to literal missing set/expansion-symbol errors. A stamped set
+  // logo, an unrelated printing error, or a normal Base Set card is not one.
+  return tokens.some(token =>
+    /(?:^|-)(?:missing|no|without)-(?:expansion|set)-(?:symbol|logo)(?:-|$)/.test(token) ||
+    /(?:^|-)(?:expansion|set)-(?:symbol|logo)-(?:missing|omitted|absent)(?:-|$)/.test(token));
+}
+function isMissingSymbolSetVariant(option) {
+  return isMissingExpansionSymbolPrinting(option) ||
+    isMissingExpansionSymbolPrinting(option?.printing || decodeNamedVariantKey(option?.key));
 }
 function isExcludedCardPrinting(value) {
   if (!value || typeof value !== 'object') return false;
@@ -6161,6 +6177,7 @@ function isSuppressedPlainHoloDuplicate(basePrinting, printing) {
     !printing.foil && isSimpleStandardPrinting(printing));
 }
 function shouldKeepNamedPrinting(value) {
+  if (isMissingExpansionSymbolPrinting(value)) return false;
   const p = normaliseNamedPrinting(value);
   if (!p) return false;
   return String(value?.variantId || '').toLowerCase() !== 'generated' ||
@@ -6921,7 +6938,7 @@ function getNamedCardVariantDefinitions(card) {
   const correction = getCardVariantSupplement(card);
   const anniversary = getThirtyCelebrationVariantSupplement(card);
   const expansionEvidence = getExpansionCardPrintingEvidence(card);
-  const printingEvidence = [...(getCosmosCardPrintingEvidence(card)?.printings || []), ...(expansionEvidence?.printings || [])].filter(v => !isExcludedCardPrinting(v));
+  const printingEvidence = [...(getCosmosCardPrintingEvidence(card)?.printings || []), ...(expansionEvidence?.printings || [])].filter(v => !isExcludedCardPrinting(v) && !isMissingExpansionSymbolPrinting(v));
   const evidenceTypes = printingEvidence.filter(p => !p.size || p.size === 'standard').map(p => p.type);
   const hasNormal = evidenceTypes.includes('normal'), hasHolo = evidenceTypes.includes('holo');
   const evidenceBase = hasHolo && !hasNormal ? 'holo' : hasNormal && !hasHolo ? 'normal' :
@@ -6937,7 +6954,7 @@ function getNamedCardVariantDefinitions(card) {
   const reviewedPrinting=typeof getReviewedPriceRuleV322==='function'?getReviewedPriceRuleV322(card):null;
   if(reviewedPrinting?.baseFinish==='holo')detailed=detailed.map(p=>p.type==='normal'&&!p.foil&&!p.subtype&&!p.stamp.length?{...p,type:'holo'}:p);
   if(!detailed.length) detailed=getAuditedStampedBasePrintings(card).map(normaliseNamedPrinting).filter(Boolean);
-  detailed = detailed.filter(p => !isUnsupportedPlainPrinting(card, p) && !(exDeltaReverse && isExDeltaSpeciesReverseAlias(p)));
+  detailed = detailed.filter(p => !isMissingExpansionSymbolPrinting(p) && !isUnsupportedPlainPrinting(card, p) && !(exDeltaReverse && isExDeltaSpeciesReverseAlias(p)));
   // The original 30C Normal/Reverse placeholders were incorrect. Keep the
   // verified Holo base and separately documented physical exceptions.
   if (anniversary) detailed = detailed.filter(v => v.type === 'holo');
@@ -6997,7 +7014,7 @@ function getNamedCardVariantDefinitions(card) {
         printing:normaliseNamedPrinting({type:'reverse',stamp:['set-logo']})});
       return;
     }
-    if (!p || isUnsupportedPlainPrinting(card, p) || isGenericPromoFinish(p, expansionPromo)) return;
+    if (!p || isMissingExpansionSymbolPrinting(printing) || isUnsupportedPlainPrinting(card, p) || isGenericPromoFinish(p, expansionPromo)) return;
     // Generic Holo rows and copies bearing only the set's intrinsic 30th
     // stamp refer to the same base printing, not additional collectables.
     // A distinct foil, retailer stamp, reverse, etc. must remain selectable.
@@ -7082,7 +7099,8 @@ function isExcludedJumboVariantOption(option) {
     /(?:^|[\s·_-])(?:jumbo|oversize|oversized)(?:$|[\s·_-])/i.test(String(option?.label || option?.key || ''));
 }
 function getAvailableSetCardVariants(card) {
-  let definitions = getNamedCardVariantDefinitions(card).filter(option => !isExcludedJumboVariantOption(option));
+  let definitions = getNamedCardVariantDefinitions(card).filter(option =>
+    !isExcludedJumboVariantOption(option) && !isMissingSymbolSetVariant(option));
   if (typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card)) return definitions;
   if (typeof getReviewedSunMoonPrintings === 'function' && getReviewedSunMoonPrintings(card)?.promo===true) return definitions;
   // Stale generic variant flags are not evidence of a second seasonal printing.
@@ -7118,7 +7136,7 @@ function getAvailableSetCardVariants(card) {
         isExDeltaSpeciesReverseAlias(printing)) continue;
     if (printing && basePrinting && namedVariantKey(printing) === namedVariantKey(basePrinting)) continue;
     if (printing && isExcludedCardPrinting(printing)) continue;
-    if (isExcludedJumboVariantOption({key, printing})) continue;
+    if (isExcludedJumboVariantOption({key, printing}) || isMissingSymbolSetVariant({key, printing})) continue;
     if (basePrinting?.type === 'holo' && basePrinting?.foil === 'gold' && !basePrinting?.stamp?.length &&
         (key === 'holo' || (printing?.type === 'holo' && !printing.foil && !printing.subtype && !printing.stamp?.length))) continue;
     if (isUnsupportedPlainPrinting(card, printing || (key === 'reverseHolo' ? normaliseNamedPrinting({type:'reverse'}) : null))) continue;
@@ -7590,7 +7608,7 @@ function toggleCardCollection(cardId, pokemonId = null) {
 }
 
 function toggleSetCardVariant(card, variant) {
-  if (!card || !variant) return;
+  if (!card || !variant || isMissingSymbolSetVariant({key:variant})) return;
   migrateReprintSetCardVariants([card]);
   initAudio();
   playTick();
@@ -15300,6 +15318,7 @@ function selectedSetPriceKeys(card,aliases=[]){
   const auditedBaseKey=auditedBase?namedVariantKey(auditedBase.printing):'';
   for(const stored of memSetCardVariants){const split=String(stored).lastIndexOf('__');if(split<0||!prefixes.has(stored.slice(0,split)))continue;
     let key=stored.slice(split+2);
+    if (isMissingSymbolSetVariant({key})) continue;
     if(risingIce){if(isRisingRivalsSolePrintingKey(key))result.add('standard');continue;}
     if(typeof getExDeltaSpeciesReverseNumber==='function'&&getExDeltaSpeciesReverseNumber(card)&&
         isExDeltaSpeciesReverseAlias(decodeNamedVariantKey(key)))key='reverseHolo';
@@ -15321,7 +15340,7 @@ function selectedSetPriceKeys(card,aliases=[]){
     if(key.startsWith('v141:')){try{const p=JSON.parse(decodeURIComponent(key.slice(5)));if(!p[1]&&!p[2]&&p[3]==='standard'&&Array.isArray(p[4])&&!p[4].length){if(p[0]===card.baseFinish)key='standard';else if(p[0]==='reverse')key='reverseHolo';}}catch{}}
     if(key==='other'){const extras=(card._printingQuotes||[]).filter(r=>r.printing.type!==card.baseFinish&&r.printing.type!=='reverse');if(extras.length===1){const p=extras[0].printing;key='v141:'+encodeURIComponent(JSON.stringify([p.type,p.foil,p.subtype,p.size,p.stamp]));}}
     if(exclusive && (key===namedVariantKey(exclusive)||['holo','reverseHolo'].includes(key)||isGenericPromoFinish(decodeNamedVariantKey(key),exclusive)))key='standard';
-    if(['standard','holo','reverseHolo','other'].includes(key)||key.startsWith('v141:'))result.add(key);
+    if(!isMissingSymbolSetVariant({key}) && (['standard','holo','reverseHolo','other'].includes(key)||key.startsWith('v141:')))result.add(key);
   }
   // Only documented physical printings contribute to Delta Reign values.
   // Keep a legacy plain Holo tick as the base when it was the only selection.

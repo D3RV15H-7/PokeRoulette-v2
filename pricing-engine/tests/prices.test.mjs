@@ -59,7 +59,7 @@ async function client(){
  c.isCardCollected=card=>c.getCardOwnershipKeys(card).some(k=>c.memCardCol.has(k));c.isSetCardCollected=card=>c.calculateProfileStats().ownedCardKeys.has(c.getCardFingerprint(card));
  vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('const YELLOW_A_CARD_IDS ='),html.indexOf('const YELLOW_A_VIRTUAL_SET =')),c);
- for(const name of ['isYellowAAlternateCard','getYellowASplitOwnershipKey','isAmbiguousLegacyOwnershipKey']){
+ for(const name of ['isYellowAAlternateCard','getYellowASplitOwnershipKey','isAmbiguousLegacyOwnershipKey','normaliseVariantToken','isMissingExpansionSymbolPrinting','isMissingSymbolSetVariant','isExcludedCardPrinting','normaliseNamedPrinting','decodeNamedVariantKey']){
   const start=html.indexOf('function '+name+'(');vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
  vm.runInContext(source,c);
@@ -683,7 +683,7 @@ test('stamped-only contest promos expose one base option even with generic finis
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
  const norm=v=>({type:v.type,foil:v.foil||'',subtype:v.subtype||'',size:v.size||'standard',stamp:v.stamp||[]});const key=v=>'named:'+JSON.stringify(norm(v));
  const c={normaliseNamedPrinting:norm,namedVariantKey:key,getExpansionCardPrintingEvidence:()=>null,findCardPrintingEvidence:(card,rows)=>{const row=rows.find(r=>r[0]===card.set.id&&r[2]===card.number&&r[3]===card.name);return row?{setId:row[0],printings:row[4]}:null;},getCardVariantSupplement:()=>null,getThirtyCelebrationVariantSupplement:()=>null,getCosmosCardPrintingEvidence:()=>null,isExcludedCardPrinting:()=>false,getSupplementalPromoCard:()=>null,shouldKeepNamedPrinting:()=>true,isUnsupportedPlainPrinting:()=>false,isIntrinsicSetStamp:()=>false,namedPrintingLabel:p=>p.stamp.length?'Stamp ('+p.stamp[0]+')':p.type,sortSetCardVariantDefinitions:(_,v)=>v,getVerifiedAdditionalCardPrintings:()=>[],getCardAuxiliaryPrintings:()=>[],getOwnedSetCardVariants:()=>['reverseHolo','holo'],decodeNamedVariantKey:()=>null};
- vm.createContext(c);const start=html.indexOf('const STAMP_ONLY_PROMOS');vm.runInContext(html.slice(start,html.indexOf('function migrateNamedSetCardVariants',start)),c);
+ vm.createContext(c);for(const name of ['normaliseVariantToken','isMissingExpansionSymbolPrinting','isMissingSymbolSetVariant']){const i=html.indexOf('function '+name+'(');vm.runInContext(html.slice(i,html.indexOf('\n}',i)+2),c);}const start=html.indexOf('const STAMP_ONLY_PROMOS');vm.runInContext(html.slice(start,html.indexOf('function migrateNamedSetCardVariants',start)),c);
  for(const [number,name] of [['SWSH303','Bulbasaur'],['SWSH304','Arcanine'],['SWSH305','Greninja']]){
   const card={set:{id:'swshp'},number,name,variants:{reverseHolo:true},variants_detailed:[{type:'normal'},{type:'normal',stamp:['illustration-contest-2022']}]};
   const options=c.getAvailableSetCardVariants(card);assert.equal(options.length,1);assert.equal(options[0].key,'standard');assert.match(options[0].label,/illustration-contest-2022/);
