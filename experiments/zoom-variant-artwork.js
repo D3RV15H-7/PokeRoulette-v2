@@ -3,14 +3,15 @@
 (() => {
   const view = document.getElementById('zoomViewArea');
   const modal = document.getElementById('tcgZoomModal');
-  let ctx, selected = 0, panel, gesture, epoch = 0;
+  let ctx, selected = 0, panel, artworkNote, paintedKey = 'standard', gesture, epoch = 0;
   const front = () => document.getElementById('tcgZoomImg');
   const isSampleSet = card => String(card?.originalSetId || card?.setId || card?.set?.id || '').toLowerCase() === 'smp';
   const clear = () => {
     ++epoch;
     panel?.parentElement?.classList.remove('variant-artwork-eligible', 'variant-artwork-alternate');
     panel?.remove(); panel = null;
-    ctx = null; gesture = null; selected = 0;
+    artworkNote?.remove(); artworkNote = null;
+    ctx = null; gesture = null; selected = 0; paintedKey = 'standard';
   };
   function paint(force = false) {
     if (!ctx || !panel) return;
@@ -28,13 +29,21 @@
     const status = panel.querySelector('.variant-artwork-label');
     const plot = panel.querySelector('.variant-artwork-content');
     status.textContent = `${label} · ${selected + 1}/${ctx.options.length}`;
-    plot.replaceChildren();
-    panel.parentElement.classList.toggle('variant-artwork-alternate', key !== 'standard');
-    if (key === 'standard') return;
+    if (artworkNote) artworkNote.textContent = '';
+    if (key === 'standard') {
+      plot.replaceChildren();
+      paintedKey = 'standard';
+      panel.parentElement.classList.remove('variant-artwork-alternate');
+      return;
+    }
+    // Keep the last genuine artwork for this card until another scan loads.
+    // A missing scan must never blank the card or stand in for another card.
+    if (key === paintedKey) return;
+    const unavailable = () => {
+      if (artworkNote) artworkNote.textContent = 'Version artwork not available';
+    };
     const link = window.pokeRouletteTrialScan?.(ctx.card, ctx.options[selected]);
-    const showMessage = message => { plot.textContent = message; };
-    if (!link) { showMessage('No separate image available'); return; }
-    showMessage('Loading this printing…');
+    if (!link) { unavailable(); return; }
     const img = new Image();
     img.alt = ctx.card.name + ' · ' + label;
     img.referrerPolicy = 'no-referrer';
@@ -44,16 +53,12 @@
       img.onload = img.onerror = null;
       if (token !== epoch) return;
       if (!ok || img.naturalWidth < 10 || img.naturalHeight < 10) {
-        plot.replaceChildren(document.createTextNode('Scan couldn’t load. '));
-        if (link.reference) {
-          const a = document.createElement('a');
-          a.href = link.reference; a.target = '_blank'; a.rel = 'noopener noreferrer';
-          a.textContent = 'View source';
-          plot.append(a);
-        }
+        unavailable();
         return;
       }
       plot.replaceChildren(img);
+      paintedKey = key;
+      panel.parentElement.classList.add('variant-artwork-alternate');
     };
     const timer = window.setTimeout(() => settle(false), 9000);
     img.onload = () => settle(true);
@@ -83,6 +88,10 @@
       panel.innerHTML = '<div class="variant-artwork-content"></div><span class="variant-artwork-label" aria-live="polite"></span>';
       slot.append(panel);
       slot.classList.add('variant-artwork-eligible');
+      artworkNote = document.createElement('small');
+      artworkNote.className = 'variant-artwork-note';
+      artworkNote.setAttribute('role', 'status');
+      document.getElementById('zoomVariantArea')?.append(artworkNote);
     }
     container.querySelectorAll('[data-printing-key]').forEach(row => {
       const index = printings.findIndex(p => p.key === row.dataset.printingKey);
@@ -153,8 +162,7 @@
   });
   window.zoomVariantArtworkTrial = {
     clear, rows, ownsTarget,
-    showingAlternate: () => !!ctx && ctx.options[selected]?.key !== 'standard',
-    artworkForMagnifier: () => ctx?.options[selected]?.key && ctx.options[selected].key !== 'standard'
-      ? panel?.querySelector('.variant-artwork-content img') || document.createElement('img') : null
+    showingAlternate: () => !!ctx && paintedKey !== 'standard',
+    artworkForMagnifier: () => panel?.querySelector('.variant-artwork-content img') || null
   };
 })();
