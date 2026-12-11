@@ -84,3 +84,40 @@ test('a known weekly estimate is retained on an extract outage, not replaced wit
  assert.equal(current.quote,good);assert.equal(current.printingQuotes[0].quote,good);
  assert.equal(current.quote.updated,date);
 });
+
+test('intermediary refresh dates cannot protect unbound nominal prices on the eight reviewed original printings',()=>{
+ const {snapshot,direct}=fixture();
+ const quote={source:'Cardmarket trend',currency:'EUR',amount:.02,updated:'2026-12-10T16:27:02Z'};
+ snapshot.cards['dp4-5']=card('dp4',5,'Pachirisu',quote);
+ snapshot.cards['dp4-6']=card('dp4',6,'Pachirisu',quote);
+ direct.catalogue.set(277907,{idExpansion:1558,name:'Pachirisu Lv.30 [Call for Family | Smash Short]'});
+ direct.guide.set(277907,{trend:.02,avg7:3.52,avg30:14.31,low:.9});
+ applyWeeklyMarketPolicy(snapshot,null,direct,now);
+ assert.equal(snapshot.cards['dp4-5'].quote.amount,3.52);
+ assert.equal(snapshot.cards['dp4-5'].quote.productId,277907);
+ assert.equal(snapshot.cards['dp4-6'].quote,quote);
+ // Do not let the repair replace a previously verified product for a
+ // genuinely recovered Trend coming from a newer trusted snapshot.
+ const newer={...cm(277907,4.10),updated:'2026-12-10T19:00:00Z'};
+ snapshot.cards['dp4-5'].quote=newer;
+ applyWeeklyMarketPolicy(snapshot,null,direct,now);
+ assert.equal(snapshot.cards['dp4-5'].quote,newer);
+ direct.catalogue.get(277907).name='Different Pachirisu';
+ snapshot.cards['dp4-5'].quote=quote;
+ applyWeeklyMarketPolicy(snapshot,null,direct,now);
+ assert.equal(snapshot.cards['dp4-5'].quote,quote);
+});
+
+test('a raw main quote and its verified mirrored printing count as one slot after a refresh',()=>{
+ const {snapshot,direct}=fixture();
+ const q={source:'Cardmarket trend',currency:'EUR',amount:.02,updated:'2026-12-10T16:27:02Z'};
+ const base=r(plain('normal'),cm(276425,.02));
+ const reverse=r({...plain('reverse'),stamp:['set-logo']},cm(276425,514.73,'-holo'));
+ const c=snapshot.cards['ex8-22']=card('ex8',22,'Rayquaza',q,[base,reverse],'normal');
+ direct.catalogue.set(276425,{idExpansion:1546,name:'Rayquaza [Dragon Aura | Tumbling Attack]'});
+ direct.guide.set(276425,{trend:.02,avg7:11.92,avg30:69.55,avg1:8.99,low:.8,'trend-holo':514.73});
+ applyWeeklyMarketPolicy(snapshot,null,direct,now);
+ assert.equal(c.quote.amount,11.92);
+ assert.equal(base.quote,c.quote);
+ assert.equal(reverse.quote.amount,514.73);
+});
