@@ -1,7 +1,7 @@
 .variant-artwork-eligible { touch-action:none; }
 .variant-artwork-layer { position:absolute; inset:0; display:grid; grid-template:1fr / 1fr; pointer-events:none; z-index:2; }
-.variant-artwork-eligible.variant-artwork-alternate > .tcg-zoom-img,
-.variant-artwork-eligible.variant-artwork-alternate > .tcg-carousel-artwork-message { visibility:hidden; }
+.variant-artwork-alternate > .tcg-zoom-img,
+.variant-artwork-alternate > .tcg-carousel-artwork-message { visibility:hidden; }
 .variant-artwork-content {
   grid-area:1/1; place-self:stretch; border-radius:5%; overflow:hidden;
 }

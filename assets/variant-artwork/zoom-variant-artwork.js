@@ -4,6 +4,30 @@
   const modal = document.getElementById('tcgZoomModal');
   let ctx, selected = 0, panel, artworkNote, paintedKey = 'standard', gesture, epoch = 0;
   const front = () => document.getElementById('tcgZoomImg');
+  async function fetchJson(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),6500);
+    try {
+      const response = await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if (!response.ok) throw Error('Artwork catalogue unavailable');
+      return await response.json();
+    } finally { clearTimeout(timeout); }
+  }
+  let setMapRequest;
+  let setMapRetryAfter = 0;
+  const cardCorpus = window.cardCorpusArtwork;
+  const resolveCorpus = cardCorpus?.createResolver({
+    loadMap: () => {
+      if (Date.now() < setMapRetryAfter) return Promise.resolve(null);
+      if (!setMapRequest) {
+        setMapRequest = fetchJson(new URL('assets/variant-artwork/cardcorpus-sets.json?v=1',document.baseURI))
+          .then(data => { if (data?.version !== 1) throw Error('Unsupported artwork catalogue'); return data.sets; })
+          .catch(() => { setMapRequest = null; setMapRetryAfter = Date.now()+30000; return null; });
+      }
+      return setMapRequest;
+    },
+    fetchSet: fetchJson
+  });
   let assetsRequest;
   let assetsRetryAfter = 0;
   function artworkManifest() {
@@ -24,7 +48,7 @@
     return assetsRequest;
   }
   function approvedImageUrl(value) {
-    // Verified CardCorpus Fossil fronts use the provider's documented CDN.
+    // Verified CardCorpus fronts use the provider's documented CDN.
     if (typeof value === 'string' && /^https:\/\/img\.cardcorpus\.com\/s1\/(?:240|480|960)\/[a-f0-9]{32}\.avif$/.test(value)) return value;
     // Other catalogue scans must be verified, locally published card fronts.
     if (typeof value !== 'string' || !/^(?:images\/|assets\/variant-artwork\/scans\/)[a-z\d][a-z\d/_ -]*\.(?:avif|webp|png|jpe?g)$/i.test(value)) return '';
@@ -63,18 +87,21 @@
     const plot = panel.querySelector('.variant-artwork-content');
     status.textContent = `${label} · ${selected + 1}/${ctx.options.length}`;
     if (artworkNote) artworkNote.textContent = '';
-    if (key === ctx.defaultKey) {
+    const isDefault = key === ctx.defaultKey;
+    const card = ctx.card;
+    const option = ctx.options[selected];
+    if (isDefault) {
       plot.replaceChildren();
       paintedKey = key;
       panel.parentElement.classList.remove('variant-artwork-alternate');
-      prepareZoomCardShare(ctx.card);
-      return;
-    }
-    // Keep the last genuine artwork for this card until another scan loads.
-    // A missing scan must never blank the card or stand in for another card.
-    if (key === paintedKey) return;
-    const lookupKey = String(ctx.card.id).toLowerCase() + ':' + key;
-    const fossilScan = getFossilFirstEditionScan(ctx.card,ctx.options[selected]);
+      prepareZoomCardShare(card);
+      // These already open on the correct exact scan, including offline.
+      if (getFossilEditionPair(card) || getVerifiedVintageUnlimitedScan(card)) return;
+    } else if (key === paintedKey) return;
+    // Keep the last genuine art of this card until the new scan decodes.
+    const lookupKey = String(card.id).toLowerCase() + ':' + key;
+    const fossilScan = !isDefault && getFossilFirstEditionScan(card,option);
+    const printing = cardCorpus?.uiPrinting(card,option,decodeNamedVariantKey);
     const showEntry = entry => {
       if (token !== epoch) return;
       const reference = catalogReference(entry?.reference);
@@ -89,11 +116,19 @@
         }
       };
       const imageUrl = approvedImageUrl(entry?.image);
-      if (!imageUrl) { unavailable(); return; }
-      loadArtwork(imageUrl, label, plot, token, key, unavailable);
+      if (!imageUrl) { if (!isDefault) unavailable(); return; }
+      loadArtwork(imageUrl, label, plot, token, key, isDefault ? () => {} : unavailable);
     };
     if (fossilScan) showEntry(fossilScan);
-    else artworkManifest().then(manifest => showEntry(Object.hasOwn(manifest,lookupKey) ? manifest[lookupKey] : null));
+    else if (isDefault) resolveCorpus?.(card,printing,true).then(showEntry,()=>{});
+    else artworkManifest().then(async manifest => {
+      if (token !== epoch) return;
+      const fallback = Object.hasOwn(manifest,lookupKey) ? manifest[lookupKey] : null;
+      if (approvedImageUrl(fallback?.image)) { showEntry(fallback); return; }
+      let exact;
+      try { exact = await resolveCorpus?.(card,printing,false); } catch (_) {}
+      showEntry(exact || fallback);
+    });
   }
   function loadArtwork(imageUrl, label, plot, token, key, unavailable) {
     const img = new Image();
@@ -111,6 +146,11 @@
       plot.replaceChildren(img);
       paintedKey = key;
       panel.parentElement.classList.add('variant-artwork-alternate');
+      const magnifier = document.getElementById('zoomCardMagnifier');
+      if (magnifier?.hidden === false) {
+        const enlarged = document.getElementById('zoomCardMagnifierImage');
+        if (enlarged) { enlarged.src = imageUrl; enlarged.alt = img.alt; }
+      }
       prepareZoomCardShare(ctx.card,imageUrl);
     };
     const timer = window.setTimeout(() => settle(false), 9000);
@@ -142,7 +182,7 @@
     syncArtworkNote(card);
     const printings = options.filter(option => option.key !== 'other');
     const slot = front()?.closest('.tcg-carousel-card');
-    if (!slot || !card?.id || printings.length < 2) { clear(); return; }
+    if (!slot || !card?.id || !printings.length) { clear(); return; }
     const defaultKey = printings.find(p => p.key === 'standard')?.key || printings[0].key;
     const existingKey = ctx?.card.id === card.id && panel?.parentElement === slot ? ctx.options[selected]?.key : null;
     if (!existingKey) clear();
@@ -153,9 +193,9 @@
       panel.className = 'variant-artwork-layer';
       panel.innerHTML = '<div class="variant-artwork-content"></div><span class="variant-artwork-label" aria-live="polite"></span>';
       slot.append(panel);
-      slot.classList.add('variant-artwork-eligible');
+      if (printings.length > 1) slot.classList.add('variant-artwork-eligible');
     }
-    container.querySelectorAll('[data-printing-key]').forEach(row => {
+    if (printings.length > 1) container.querySelectorAll('[data-printing-key]').forEach(row => {
       const index = printings.findIndex(p => p.key === row.dataset.printingKey);
       if (index < 0) return;
       const button = document.createElement('button');
@@ -183,7 +223,7 @@
     });
     paint();
   }
-  const ownsTarget = el => !!(ctx && panel?.parentElement?.contains(el) &&
+  const ownsTarget = el => !!(ctx?.options.length > 1 && panel?.parentElement?.contains(el) &&
     !el?.closest('button,a') && modal.style.display === 'flex');
   // Capture vertical gestures only on the central artwork. Leave horizontal
   // input to the existing carousel and never listen on the price list.
@@ -229,7 +269,7 @@
   });
   window.zoomVariantArtwork = {
     clear, rows, ownsTarget,
-    showingAlternate: () => !!ctx && paintedKey !== ctx.defaultKey,
+    showingAlternate: () => !!panel?.querySelector('.variant-artwork-content img'),
     artworkForMagnifier: () => panel?.querySelector('.variant-artwork-content img') || null
   };
 })();

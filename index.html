@@ -5088,7 +5088,7 @@ body.has-active #wheelWrap {
   }
 }
 </style>
-<link rel="stylesheet" href="assets/variant-artwork/zoom-variant-artwork.css?v=1">
+<link rel="stylesheet" href="assets/variant-artwork/zoom-variant-artwork.css?v=2">
 </head>
 <body data-app-build="v413"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="dockArtworkAlpha433" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.8 2.8 2.8 0 -1.25" result="maskRaw"/><feComposite in="SourceGraphic" in2="maskRaw" operator="in"/></filter><clipPath id="navCropV234_dex" clipPathUnits="userSpaceOnUse"><rect x="67" y="145" width="157" height="242"/></clipPath><clipPath id="navCropV234_sets" clipPathUnits="userSpaceOnUse"><rect x="236" y="145" width="187" height="242"/></clipPath><clipPath id="navCropV234_battle" clipPathUnits="userSpaceOnUse"><rect x="424" y="171" width="182" height="202"/></clipPath><clipPath id="navCropV234_account" clipPathUnits="userSpaceOnUse"><rect x="608" y="145" width="184" height="242"/></clipPath><clipPath id="navCropV234_info" clipPathUnits="userSpaceOnUse"><rect x="790" y="145" width="194" height="242"/></clipPath><g id="navArtworkSheetV233"><image href="assets/embedded_images/286d38e5ecedb249.png" width="1024" height="572"/></g></defs></svg>
 <div class="viewport">
@@ -5613,7 +5613,7 @@ body.has-active #wheelWrap {
         <div class="info-accordion-detail"><p>Tap the Poké Ball or swipe to spin. Search by Pokémon name, Pokédex number or use the built in SmartSearch function. Explore evolutions, card artwork, previews and sharing.</p>
         <p><strong style="color:#22c55e !important;">Green counts:</strong> loaded / saved.<br><strong style="color:#facc15 !important;">Yellow counts:</strong> partial / loading.</p>
         <p>Pokémon data:<br>&nbsp;&nbsp;&nbsp;<strong style="color:#ef4444 !important;">PokéAPI</strong> = card catalogue and imagery.<br>&nbsp;&nbsp;&nbsp;<strong style="color:#ef4444 !important;">TCGDex</strong> = card APIs and verified manual references.</p>
-        <p>Fossil Unlimited and 1st Edition scans are displayed from <a href="https://www.cardcorpus.com/docs/images" target="_blank" rel="noopener noreferrer">CardCorpus</a> (catalogue data: CC BY 4.0). Card artwork belongs to its respective rights holders.</p></div>
+        <p>Exact printing scans are displayed from <a href="https://www.cardcorpus.com/docs/images" target="_blank" rel="noopener noreferrer">CardCorpus</a> (catalogue data: CC BY 4.0). Card artwork belongs to its respective rights holders.</p></div>
       </details>
       <details class="info-accordion-card info-card-1">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">▤</span><span class="info-accordion-heading"><strong>Collection &amp; Sets</strong><small>Track cards, variants and set progress.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
@@ -9733,12 +9733,24 @@ function getFossilFirstEditionScan(card, option) {
     reference:`https://pennysleeve.app/sets/english/fossil/${Number(String(card.id).split('-').pop())}`};
 }
 
+function getVerifiedVintageUnlimitedScan(card) {
+  const id = String(card?.id || '').toLowerCase();
+  const index = window.pokeRouletteVintageUnlimited;
+  if (!index || !Object.hasOwn(index,id) || (card?.language && !/^en(?:glish|[-_]|$)/i.test(card.language))) return '';
+  const [number,name,image] = index[id];
+  const tools = window.cardCorpusArtwork;
+  if (!tools || tools.number(card.number ?? card.localId) !== tools.number(number) || tools.name(name) !== tools.name(card.name)) return '';
+  const set = String(card.originalSetId || card.setId || card.set?.id || '').toLowerCase();
+  if (!set || !id.startsWith(set+'-')) return '';
+  return image;
+}
 function getCardArtworkSources(card) {
   const fossil = getFossilEditionPair(card);
-  if (fossil) {
+  const unlimited = fossil?.[2] || getVerifiedVintageUnlimitedScan(card);
+  if (unlimited) {
     // All fallback sizes are the same Unlimited print. Never use the old
     // generic catalogue image here: it may show the 1st Edition stamp.
-    const image = fossil[2];
+    const image = unlimited;
     return {small:[240,480].map(width=>fossilEditionArtworkUrl(image,width)),
       large:[480,960,240].map(width=>fossilEditionArtworkUrl(image,width))};
   }
@@ -23647,7 +23659,9 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 </style>
 
 
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=2"></script>
+<script src="assets/variant-artwork/cardcorpus-artwork.js?v=1"></script>
+<script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=3"></script>
 </body>
 </html>
 
