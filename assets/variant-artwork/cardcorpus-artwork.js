@@ -269,7 +269,23 @@
         number(card.number ?? card.localId)!==String(n)) return card;
     return {...card,id:'me06-'+String(n).padStart(3,'0'),setId:'me06',originalSetId:'me06'};
   }
-  const api = {deltaReignArtworkIdentity,uiPrinting,name,number,sourceSignature,indexSet,identify,exactScan,matchScan,prizeIdentity,prizePackScan,createResolver};
+  // Public reference pages only. Do not load, copy, or embed these scans.
+  function deltaReignDeckScanReference(card, printing, verifyDeltaNumber) {
+    if (signature(printing) !== '["normal","","",[]]' ||
+        (card?.language && !/^en(?:glish|[-_]|$)/i.test(card.language))) return '';
+    const exact = deltaReignArtworkIdentity(card,verifyDeltaNumber);
+    if (!exact || String(exact.originalSetId || exact.setId || exact.set?.id || '').toLowerCase() !== 'me06' ||
+        !/^delta reign$/i.test(String(exact.setName || exact.set?.name || 'Delta Reign').trim())) return '';
+    const n = verifyDeltaNumber(exact);
+    if (number(exact.number ?? exact.localId)!==String(n) ||
+        !new RegExp('^me06-0*'+n+'$','i').test(exact.id)) return '';
+    if (n===21 && name(exact.name)==='magmortar')
+      return 'https://www.scanflip.fr/en/pokemon/cards/magmortar-c-m6-013?print=n3lu7c06oynpy091qqauxoch';
+    if (n===75 && name(exact.name)==='kommo-o')
+      return 'https://www.scanflip.fr/en/pokemon/cards/kommo-o-c-m6-052?print=r9msyjefy8b068es42bl9oc2';
+    return '';
+  }
+  const api = {deltaReignArtworkIdentity,deltaReignDeckScanReference,uiPrinting,name,number,sourceSignature,indexSet,identify,exactScan,matchScan,prizeIdentity,prizePackScan,createResolver};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.cardCorpusArtwork = api;
 })(globalThis);

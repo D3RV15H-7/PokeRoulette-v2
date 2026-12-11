@@ -182,14 +182,16 @@
     const printing = cardCorpus?.uiPrinting(card,option,decodeNamedVariantKey);
     const showEntry = entry => {
       if (token !== epoch) return;
-      const reference = catalogReference(entry?.reference);
+      const source = catalogReference(entry?.reference);
+      const deckReference = cardCorpus?.deltaReignDeckScanReference(card,printing,getVerifiedDeltaReignVariantNumber);
+      const reference = source || deckReference;
       const unavailable = () => {
         if (!artworkNote) return;
         artworkNote.textContent = 'Version artwork not available';
         if (reference) {
           const ref = document.createElement('a');
           ref.href = reference; ref.target = '_blank'; ref.rel = 'noopener noreferrer';
-          ref.textContent = 'View source';
+          ref.textContent = source ? 'View source' : 'View on ScanFlip';
           artworkNote.append(' · ',ref);
         }
       };
