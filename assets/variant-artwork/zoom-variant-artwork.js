@@ -301,7 +301,7 @@
     paint();
   }
   const ownsTarget = el => !!(ctx?.options.length > 1 && panel?.parentElement?.contains(el) &&
-    !el?.closest('button,a') && modal.style.display === 'flex');
+    !el?.closest('button,a,.tcg-variant-selector') && modal.style.display === 'flex');
   // Capture vertical gestures only on the central artwork. Leave horizontal
   // input to the existing carousel and never listen on the price list.
   view.addEventListener('touchstart', event => {

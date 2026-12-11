@@ -670,7 +670,7 @@ body.has-active .wheel-wrap {
 .tcg-card-price-badge {
   position: absolute;
   bottom: 2px;
-  right: 2px;
+  left: 2px;
   background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(16, 185, 129, 0.75);
   color: var(--green);
@@ -682,30 +682,53 @@ body.has-active .wheel-wrap {
   box-shadow: 0 2px 5px rgba(0,0,0,0.6);
   z-index: 10;
 }
-.card-check-circle {
+.tcg-collection-dots {
   position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1.5px solid #64748b;
+  right: 0;
+  bottom: 0;
+  z-index: 12;
   display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px 4px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.tcg-collection-dots[hidden] { display: none; }
+.tcg-collection-dots:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 8px; }
+.tcg-collection-dot-tray {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 0.6rem;
-  font-weight: 900;
-  color: transparent;
-  z-index: 10;
-  transition: all 0.15s;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 16, 29, 0.91);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
 }
-.card-check-circle.checked {
-  background: var(--green);
-  border-color: #fff;
-  color: #fff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+.tcg-collection-dot {
+  --variant-colour: var(--green);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--variant-colour);
+  border-radius: 50%;
+  color: #0a101d;
+  font: 900 8px/1 system-ui, sans-serif;
 }
+.tcg-collection-dot.checked { background: var(--variant-colour); }
+.tcg-carousel-card .tcg-collection-dot { width: 14px; height: 14px; font-size: 10px; }
+.tcg-carousel-card .tcg-variant-selector { max-width: 220px; touch-action: pan-y; }
+.tcg-carousel-card .tcg-variant-option { min-height: 32px; font-size: 0.75rem; }
+.tcg-carousel-card:has(#zoomCollectionDots[aria-expanded="true"]) { touch-action: pan-y; }
+.zoom-artwork-keyboard-target { position:absolute; inset:2px; border:0; background:none; pointer-events:none; }
+.zoom-artwork-keyboard-target:focus-visible { outline:2px solid #fff; outline-offset:-2px; border-radius:8px; }
 .tcg-card-name, .tcg-card-set {
   font-size: 0.56rem;
   font-weight: 700;
@@ -1580,33 +1603,6 @@ body.has-active .hub-item-label { font-size: 0.56rem; }
   overscroll-behavior: contain;
 }
 .tcg-set-card-image-wrap { aspect-ratio: 2.5 / 3.5; }
-.tcg-set-owned-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  /*UNSELECTED STATE*/
-  background: rgba(15, 23, 42, 0.8);
-  color: transparent;
-  font-size: 0.8rem;
-  font-weight: 900;
-  cursor: pointer;
-  z-index: 5;
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.45);
-  transition: background 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.15s ease;
-}
-/*SELECTED STATE*/
-.tcg-set-owned-check.checked { background: var(--green); border-color: var(--green); color: #fff; }
-.tcg-set-owned-check:active { transform: scale(0.88); }
 /*Dim uncollected artwork without filtered image layers in the long scroller.*/
 .tcg-set-card-image-wrap::after {
   content: '';
@@ -3288,8 +3284,7 @@ body:not(.has-active) #wheelWrap #wheel {
 .tcg-zoom-variant-option:focus-visible, .tcg-variant-option:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: 4px; }
 /*Physical printing categories and collected-version colours.*/
 .tcg-variant-option[data-variant-kind],
-.tcg-zoom-variant-option[data-variant-kind],
-.tcg-set-owned-check[data-variant-kind] {
+.tcg-zoom-variant-option[data-variant-kind] {
   --variant-colour: var(--green);
   --variant-check-ink: #000;
 }
@@ -3300,23 +3295,12 @@ body:not(.has-active) #wheelWrap #wheel {
 .tcg-variant-option[data-variant-kind] .tcg-variant-circle,
 .tcg-zoom-variant-option[data-variant-kind] .tcg-zoom-variant-circle { border-color: var(--variant-colour); }
 .tcg-variant-option[data-variant-kind] .tcg-variant-circle.checked,
-.tcg-zoom-variant-option[data-variant-kind] .tcg-zoom-variant-circle.checked,
-.tcg-set-owned-check.checked[data-variant-kind] {
+.tcg-zoom-variant-option[data-variant-kind] .tcg-zoom-variant-circle.checked {
   background: var(--variant-colour);
   border-color: var(--variant-colour);
   color: var(--variant-check-ink);
 }
-.tcg-set-owned-check.checked[data-variant-kind="mixed"] {
-  background: var(--owned-variant-background, var(--green));
-  border-color: transparent;
-  background-origin: border-box;
-  background-position: center;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-/*Match the glyph colour in all card collection checkboxes.*/
-.card-check-circle.checked,
-.tcg-set-owned-check.checked,
+/* Match the glyph colour in the printing and Dex checkboxes. */
 .tcg-variant-circle.checked,
 .tcg-zoom-variant-circle.checked,
 .zoom-check-circle.checked .zoom-check-box {
@@ -5363,6 +5347,9 @@ body.has-active #wheelWrap {
       </div>
       <div class="flat-card-container tcg-carousel-card" data-offset="0">
         <img class="tcg-zoom-img" id="tcgZoomImg" src="" alt="Card HD" onerror="handleTcgImageError(this)" />
+        <button type="button" class="zoom-artwork-keyboard-target" aria-label="Enlarge card"></button>
+        <button type="button" id="zoomCollectionDots" class="tcg-collection-dots" hidden></button>
+        <div id="zoomCollectionPicker" class="tcg-variant-selector" style="display:none"></div>
       </div>
       <div class="flat-card-container tcg-carousel-card" data-offset="1" role="button" tabindex="0" aria-label="Next card" onclick="navigateZoomCard(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateZoomCard(1);}" hidden>
         <img class="tcg-zoom-img" alt="Next card" />
@@ -7273,8 +7260,7 @@ function migrateNamedSetCardVariants(card) {
 function escapeSetVariantHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function getSetVariantCategory(card, key, label) {
-  const options = getAvailableSetCardVariants(card);
+function getSetVariantCategory(card, key, label, options = getAvailableSetCardVariants(card)) {
   const option = options.find(v => v.key === key);
   // Base printings (including exclusive stamped and reverse bases) stay green.
   if (key === 'standard' || options.length === 1) return 'base';
@@ -7289,47 +7275,48 @@ function getSetVariantCategory(card, key, label) {
   // All non-base printings (including secondary Holo) are alternatives.
   return 'alternative';
 }
-function getSetCardOwnershipCategory(card) {
-  const owned = getOwnedSetCardVariants(card);
-  if (!owned.length) return '';
-  return owned.length === 1 ? getSetVariantCategory(card, owned[0]) : 'mixed';
+function getSetCollectionDotGroups(card, options = getAvailableSetCardVariants(card), ownedKeys = new Set(getOwnedSetCardVariants(card))) {
+  if (card?._sharedPriceMissingReason === 'unreleased_english_promo') return [];
+  const groups = {base: [], reverse: [], alternative: []};
+  for (const {key, label} of options) {
+    groups[getSetVariantCategory(card, key, label, options)].push({label, owned: ownedKeys.has(key)});
+  }
+  return Object.entries(groups).filter(([, versions]) => versions.length).map(([kind, versions]) => ({
+    kind, versions, checked: versions.some(version => version.owned)
+  }));
+}
+function collectionDotMarkup(kind, checked) {
+  return `<span class="tcg-collection-dot${checked ? ' checked' : ''}" data-variant-kind="${kind}">${checked ? '✓' : ''}</span>`;
+}
+function paintSetCollectionDots(button, card, options = getAvailableSetCardVariants(card), ownedKeys = new Set(getOwnedSetCardVariants(card))) {
+  if (!button) return;
+  const groups = getSetCollectionDotGroups(card, options, ownedKeys);
+  button.hidden = !groups.length;
+  button.innerHTML = groups.length
+    ? '<span class="tcg-collection-dot-tray" aria-hidden="true">' +
+      groups.map(({kind, checked}) => collectionDotMarkup(kind, checked)).join('') + '</span>'
+    : '';
+  if (options.length < 2 && openSetCardVariantSelector?.previousElementSibling === button) closeSetCardVariantSelector();
+  if (options.length > 1 && groups.length) {
+    const collected = groups.flatMap(group => group.versions.filter(version => version.owned).map(version => version.label));
+    button.removeAttribute('aria-pressed');
+    button.setAttribute('aria-expanded', String(openSetCardVariantSelector?.previousElementSibling === button));
+    button.setAttribute('aria-label', `Choose versions for ${getCardDisplayTitle(card)}. ${collected.length ? collected.join(', ') + ' collected' : 'None collected'}`);
+  } else {
+    button.removeAttribute('aria-expanded');
+    button.setAttribute('aria-pressed', String(groups[0]?.checked || false));
+    button.setAttribute('aria-label', `Track ${getCardDisplayTitle(card)} in Sets`);
+  }
+}
+function dexCollectionDotMarkup(card, checked) {
+  const label = escapeSetVariantHtml(`Track ${getCardDisplayTitle(card)} in Dex`);
+  return `<button type="button" class="tcg-collection-dots" aria-label="${label}" aria-pressed="${checked}"><span class="tcg-collection-dot-tray" aria-hidden="true">${collectionDotMarkup('base', checked)}</span></button>`;
 }
 function paintSetCardOwnershipIndicator(node, card) {
-  const kind = getSetCardOwnershipCategory(card);
-  // Treat each owned printing as its own segment, not just each distinct colour.
-  // For example Standard + Energy Reverse + Poke Ball Reverse = 1/3 green,
-  // 1/3 yellow, 1/3 yellow, with a visible divider between both yellows.
-  const rank = {base:0, reverse:1, alternative:2};
+  if (!node.matches('.tcg-set-card')) return;
   const ownedKeys = new Set(getOwnedSetCardVariants(card));
-  const selected = getAvailableSetCardVariants(card)
-    .filter(option => ownedKeys.has(option.key))
-    .map(option => ({label: option.label, category: getSetVariantCategory(card, option.key, option.label)}))
-    .sort((a,b) => rank[a.category] - rank[b.category]);
-  node.classList.toggle('card-owned', Boolean(kind));
-  const check = node.querySelector('.tcg-set-owned-check');
-  if (!check) return;
-  check.classList.toggle('checked', Boolean(kind));
-  if (kind) check.dataset.variantKind = kind;
-  else delete check.dataset.variantKind;
-  const colours = {base:'var(--green)', reverse:'var(--gold)', alternative:'#38bdf8'};
-  if (selected.length > 1) {
-    // SVG bands make reading order unambiguous and keep thin dividers
-    // between distinct printings even when they share the same colour.
-    const count = selected.length;
-    const xAt = index => (100 * index / count).toFixed(4);
-    const fills = {base:'#10b981', reverse:'#facc15', alternative:'#38bdf8'};
-    const bands = selected.map(({category}, index) =>
-      `<rect x="${xAt(index)}" width="${(100 / count + 0.0001).toFixed(4)}" height="100" fill="${fills[category]}"/>`);
-    const dividers = selected.slice(1).map((_,index) =>
-      `<path d="M${xAt(index + 1)} 0v100"/>`);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><clipPath id="badge"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#badge)">${bands.join('')}<g fill="none" stroke="#172238" stroke-width="2.6">${dividers.join('')}</g></g></svg>`;
-    check.style.setProperty('--owned-variant-background', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
-  } else if (selected.length === 1) {
-    check.style.setProperty('--owned-variant-background', colours[selected[0].category]);
-  } else check.style.removeProperty('--owned-variant-background');
-  check.setAttribute('aria-label', selected.length
-    ? selected.map(({label}) => label).join(', ') + ' collected'
-    : 'Choose card variants');
+  node.classList.toggle('card-owned', ownedKeys.size > 0);
+  paintSetCollectionDots(node.querySelector('.tcg-collection-dots'), card, getAvailableSetCardVariants(card), ownedKeys);
 }
 function updateSetCardOwnershipIndicators(card) {
   document.querySelectorAll('.tcg-set-card[data-live-card-id]').forEach(node => {
@@ -10860,28 +10847,16 @@ function paintVisibleCardDetails(card) {
       price.textContent = `£${Number(card.priceGBP).toFixed(2)}`;
     } else if (frame) frame.querySelector('.tcg-card-price-badge')?.remove();
     const selector = node.querySelector('.tcg-variant-selector');
-    if (selector) {
-      selector.innerHTML = getSetVariantOptionsMarkup(card);
-      fitSetVariantLabels(selector);
-      selector.querySelectorAll('.tcg-variant-option').forEach(option => {
-        option.onclick = event => {
-          event.preventDefault(); event.stopPropagation();
-          toggleSetCardVariant(card, option.dataset.variant);
-          paintVisibleCardDetails(card);
-          const owned = isSetCardCollected(card);
-          node.classList.toggle('card-owned', owned);
-          node.querySelector('.tcg-set-owned-check')?.classList.toggle('checked', owned);
-          updateCurrentSetProgress();
-          if (activeTcgSetFilter !== 'all') renderCurrentSetCards();
-        };
-      });
-    }
+    if (selector && selector === openSetCardVariantSelector) refreshSetCollectionPicker(selector, card);
   });
   // Update only text/variant controls. Never reset the visible image or carousel.
   if (document.getElementById('tcgZoomModal')?.style.display === 'flex' && currentCardsList[currentZoomIndex] === card) {
     renderZoomVariantLinks(card);
     if (activeTcgSet) {
       document.getElementById('zoomContainer')?.classList.toggle('card-owned', isSetCardCollected(card));
+      paintSetCollectionDots(document.getElementById('zoomCollectionDots'), card);
+      const picker = document.getElementById('zoomCollectionPicker');
+      if (picker === openSetCardVariantSelector) refreshSetCollectionPicker(picker, card);
     }
   }
 }
@@ -13637,15 +13612,19 @@ function createSetThumbnailLoader(root) {
 let openSetCardVariantSelector = null;
 function closeSetCardVariantSelector() {
   if (!openSetCardVariantSelector) return;
-  openSetCardVariantSelector.style.display = 'none';
+  const selector = openSetCardVariantSelector;
   openSetCardVariantSelector = null;
+  selector.style.display = 'none';
+  if (selector.previousElementSibling?.hasAttribute('aria-expanded')) {
+    selector.previousElementSibling.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function dismissSetCardVariantsOnOutsidePress(event) {
   if (!openSetCardVariantSelector) return;
   if (openSetCardVariantSelector.contains(event.target)) return;
-  // The checkbox handles its own open/close toggle.
-  if (event.target.closest?.('.tcg-set-owned-check')) return;
+  // The dots handle their own open/close toggle.
+  if (event.target.closest?.('.tcg-collection-dots[aria-expanded]')) return;
   closeSetCardVariantSelector();
 }
 if ('PointerEvent' in window) {
@@ -13655,6 +13634,57 @@ if ('PointerEvent' in window) {
   document.addEventListener('mousedown', dismissSetCardVariantsOnOutsidePress, { capture: true, passive: true });
 }
 document.addEventListener('click', dismissSetCardVariantsOnOutsidePress, true);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !openSetCardVariantSelector) return;
+  const button = openSetCardVariantSelector.previousElementSibling;
+  event.preventDefault();
+  event.stopPropagation();
+  closeSetCardVariantSelector();
+  button?.focus({preventScroll:true});
+}, true);
+function refreshSetCollectionPicker(selector, card) {
+  const focused = selector.contains(document.activeElement) ? document.activeElement.dataset.variant : null;
+  const scrollTop = selector.scrollTop;
+  selector.innerHTML = getSetVariantOptionsMarkup(card);
+  fitSetVariantLabels(selector);
+  selector.scrollTop = scrollTop;
+  if (focused) Array.from(selector.querySelectorAll('[data-variant]'))
+    .find(row => row.dataset.variant === focused)?.focus({preventScroll:true});
+}
+function bindSetCollectionPicker(button, selector, getCard, beforeOpen = null) {
+  const toggle = (card, variant) => {
+    const previous = isSetCardVariantOwned(card, variant);
+    toggleSetCardVariant(card, variant);
+    if (previous === isSetCardVariantOwned(card, variant)) return;
+    paintVisibleCardDetails(card);
+    updateCurrentSetProgress();
+    if (activeTcgSetFilter !== 'all') renderCurrentSetCards();
+  };
+  button.onclick = event => {
+    event.stopPropagation();
+    const card = getCard();
+    const options = card && getAvailableSetCardVariants(card);
+    if (!options?.length) return;
+    beforeOpen?.();
+    const wasOpen = selector === openSetCardVariantSelector;
+    closeSetCardVariantSelector();
+    if (options.length === 1) {
+      toggle(card, options[0].key);
+    } else if (!wasOpen) {
+      selector.style.display = 'flex';
+      openSetCardVariantSelector = selector;
+      button.setAttribute('aria-expanded', 'true');
+      refreshSetCollectionPicker(selector, card);
+      if (!event.detail) selector.querySelector('button')?.focus({preventScroll:true});
+    }
+  };
+  selector.onclick = event => {
+    event.stopPropagation();
+    const option = event.target.closest('button[data-variant]');
+    const card = getCard();
+    if (option && card) toggle(card, option.dataset.variant);
+  };
+}
 document.addEventListener('scroll', event => {
   if (!openSetCardVariantSelector?.contains(event.target)) closeSetCardVariantSelector();
 }, { capture: true, passive: true });
@@ -13844,8 +13874,6 @@ function renderCurrentSetCards() {
     const item = document.createElement('div');
     item.className = 'tcg-set-card';
     item.dataset.liveCardId = card.id;
-    item.setAttribute('role', 'button');
-    item.setAttribute('tabindex', '0');
     const owned = isSetCardCollected(card);
     if (owned) {
       item.classList.add('card-owned');
@@ -13859,18 +13887,8 @@ function renderCurrentSetCards() {
           height="350"
         >
 
-        <div class="tcg-set-owned-check ${owned ? 'checked' : ''}">
-          ✓
-        </div>
-
-        <div
-          class="tcg-variant-selector"
-          style="display:none;"
-        >
-          ${getSetVariantOptionsMarkup(card)}
-
-        </div>
-
+        <button type="button" class="tcg-collection-dots" hidden></button>
+        <div class="tcg-variant-selector" style="display:none"></div>
       </div>
 
       <div class="tcg-set-card-number">
@@ -13881,67 +13899,18 @@ function renderCurrentSetCards() {
     `;
     renderCardName(item.querySelector('.tcg-set-card-name'), getCardDisplayTitle(card));
     const setCardImg = item.querySelector('.tcg-set-card-image-wrap img');
-    const checkCircle = item.querySelector('.tcg-set-owned-check');
+    const checkCircle = item.querySelector('.tcg-collection-dots');
     paintSetCardOwnershipIndicator(item, card);
-    if (checkCircle) {
-      checkCircle.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const options = getAvailableSetCardVariants(card);
-        if (options.length <= 1) {
-          closeSetCardVariantSelector();
-          if (!options.length) return;
-          const variant = options[0].key;
-          const wasOwned = isSetCardVariantOwned(card, variant);
-          toggleSetCardVariant(card, variant);
-          if (wasOwned !== isSetCardVariantOwned(card, variant)) {
-            updateCurrentSetProgress();
-            if (activeTcgSetFilter !== 'all') renderCurrentSetCards();
-          }
-          return;
-        }
-        const selector = item.querySelector('.tcg-variant-selector');
-        if (!selector) return;
-        const isOpen = selector.style.display === 'flex';
-        closeSetCardVariantSelector();
-        selector.style.display =
-          isOpen ? 'none' : 'flex';
-        openSetCardVariantSelector = isOpen ? null : selector;
-        if (!isOpen) fitSetVariantLabels(selector);
-      };
-    }
-    // Tapping empty space inside the panel must not open the full card view.
-    item.querySelector('.tcg-variant-selector').onclick = e => e.stopPropagation();
-    const variantOptions = item.querySelectorAll('.tcg-variant-option');
-variantOptions.forEach(option => {
-  option.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const variant = option.dataset.variant;
-    toggleSetCardVariant(card, variant);
-    const circle = option.querySelector('.tcg-variant-circle');
-    if (circle) {
-      circle.classList.toggle(
-        'checked',
-        isSetCardVariantOwned(card, variant)
-      );
-    }
-
-    const cardOwned = hasAnySetCardVariant(card);
-    option.setAttribute('aria-pressed', String(isSetCardVariantOwned(card, variant)));
-    item.classList.toggle('card-owned', cardOwned);
-    if (checkCircle) {
-      checkCircle.classList.toggle('checked', cardOwned);
-    }
-    updateCurrentSetProgress();
-    // If the user is viewing a filtered list, move the card in/out immediately.
-    if (activeTcgSetFilter !== 'all') {
-      renderCurrentSetCards();
-    }
-  });
-});
-    item.onclick = () => {
-      openTcgZoom(originalIndex, false, setCardImg);
+    bindSetCollectionPicker(checkCircle, item.querySelector('.tcg-variant-selector'), () => card);
+    item.onclick = () => openTcgZoom(originalIndex, false, setCardImg);
+    setCardImg.setAttribute('role', 'button');
+    setCardImg.setAttribute('tabindex', '0');
+    setCardImg.setAttribute('aria-label', `Preview #${getCardDisplayNumber(card, activeTcgSet)} ${getCardDisplayTitle(card)}`);
+    setCardImg.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        item.click();
+      }
     };
     cardGrid.appendChild(item);
     if (!showVerifiedDeltaReignFrontDirect(setCardImg, card))
@@ -17517,7 +17486,7 @@ function renderDexCardsGrid(cardsList) {
     cell.dataset.liveCardId = String(card.id);
     cell.innerHTML = `
       <div class="tcg-thumb-frame ${isOwnedCard ? 'card-owned' : ''}" id="modal_frame_${card.id}">
-        <div class="card-check-circle ${isOwnedCard ? 'checked' : ''}" id="modal_chk_${card.id}">✓</div>
+        ${dexCollectionDotMarkup(card, isOwnedCard)}
         <img class="tcg-card-thumb" loading="lazy" alt="${card.name}" onerror="handleTcgImageError(this)" />
         ${card.priceGBP ? `<div class="tcg-card-price-badge">£${Number(card.priceGBP).toFixed(2)}</div>` : ''}
       </div>
@@ -17532,7 +17501,7 @@ function renderDexCardsGrid(cardsList) {
     const displayName = getCardDisplayTitle(card);
     cell.querySelector('.dex-cell-name').title = displayName;
     cell.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${getCardDisplayNumber(card)}`);
-    const checkCircle = cell.querySelector('.card-check-circle');
+    const checkCircle = cell.querySelector('.tcg-collection-dots');
     if (checkCircle) {
       checkCircle.onclick = (e) => {
         e.stopPropagation();
@@ -17541,7 +17510,7 @@ function renderDexCardsGrid(cardsList) {
       };
     }
     cell.onclick = (e) => {
-      if (e.target.closest('.card-check-circle')) return;
+      if (e.target.closest('.tcg-collection-dots')) return;
       const source = cell.querySelector('.tcg-card-thumb');
       const sourceRect = source?.getBoundingClientRect();
       dexPreviewReturnState = { pokemon: activeDexModalPoke, cards: cardsList, scrollTop: grid.scrollTop };
@@ -18457,7 +18426,7 @@ function renderTcgCards(cards) {
       node.dataset.liveCardId = card.id;
       node.innerHTML = `
         <div class="tcg-thumb-frame ${isOwnedCard ? 'card-owned' : ''}">
-          <div class="card-check-circle ${isOwnedCard ? 'checked' : ''}" id="strip_chk_${card.id}">✓</div>
+          ${dexCollectionDotMarkup(card, isOwnedCard)}
           <img class="tcg-card-thumb" loading="lazy" alt="${card.name}" onerror="handleTcgImageError(this)" />
           ${card.priceGBP ? `<div class="tcg-card-price-badge">£${Number(card.priceGBP).toFixed(2)}</div>` : ''}
         </div>
@@ -18474,7 +18443,7 @@ function renderTcgCards(cards) {
       const displayName = getCardDisplayTitle(card);
       node.querySelector('.tcg-card-name').title = displayName;
       node.setAttribute('aria-label', `${displayName}, ${card.setName}, number ${getCardDisplayNumber(card)}`);
-      const checkCircle = node.querySelector('.card-check-circle');
+      const checkCircle = node.querySelector('.tcg-collection-dots');
       if (checkCircle) {
         checkCircle.onclick = (e) => {
           e.stopPropagation();
@@ -19160,6 +19129,7 @@ function showTcgZoomArtwork(img, card) {
 }
 
 function updateZoomModalContent() {
+  closeSetCardVariantSelector();
   hideZoomCardMagnifier();
   if (!currentCardsList.length) return;
   const card = currentCardsList[currentZoomIndex];
@@ -19184,6 +19154,9 @@ function updateZoomModalContent() {
   // Rows reset when moving cards, but can preserve the visible scan on refresh.
   // Read the actual front after that decision; never share another printing.
   prepareZoomCardShare(card, window.zoomVariantArtwork?.artworkForMagnifier()?.src);
+  const zoomDots = document.getElementById('zoomCollectionDots');
+  if (activeTcgSet) paintSetCollectionDots(zoomDots, card);
+  else zoomDots.hidden = true;
 
   const zoomCheckCircle = document.getElementById('zoomCheckCircle');
   const zoomContainer = document.getElementById('zoomContainer');
@@ -19438,9 +19411,7 @@ function renderZoomCarousel() {
       slot.removeAttribute('aria-label');
       if (offset === 0) {
         slot.removeAttribute('aria-hidden');
-        slot.setAttribute('role', 'button');
-        slot.setAttribute('tabindex', '0');
-        slot.setAttribute('aria-label', `Enlarge card: ${card.name}`);
+        slot.querySelector('.zoom-artwork-keyboard-target').setAttribute('aria-label', `Enlarge card: ${card.name}`);
       } else slot.setAttribute('aria-hidden', 'true');
     }
     if (offset !== 0) {
@@ -19567,6 +19538,9 @@ function endZoomSwipe(cancelled = false) {
   settleZoomCarousel(direction);
 }
 if (zoomViewArea) {
+  bindSetCollectionPicker(document.getElementById('zoomCollectionDots'), document.getElementById('zoomCollectionPicker'),
+    () => activeTcgSet && currentCardsList[currentZoomIndex], stopZoomAutoplay);
+  const isCollectionControl = target => target?.closest?.('.tcg-collection-dots,.tcg-variant-selector');
   zoomViewArea.querySelectorAll('.tcg-carousel-card').forEach(slot => {
     slot.onclick = () => {
       const direction = Number(slot.dataset.offset);
@@ -19574,6 +19548,7 @@ if (zoomViewArea) {
       else toggleZoomCardMagnifier();
     };
     slot.onkeydown = event => {
+      if (isCollectionControl(event.target)) return;
       const direction = Number(slot.dataset.offset);
       if (['Enter', ' '].includes(event.key)) {
         event.preventDefault();
@@ -19591,7 +19566,7 @@ if (zoomViewArea) {
     zoomViewArea.addEventListener('pointerdown', event => {
       // Touch is handled below, including on Safari versions with PointerEvent.
       // Never handle the same finger through both event streams.
-      if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0) return;
+      if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0 || isCollectionControl(event.target)) return;
       beginZoomSwipe(event.clientX, event.clientY, event.pointerId);
     });
     window.addEventListener('pointermove', event => {
@@ -19613,6 +19588,7 @@ if (zoomViewArea) {
     });
   }
   zoomViewArea.addEventListener('touchstart', event => {
+    if (isCollectionControl(event.target)) return;
     if (event.touches.length !== 1) return endZoomSwipe(true);
     const touch = event.touches[0]; beginZoomSwipe(touch.clientX, touch.clientY, `touch:${touch.identifier}`);
   }, { passive: true });
@@ -19783,6 +19759,7 @@ function closeTcgZoom(instant = false) {
   finishCloseTcgZoom();
 }
 function finishCloseTcgZoom() {
+  closeSetCardVariantSelector();
   hideZoomCardMagnifier();
   window.zoomVariantArtwork?.clear();
   clearZoomInteractiveDismiss();
@@ -23693,7 +23670,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 
 <script src="assets/variant-artwork/cardcorpus-artwork.js?v=3"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=6"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=7"></script>
 </body>
 </html>
 

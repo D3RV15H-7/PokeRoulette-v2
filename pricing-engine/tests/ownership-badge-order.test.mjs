@@ -3,51 +3,61 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
-test('owned printing badges read green, yellow, blue left to right regardless of selection order',async()=>{
-  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
-  const a=html.indexOf('function paintSetCardOwnershipIndicator(');
-  assert.ok(a>=0);
-  const setBackdrop=new Map(), classes=new Map();
-  const check={dataset:{},style:{setProperty:(k,v)=>setBackdrop.set(k,v),removeProperty:k=>setBackdrop.delete(k)},
-    classList:{toggle:(k,v)=>classes.set(k,v)},setAttribute(k,v){this[k]=v}};
-  const node={classList:{toggle:(k,v)=>classes.set(k,v)},querySelector:()=>check};
-  const variants=[
-    {key:'cosmos',label:'Cosmos Holo',category:'alternative'},
-    {key:'reverseHolo',label:'Reverse',category:'reverse'},
-    {key:'standard',label:'Holo',category:'base'},
-    {key:'stampedReverse',label:'Stamped Reverse',category:'reverse'}
+async function setup() {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const variants = [
+    {key:'alt2', label:'Stamped Holo'},
+    {key:'stampedReverse', label:'Stamped Reverse'},
+    {key:'reverseHolo', label:'Reverse Holo'},
+    {key:'standard', label:'Holo'},
+    {key:'alt1', label:'Non Holo'}
   ];
-  const ctx=vm.createContext({
-    getSetCardOwnershipCategory:card=>card.owned.length>1?'mixed':variants.find(v=>v.key===card.owned[0])?.category || '',
-    getOwnedSetCardVariants:card=>card.owned,
-    getAvailableSetCardVariants:()=>variants,
-    getSetVariantCategory:(_card,key)=>variants.find(v=>v.key===key).category
+  const ctx = vm.createContext({
+    getOwnedSetCardVariants: card => card.owned,
+    getAvailableSetCardVariants: card => card.options || variants,
+    getCardDisplayTitle: () => 'Example',
+    decodeNamedVariantKey: () => null, isRegularExpansionReverse: () => false,
+    openSetCardVariantSelector: null
   });
-  vm.runInContext(html.slice(a,html.indexOf('\n}',a)+2),ctx);
-  const key='--owned-variant-background';
-  for(const [owned,expected] of [
-    [['reverseHolo','standard'],['#10b981','#facc15']],
-    [['cosmos','reverseHolo','standard'],['#10b981','#facc15','#38bdf8']],
-    [['cosmos','reverseHolo'],['#facc15','#38bdf8']],
-    [['cosmos','standard'],['#10b981','#38bdf8']],
-    [['stampedReverse','reverseHolo','standard'],['#10b981','#facc15','#facc15']]
-  ]){
-    const card=Object.freeze({owned:Object.freeze(owned)});
-    ctx.paintSetCardOwnershipIndicator(node,card);
-    assert.equal(check.dataset.variantKind,'mixed');
-    const svg=decodeURIComponent(setBackdrop.get(key).split(',')[1].slice(0,-2));
-    assert.deepEqual([...svg.matchAll(/<rect x="([^"]+)" width="[^"]+" height="100" fill="([^"]+)"\/>/g)]
-      .map(([,x,fill],i)=>[Number(x),fill]),expected.map((fill,i)=>[Number((100*i/expected.length).toFixed(4)),fill]));
-    assert.equal([...svg.matchAll(/v100/g)].length,expected.length-1);
-    assert.equal(check['aria-label'],[
-      ['standard','Holo'],['reverseHolo','Reverse'],['stampedReverse','Stamped Reverse'],['cosmos','Cosmos Holo']
-    ].filter(([variant])=>owned.includes(variant)).map(([,label])=>label).join(', ')+' collected');
+  vm.runInContext(html.slice(html.indexOf('function getSetVariantCategory('),
+    html.indexOf('function dexCollectionDotMarkup(')), ctx);
+  const attributes = new Map();
+  const button = {setAttribute:(name,value)=>attributes.set(name,value), removeAttribute:name=>attributes.delete(name)};
+  return {ctx, button, attributes};
+}
+const getDots = button => [...button.innerHTML.matchAll(/class="tcg-collection-dot( checked)?" data-variant-kind="([^"]+)"/g)]
+  .map(([,checked,kind])=>[kind, Boolean(checked)]);
+
+test('available Set versions show one dot per colour, filled if any printing in that group is owned', async () => {
+  const {ctx,button,attributes} = await setup();
+  const cases = [
+    [[], false, false, false],
+    [['alt2','reverseHolo','standard'], true, true, true],
+    [['alt1','alt2'], false, false, true],
+    [['stampedReverse'], false, true, false],
+    [['reverseHolo','stampedReverse'], false, true, false],
+    [['standard','stale'], true, false, false]
+  ];
+  for (const [owned,base,reverse,alternative] of cases) {
+    ctx.paintSetCollectionDots(button,{owned});
+    assert.deepEqual(getDots(button), [['base',base],['reverse',reverse],['alternative',alternative]]);
+    assert.equal(attributes.get('aria-expanded'),'false');
+    assert.equal(attributes.has('aria-pressed'),false);
   }
-  ctx.paintSetCardOwnershipIndicator(node,{owned:['standard']});
-  assert.equal(setBackdrop.get(key),'var(--green)');
-  assert.equal(check.dataset.variantKind,'base');
-  ctx.paintSetCardOwnershipIndicator(node,{owned:[]});
-  assert.equal(setBackdrop.has(key),false);
-  assert.equal(check.dataset.variantKind,undefined);
-  assert.equal(classes.get('card-owned'),false);
+  ctx.paintSetCollectionDots(button,{owned:['alt1','alt2']});
+  assert.match(attributes.get('aria-label'), /Stamped Holo, Non Holo collected/);
+});
+
+test('single-print cards are green, two types show two dots, and artwork-only cards show nothing', async () => {
+  const {ctx,button,attributes} = await setup();
+  const reverse = {key:'reverseHolo',label:'Cracked Ice Reverse'};
+  ctx.paintSetCollectionDots(button,{owned:['reverseHolo'],options:[reverse]});
+  assert.deepEqual(getDots(button), [['base',true]]);
+  assert.equal(attributes.get('aria-pressed'),'true');
+  assert.equal(attributes.has('aria-expanded'),false);
+  ctx.paintSetCollectionDots(button,{owned:['reverseHolo'],options:[reverse,{key:'standard',label:'Standard'}]});
+  assert.deepEqual(getDots(button), [['base',false],['reverse',true]]);
+  ctx.paintSetCollectionDots(button,{owned:[],_sharedPriceMissingReason:'unreleased_english_promo'});
+  assert.equal(button.hidden,true);
+  assert.deepEqual(getDots(button),[]);
 });
