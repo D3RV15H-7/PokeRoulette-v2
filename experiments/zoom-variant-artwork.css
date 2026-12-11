@@ -16,6 +16,7 @@
 .tcg-carousel-card.variant-artwork-alternate .variant-artwork-content img { visibility:visible; }
 #tcgZoomVariants .zoom-variant-row:has(.variant-artwork-button) { grid-template-columns:minmax(0,1fr) auto auto; }
 .variant-artwork-note {
-  min-height:1.32em; width:100%; margin:2px 0 0; text-align:center;
+  block-size:1.32em; width:100%; margin:0 0 2px; text-align:center;
   color:var(--sub, #bac8db); font:.7rem/1.32 system-ui,sans-serif;
 }
+.variant-artwork-note[hidden] { display:none!important; }
