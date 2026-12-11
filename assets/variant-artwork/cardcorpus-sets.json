@@ -228,5 +228,2328 @@
     "xy9": "english/breakpoint",
     "xyp": "english/xy-black-star-promos",
     "zsv10pt5": "english/black-bolt"
+  },
+  "prizePacks": {
+    "english/ascended-heroes": {
+      "150": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "151": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "152": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "155": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "183": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "185": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "022": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "039": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "061": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ]
+    },
+    "english/astral-radiance": {
+      "108": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "113": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "114": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "118": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "130": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "138": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "139": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "141": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "142": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "144": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "145": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "150": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "154": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "155": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "027": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "030": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "037": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "039": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "040": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "043": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "046": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "051": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "062": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "068": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "075": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "081": [
+        "english/play-pokemon-prize-pack-series-three"
+      ]
+    },
+    "english/battle-styles": {
+      "102": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "109": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "110": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "121": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "125": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "126": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "127": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "128": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "129": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "130": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "137": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "138": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "139": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "140": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "141": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "006": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "008": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "022": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "037": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "040": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "065": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "085": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "087": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "088": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "091": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "096": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "097": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/black-bolt": {
+      "028": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "030": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "031": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "034": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "049": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "067": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "079": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ]
+    },
+    "english/brilliant-stars": {
+      "105": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "109": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "121": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "122": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "126": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "132": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "134": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "135": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "137": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "138": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "141": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "144": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "148": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "149": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "150": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "151": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "007": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "008": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "010": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "013": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "014": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "017": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "018": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "021": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "022": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "040": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "041": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "044": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "045": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "048": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "052": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "064": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "065": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "077": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "079": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "088": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "091": [
+        "english/play-pokemon-prize-pack-series-three",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "098": [
+        "english/play-pokemon-prize-pack-series-two"
+      ]
+    },
+    "english/champion-s-path": {
+      "022": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "023": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "049": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/chilling-reign": {
+      "103": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "108": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "119": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "130": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "140": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "145": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "148": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "149": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "150": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "157": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "020": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "021": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "043": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "053": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "058": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "061": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "064": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "070": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "074": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "075": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "080": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "087": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "088": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "097": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ]
+    },
+    "english/crown-zenith": {
+      "105": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "107": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "135": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "145": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "020": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "051": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "062": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "069": [
+        "english/play-pokemon-prize-pack-series-three"
+      ]
+    },
+    "english/darkness-ablaze": {
+      "104": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "111": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "116": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "117": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "150": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "157": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "160": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "172": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "013": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "019": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "020": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "078": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/destined-rivals": {
+      "103": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "104": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "119": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "122": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "139": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "162": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "165": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "170": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "171": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "173": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "174": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "176": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "177": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "178": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "182": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "003": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "008": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "010": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "012": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "020": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "033": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "034": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "039": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "078": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "081": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ]
+    },
+    "english/evolving-skies": {
+      "103": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "106": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "110": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "111": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "112": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "116": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "122": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "124": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "128": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "142": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "144": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "152": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "154": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "161": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "007": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "008": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "016": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "018": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "030": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "031": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "034": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "051": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "055": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "060": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "063": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "064": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "065": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "074": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "075": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "082": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "083": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "093": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "094": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "095": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ]
+    },
+    "english/fusion-strike": {
+      "103": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "104": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "113": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "124": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "156": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "157": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "185": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "193": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "194": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "207": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "224": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "225": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "229": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "233": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "236": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "244": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "042": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "078": [
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "079": [
+        "english/play-pokemon-prize-pack-series-two"
+      ]
+    },
+    "english/journey-together": {
+      "111": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "116": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "117": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-nine",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "148": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "149": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "150": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "151": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "152": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "153": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "154": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "027": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "047": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "053": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "055": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "056": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "067": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "079": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "095": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "097": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "098": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine",
+        "english/play-pokemon-prize-pack-series-seven"
+      ]
+    },
+    "english/lost-origin": {
+      "118": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "119": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "124": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "130": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "131": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "135": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "146": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "153": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "155": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "156": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "160": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "161": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "163": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "167": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "168": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "048": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "049": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "050": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "062": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "069": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "070": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "079": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "084": [
+        "english/play-pokemon-prize-pack-series-three"
+      ]
+    },
+    "english/mega-evolution-base-set": {
+      "100": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "101": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "104": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "113": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "114": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "116": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "117": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "118": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "119": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "121": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "122": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "124": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "127": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "128": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "129": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "131": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "132": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "003": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "010": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "022": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "028": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "050": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "058": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "059": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "060": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "073": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "074": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "075": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "076": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "077": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "094": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ]
+    },
+    "english/obsidian-flames": {
+      "125": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "189": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "196": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "022": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "066": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "092": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "095": [
+        "english/play-pokemon-prize-pack-series-four"
+      ]
+    },
+    "english/paldea-evolved": {
+      "127": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "153": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "169": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "171": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "172": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "173": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "177": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "181": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "185": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "188": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "189": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "190": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "191": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "192": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "005": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "015": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "037": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "060": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "071": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "089": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "093": [
+        "english/play-pokemon-prize-pack-series-four"
+      ]
+    },
+    "english/paldean-fates": {
+      "077": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "081": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "090": [
+        "english/play-pokemon-prize-pack-series-six"
+      ]
+    },
+    "english/paradox-rift": {
+      "104": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "108": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "121": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "124": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "126": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "137": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "139": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "160": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "163": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "166": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "167": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "170": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "171": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "176": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "177": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "178": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "179": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "180": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "181": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "038": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "058": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "070": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "072": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "089": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "093": [
+        "english/play-pokemon-prize-pack-series-five"
+      ]
+    },
+    "english/perfect-order": {
+      "012": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "019": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "021": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "047": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "048": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "049": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "050": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "053": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "055": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "062": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "070": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "081": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "084": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "087": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "088": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ]
+    },
+    "english/phantasmal-flames": {
+      "011": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "012": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "013": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "014": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "017": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "018": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "056": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "061": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "068": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "085": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "087": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "089": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "090": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "092": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "094": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ]
+    },
+    "english/pokemon-go": {
+      "030": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "031": [
+        "english/play-pokemon-prize-pack-series-three"
+      ]
+    },
+    "english/prismatic-evolutions": {
+      "116": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "129": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "004": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "006": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "014": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "023": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "030": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "034": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "060": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "075": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ]
+    },
+    "english/rebel-clash": {
+      "109": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "113": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "156": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "165": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "171": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "174": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "019": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/scarlet-violet": {
+      "109": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "114": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "118": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "125": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "127": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "131": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "134": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "142": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "151": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "158": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "166": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "167": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "169": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "170": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "175": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "176": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "179": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "181": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "182": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "183": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "186": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "189": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "190": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "191": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "194": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "195": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "196": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "019": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "041": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "043": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "054": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "061": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "062": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "065": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "076": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "081": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "088": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "096": [
+        "english/play-pokemon-prize-pack-series-four"
+      ]
+    },
+    "english/scarlet-violet-151": {
+      "132": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "151": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "085": [
+        "english/play-pokemon-prize-pack-series-five"
+      ]
+    },
+    "english/shining-fates": {
+      "058": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "060": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/shrouded-fable": {
+      "002": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "019": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "020": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "037": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "038": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "039": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "040": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "042": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "055": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "057": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "059": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "060": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "061": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "063": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ]
+    },
+    "english/silver-tempest": {
+      "120": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "131": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "135": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "138": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "139": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "140": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "153": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "154": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "155": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "156": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "160": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "167": [
+        "english/play-pokemon-prize-pack-series-four"
+      ],
+      "169": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "016": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "034": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "038": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "057": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "058": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "059": [
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "068": [
+        "english/play-pokemon-prize-pack-series-four",
+        "english/play-pokemon-prize-pack-series-three"
+      ],
+      "090": [
+        "english/play-pokemon-prize-pack-series-three"
+      ]
+    },
+    "english/stellar-crown": {
+      "107": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "111": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "115": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "118": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "119": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "128": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "131": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "132": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "133": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "135": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "136": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "142": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "003": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "050": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "051": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "071": [
+        "english/play-pokemon-prize-pack-series-six"
+      ]
+    },
+    "english/surging-sparks": {
+      "107": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "130": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "161": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "169": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "176": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "177": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "185": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "186": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "189": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "019": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "036": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "057": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "059": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "065": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "074": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "076": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ]
+    },
+    "english/sword-shield": {
+      "117": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "139": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "148": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "156": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "158": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "162": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "163": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "169": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "170": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "171": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "179": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "180": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "183": [
+        "english/play-pokemon-prize-pack-series-one",
+        "english/play-pokemon-prize-pack-series-two"
+      ],
+      "186": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "014": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "025": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "034": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "056": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "058": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "064": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/temporal-forces": {
+      "108": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "109": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "114": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "119": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "121": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "129": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "141": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "142": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "144": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "145": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "147": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "148": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "151": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "152": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "154": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "155": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "156": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "157": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "158": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "160": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "161": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "162": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "012": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "021": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "024": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "041": [
+        "english/play-pokemon-prize-pack-series-five"
+      ],
+      "081": [
+        "english/play-pokemon-prize-pack-series-five",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "085": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "097": [
+        "english/play-pokemon-prize-pack-series-six"
+      ]
+    },
+    "english/twilight-masquerade": {
+      "105": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "106": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "112": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "123": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "129": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "130": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "131": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "134": [
+        "english/play-pokemon-prize-pack-series-seven"
+      ],
+      "141": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "143": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "145": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "148": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "152": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "153": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "159": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "162": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "164": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "165": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "167": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "025": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "033": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "040": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "053": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "064": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "072": [
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "077": [
+        "english/play-pokemon-prize-pack-series-seven",
+        "english/play-pokemon-prize-pack-series-six"
+      ],
+      "084": [
+        "english/play-pokemon-prize-pack-series-six"
+      ]
+    },
+    "english/vivid-voltage": {
+      "131": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "140": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "141": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "157": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "025": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "043": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "044": [
+        "english/play-pokemon-prize-pack-series-one"
+      ],
+      "076": [
+        "english/play-pokemon-prize-pack-series-one"
+      ]
+    },
+    "english/white-flare": {
+      "013": [
+        "english/play-pokemon-prize-pack-series-eight"
+      ],
+      "020": [
+        "english/play-pokemon-prize-pack-series-eight",
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "045": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "080": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "084": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "085": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ],
+      "086": [
+        "english/play-pokemon-prize-pack-series-nine"
+      ]
+    }
   }
 }

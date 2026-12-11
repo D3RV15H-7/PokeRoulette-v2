@@ -20,8 +20,8 @@
     loadMap: () => {
       if (Date.now() < setMapRetryAfter) return Promise.resolve(null);
       if (!setMapRequest) {
-        setMapRequest = fetchJson(new URL('assets/variant-artwork/cardcorpus-sets.json?v=1',document.baseURI))
-          .then(data => { if (data?.version !== 1) throw Error('Unsupported artwork catalogue'); return data.sets; })
+        setMapRequest = fetchJson(new URL('assets/variant-artwork/cardcorpus-sets.json?v=2',document.baseURI))
+          .then(data => { if (data?.version !== 1 || !data.sets) throw Error('Unsupported artwork catalogue'); return data; })
           .catch(() => { setMapRequest = null; setMapRetryAfter = Date.now()+30000; return null; });
       }
       return setMapRequest;
@@ -29,8 +29,8 @@
     fetchSet: fetchJson,
     displayName: card => getCardDisplayTitle(card)
   });
-  const resolveCorpus = resolveCorpusFront && ((card, printing, isDefault) =>
-    resolveCorpusFront(cardCorpus.deltaReignArtworkIdentity(card,getVerifiedDeltaReignVariantNumber),printing,isDefault));
+  const resolveCorpus = resolveCorpusFront && ((card, printing, isDefault, siblings) =>
+    resolveCorpusFront(cardCorpus.deltaReignArtworkIdentity(card,getVerifiedDeltaReignVariantNumber),printing,isDefault,siblings));
   let assetsRequest;
   let assetsRetryAfter = 0;
   function artworkManifest() {
@@ -203,7 +203,7 @@
       const fallback = Object.hasOwn(manifest,lookupKey) ? manifest[lookupKey] : null;
       if (approvedImageUrl(fallback?.image)) { showEntry(fallback); return; }
       let exact;
-      try { exact = await resolveCorpus?.(card,printing,false); } catch (_) {}
+      try { exact = await resolveCorpus?.(card,printing,false,ctx.options.map(o=>cardCorpus.uiPrinting(card,o,decodeNamedVariantKey))); } catch (_) {}
       showEntry(exact || fallback);
     });
   }

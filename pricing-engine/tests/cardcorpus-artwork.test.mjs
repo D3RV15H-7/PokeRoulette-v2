@@ -160,7 +160,7 @@ test('looks up Perfect Order Play! artwork in Prize Pack Nine without substituti
   const identity = {id:'me3-12',name:'Decidueye ex',number:'012/088',setId:'me03'};
   const map = {me3:set,me03:set};
   function resolver(cards, requested = []) {
-    return art.createResolver({loadMap:async()=>map, fetchSet:async url=>{
+    return art.createResolver({loadMap:async()=>({sets:map,prizePacks:{[set]:{[c.id]:[pack]}}}), fetchSet:async url=>{
       requested.push(url);
       return url.endsWith('/perfect-order.json') ? {id:set,language:'en',cards:[c]} : {id:pack,language:'en',cards};
     }});
@@ -186,7 +186,7 @@ test('looks up Perfect Order Play! artwork in Prize Pack Nine without substituti
 test('Aurorus legacy rows resolve the two exact retail fronts, never the borrowed Reverse', async () => {
   const set='english/perfect-order';
   const retail=(id, stamp, img, distribution)=>({id,role:'special',finish:'pixel_cosmos_holo',
-    ...(stamp ? {stamp} : {}),picture:front(img),distributions:[{id:distribution}]});
+    ...(stamp ? {stamp} : {}),picture:front(img),distributions:[{id:distribution,category:stamp ? 'retailer_promotion' : 'product_promotion'}]});
   const c={id:'024',set,language:'en',name:'Aurorus',number:{printed:'024/088',short:'024'},defaultVariant:'holo',
     variants:[{id:'holo',role:'standard',finish:'holo',picture:front(1)},
       {id:'reverse',role:'parallel',finish:'reverse_holo',picture:front(1,'holo')},
@@ -206,4 +206,53 @@ test('Aurorus legacy rows resolve the two exact retail fronts, never the borrowe
   assert.equal(await run(wrongDist)(card,stamped,false),null);
   const borrowed={...c,variants:c.variants.map((v,i)=>i===3?{...v,picture:front(1,'holo')}:v)};
   assert.equal(await run(borrowed)(card,stamped,false),null);
+});
+
+
+test('same rules cover Luxray as well as Aurorus; no substitution for a real Cosmos or shared Reverse', () => {
+  const set='english/perfect-order';
+  const card={id:'028',set,language:'en',name:'Luxray',number:{printed:'028/088',short:'028'},defaultVariant:'holo',
+    variants:[
+      {id:'holo',role:'standard',finish:'holo',picture:front(1)},
+      {id:'reverse-holo',role:'parallel',finish:'reverse_holo',picture:front(1,'holo')},
+      {id:'pixel-cosmos-holo',role:'special',finish:'pixel_cosmos_holo',picture:front(2),
+        distributions:[{category:'product_promotion',id:'pitch-black-premium-checklane-blister'}]},
+      {id:'pixel-cosmos-holo-perfect-order-stamp',role:'special',finish:'pixel_cosmos_holo',
+        stamp:'perfect_order_stamp',picture:front(3),distributions:[{id:'best-buy',category:'retailer_promotion'}]},
+      {id:'pixel-cosmos-holo-asia-promo-stamp',role:'special',finish:'pixel_cosmos_holo',
+        stamp:'asia_promo_stamp',picture:front(4),distributions:[{category:'event'}]}
+    ]};
+  const cosmos=option('holo',[],'','cosmos'), pixel=option('holo',[],'','pixel-cosmos');
+  assert.match(art.matchScan(card,cosmos,set,false,true).image,new RegExp(id(2)));
+  assert.match(art.matchScan(card,option('normal',['set-logo']),set,false,true).image,new RegExp(id(3)));
+  assert.equal(art.matchScan(card,option('reverse'),set,false,true),null);
+  assert.equal(art.matchScan(card,cosmos,set,false,true,[cosmos,pixel]),null);
+  const trueCosmos={id:'cosmos',role:'special',finish:'cosmos_holo',picture:front(1,'holo')};
+  assert.equal(art.matchScan({...card,variants:[...card.variants,trueCosmos]},cosmos,set,false,true),null);
+  assert.equal(art.matchScan(card,option('normal',['set-logo']),'english/chaos-rising',false,true),null);
+});
+
+test('legacy EX stamped reverse aliases are limited to documented booster parallels', () => {
+  const reverse={id:'reverse-holo',role:'parallel',finish:'reverse_holo',picture:front(3)};
+  const set='english/ex-deoxys', c=row('1','Altaria','1/107',[reverse]);
+  const optionStamp=option('normal',['set-logo']);
+  assert.match(art.matchScan(c,optionStamp,set,false,true).image,new RegExp(id(3)));
+  for(const altered of [null,{...reverse,role:'special'}, {...reverse,picture:front(10,'unlimited-holo')}]) {
+    assert.equal(art.matchScan(row('1','Altaria','1/107',altered ? [altered] : []),optionStamp,set,false,true),null);
+  }
+  assert.equal(art.matchScan(c,optionStamp,'english/ex-ruby-sapphire',false,true),null);
+  assert.equal(art.matchScan(c,optionStamp,set,false,true,[option('reverse')]),null);
+});
+
+test('cross-pack lookup does not choose between competing images or ignore an unavailable pack', () => {
+  const c={...row('12','Test','012/150'),painting:{$kind:'painting',id:'a'},play:{$kind:'play',id:'b'}};
+  const indexed = (suffix,n) => {
+    const set='english/play-pokemon-prize-pack-series-'+suffix;
+    const print={...c,set,variants:[{id:'play',role:'standard',finish:'holo',stamp:'play_pokemon_stamp',picture:front(n)}]};
+    return art.indexSet({id:set,language:'en',cards:[print]},set);
+  };
+  const p=option('holo',['player-rewards-program']);
+  assert.equal(art.prizePackScan([indexed('one',3),indexed('two',4)],c,p),null);
+  assert.equal(art.prizePackScan([indexed('one',3),null],c,p),null);
+  assert.match(art.prizePackScan([indexed('one',3),indexed('two',3)],c,p).image,new RegExp(id(3)));
 });

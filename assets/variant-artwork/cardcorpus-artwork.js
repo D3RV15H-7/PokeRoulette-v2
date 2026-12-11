@@ -60,7 +60,7 @@
     if (!finish) return '';
     const marks = [];
     if (v.stamp) {
-      if (v.stamp === 'perfect_order_stamp' && target === 'english/perfect-order') marks.push('perfect-order');
+      if (slug.test(target) && v.stamp === target.slice(8).replace(/-/g,'_')+'_stamp') marks.push('set-logo');
       else {
         if (typeof v.stamp !== 'string' || !Object.hasOwn(stamps,v.stamp)) return '';
         marks.push(stamps[v.stamp]);
@@ -100,18 +100,59 @@
       (c.englishName && names.has(name(c.englishName))));
     return matches.length === 1 ? matches[0] : null;
   }
+  // The printed identity and requested finish must still match. Apply legacy
+  // catalogue aliases only to the artwork lookup, never to ownership or prices.
+  const stampedExReverse = new Set([
+    'english/ex-team-rocket-returns','english/ex-deoxys','english/ex-emerald',
+    'english/ex-unseen-forces','english/ex-delta-species','english/ex-legend-maker',
+    'english/ex-holon-phantoms','english/ex-crystal-guardians',
+    'english/ex-dragon-frontiers','english/ex-power-keepers'
+  ]);
+  function sourceVariants(card, target) {
+    return (card?.variants || []).map(v => {
+      let key = sourceSignature(v,target);
+      if (target === 'english/base-set' && v.edition === 'first_edition' && key) {
+        const parts = JSON.parse(key); parts[2] = 'shadowless'; key = JSON.stringify(parts);
+      }
+      return {v,key};
+    });
+  }
   function exactScan(card, printing, target, isDefault) {
+    return matchScan(card,printing,target,isDefault,false);
+  }
+  function matchScan(card, printing, target, isDefault, allowAliases, siblings = []) {
     const key = signature(printing);
     if (!key || !Array.isArray(card?.variants)) return null;
-    const matches = card.variants.filter(v => {
-      let candidate = sourceSignature(v,target);
-      if (target === 'english/base-set' && v.edition === 'first_edition' && candidate) {
-        const parts = JSON.parse(candidate); parts[2] = 'shadowless'; candidate = JSON.stringify(parts);
+    const variants = sourceVariants(card,target);
+    let candidates = variants.filter(row => row.key === key);
+    if (allowAliases && !isDefault && !candidates.length) {
+      // A real Cosmos printing (even if its scan is missing) takes precedence.
+      // Accept Pixel Cosmos only when the source lists one physical unstamped
+      // counterpart and identifies how it was distributed.
+      if (key === '["holo","cosmos","",[]]') {
+        candidates = variants.filter(({v,key:k}) => k === '["holo","pixel-cosmos","",[]]' &&
+          v.role === 'special');
+        if (candidates.length === 1 && !candidates[0].v.distributions?.some(
+          d => ['product_promotion','retailer_promotion'].includes(d.category))) return null;
       }
-      return candidate === key;
-    });
-    if (matches.length !== 1) return null;
-    const v = matches[0];
+      // Cardmarket's normal bucket for the retail POR logo is not its actual
+      // finish. Check the printed set stamp and retailer distribution.
+      if (key === '["normal","","",["set-logo"]]' && target === 'english/perfect-order') {
+        candidates = variants.filter(({v,key:k}) => k === '["holo","pixel-cosmos","",["set-logo"]]' &&
+          v.role === 'special');
+        if (candidates.length === 1 && !candidates[0].v.distributions?.some(
+          d => d.category === 'retailer_promotion')) return null;
+      }
+      // These expansions' booster parallels carry the expansion logo even
+      // when CardCorpus lists them as plain Reverse. Only the booster parallel.
+      if (['["reverse","","",["set-logo"]]','["normal","","",["set-logo"]]',
+          '["holo","","",["set-logo"]]'].includes(key) && stampedExReverse.has(target))
+        candidates = variants.filter(({v,key:k}) => k === '["reverse","","",[]]' &&
+          v.role === 'parallel' && v.id === 'reverse-holo');
+    }
+    if (candidates.length !== 1) return null;
+    const {v,key:sourceKey} = candidates[0];
+    if (sourceKey !== key && siblings.some(p=>signature(p) === sourceKey)) return null;
     if (isDefault && (v.id !== card.defaultVariant || v.role !== 'standard')) return null;
     const front = v.picture?.front;
     if (!front || Object.hasOwn(front,'of') || !image.test(front.image)) return null;
@@ -120,49 +161,32 @@
     return {image:'https://img.cardcorpus.com/s1/480/'+front.image+'.avif',
       reference:'https://pennysleeve.app/sets/'+target+'/'+encodeURIComponent(card.id)+'?copy='+encodeURIComponent(v.id)};
   }
-  // The app's existing Aurorus rows use the marketplace print labels:
-  // Cosmos Holo and Stamp (Expansion Card), even though both are Pixel Cosmos.
-  // Bridge only this exact English card and reviewed source releases for artwork.
-  // Keep the legacy collection and pricing keys intact.
-  function aurorusRetailScan(card, printing, target) {
-    if (target !== 'english/perfect-order' || card?.id !== '024' ||
-        card.number?.printed !== '024/088' || name(card.name) !== 'aurorus' ||
-        !Array.isArray(card.variants)) return null;
-    const key = signature(printing);
-    const plain = key === '["holo","cosmos","",[]]';
-    const stamped = key === '["normal","","",["set-logo"]]';
-    if (!plain && !stamped) return null;
-    const sourceId = plain ? 'pixel-cosmos-holo' : 'pixel-cosmos-holo-perfect-order-stamp';
-    const candidate = card.variants.find(v => v.id === sourceId);
-    if (candidate?.role !== 'special' || candidate.finish !== 'pixel_cosmos_holo' ||
-        (plain ? candidate.stamp || !candidate.distributions?.some(d => d.id === 'pitch-black-checklane-blister') :
-          candidate.stamp !== 'perfect_order_stamp' ||
-          !candidate.distributions?.some(d => ['barnes-noble','hot-topic'].includes(d.id)))) return null;
-    // Retain every normal validation in exactScan, including the borrowed-photo check.
-    const scan = exactScan(card,
-      {type:'holo',foil:'pixel-cosmos',size:'standard',stamp:plain ? [] : ['perfect-order']},target,false);
-    return scan?.image.endsWith('/'+candidate.picture?.front?.image+'.avif') ? scan : null;
+  const prizeSlug = /^english\/play-pokemon-prize-pack-series-[a-z]+$/;
+  const typeId = (ref, kind) => ref?.$kind === kind && typeof ref.id === 'string' ? ref.id : '';
+  function prizeIdentity(card) {
+    const printed = card?.number?.printed;
+    const painting = typeId(card?.painting,'painting'), play = typeId(card?.play,'play');
+    return painting && play && /^\d+\/\d+$/.test(printed || '') ?
+      JSON.stringify([name(card.name),printed,painting,play]) : '';
   }
-  // Prize Packs are filed as separate sets even when their cards carry the
-  // original expansion code. Only consult a reviewed source for that expansion.
-  const prizePackSets = {'english/perfect-order':'english/play-pokemon-prize-pack-series-nine'};
-  function prizePackScan(index, original, printing, target) {
-    const fullNumber = original?.number?.printed;
-    const typeId = (ref, kind) => ref?.$kind === kind && typeof ref.id === 'string' ? ref.id : '';
-    const painting = typeId(original?.painting,'painting');
-    const play = typeId(original?.play,'play');
-    if (!painting || !play || !/^\d+\/\d+$/.test(fullNumber || '') ||
-        index?.target !== prizePackSets[target]) return null;
-    const matches = (index.byNumber.get(number(fullNumber)) || []).filter(card =>
-      card.number?.printed === fullNumber && name(card.name) === name(original.name) &&
-      typeId(card.painting,'painting') === painting && typeId(card.play,'play') === play);
-    if (matches.length !== 1) return null;
-    const scan = exactScan(matches[0],printing,index.target,false);
-    if (!scan || original.variants?.some(v =>
+  function prizePackScan(indexes, original, printing) {
+    const identity = prizeIdentity(original);
+    if (!identity || !indexes.length || indexes.some(index => !prizeSlug.test(index?.target))) return null;
+    const matches = indexes.flatMap(index => (index.byNumber.get(number(original.number.printed)) || [])
+      .filter(card => prizeIdentity(card) === identity).map(card => [index.target,card]));
+    if (new Set(matches.map(([target])=>target)).size !== matches.length) return null;
+    const key = signature(printing);
+    // Never prefer a usable photo over another physical printing with the
+    // same generic app key. Across series, a truly identical scan can repeat.
+    const options = matches.filter(([target,card]) => sourceVariants(card,target).some(v=>v.key===key));
+    const scans = options.map(([target,card])=>exactScan(card,printing,target,false));
+    if (!scans.length || scans.some(scan=>!scan) || new Set(scans.map(scan=>scan.image)).size !== 1) return null;
+    const scan = scans[0];
+    if (original.variants?.some(v =>
       image.test(v.picture?.front?.image) && scan.image.endsWith('/'+v.picture.front.image+'.avif'))) return null;
     return scan;
   }
-  // Only one source request per visited set. Never fetch on grid render.
+  // Fetch the current set lazily; only Play! rows consult their indexed packs.
   function createResolver({loadMap,fetchSet,displayName}) {
     const requests = new Map();
     function getSet(set) {
@@ -176,10 +200,11 @@
       }
       return requests.get(set);
     }
-    return async (card,printing,isDefault) => {
+    return async (card,printing,isDefault,siblings) => {
       if (!signature(printing) || !card?.id || !card.name ||
           (card.language && !/^en(?:glish|[-_]|$)/i.test(card.language))) return null;
-      const map = await loadMap();
+      const config = await loadMap();
+      const map = config?.sets || config;
       if (!map) return null;
       const id = String(card.id).toLowerCase();
       const n = card.number ?? card.localId;
@@ -196,12 +221,12 @@
       const candidate = identify(index,card,n,displayName?.(card));
       const denom = value => number(String(value).split('/')[1]);
       if (denom(n) && denom(candidate?.number?.printed) !== denom(n)) return null;
-      const direct = exactScan(candidate,printing,set,isDefault) ||
-        (!isDefault ? aurorusRetailScan(candidate,printing,set) : null);
-      const prizePack = prizePackSets[set];
-      if (direct || !candidate || !prizePack || isDefault ||
+      const direct = matchScan(candidate,printing,set,isDefault,true,siblings);
+      const packs = config.prizePacks?.[set]?.[candidate?.id];
+      if (direct || !candidate || !Array.isArray(packs) || !packs.length || packs.length > 12 ||
+          !packs.every(pack=>prizeSlug.test(pack)) || isDefault ||
           printing.stamp.length !== 1 || printing.stamp[0] !== 'player-rewards-program') return direct;
-      return prizePackScan(await getSet(prizePack),candidate,printing,set);
+      return prizePackScan(await Promise.all(packs.map(getSet)),candidate,printing);
     };
   }
   function uiPrinting(card, option, decode) {
@@ -231,7 +256,7 @@
         number(card.number ?? card.localId)!==String(n)) return card;
     return {...card,id:'me06-'+String(n).padStart(3,'0'),setId:'me06',originalSetId:'me06'};
   }
-  const api = {deltaReignArtworkIdentity,uiPrinting,name,number,sourceSignature,indexSet,identify,exactScan,createResolver};
+  const api = {deltaReignArtworkIdentity,uiPrinting,name,number,sourceSignature,indexSet,identify,exactScan,matchScan,prizeIdentity,prizePackScan,createResolver};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.cardCorpusArtwork = api;
 })(globalThis);
