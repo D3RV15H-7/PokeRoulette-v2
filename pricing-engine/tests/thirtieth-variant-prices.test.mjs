@@ -63,3 +63,29 @@ test('independent group outage leaves other source groups intact',async()=>{
  },now);
  assert.deepEqual(Object.keys(extracted).sort(),['1840','2289']);
 });
+
+test('adds Delta Reign promos and decks without modifying the numbered Holo or Reverse',async()=>{
+ const {deltaReignPrintings,applyDeltaReignVariantPrices}=await import('../scripts/thirtieth-variant-prices.mjs');
+ const snapshot=records(), feed=feeds();
+ for(const s of deltaReignPrintings){
+  snapshot.cards['me06-'+s.number]={setId:'me06',number:s.number,name:s.name,quote:baseQuote,
+   printingQuotes:[{printing:{type:'holo'},quote:baseQuote},{printing:{type:'reverse'},quote:baseQuote}]};
+  feed[s.group].products.push({productId:s.productId,categoryId:3,groupId:s.group,name:s.title,
+   extendedData:[{name:'Number',value:s.number+'/103'}]});
+  feed[s.group].prices.push({productId:s.productId,subTypeName:s.bucket,marketPrice:0.8});
+ }
+ const original=structuredClone(snapshot);
+ assert.equal(applyDeltaReignVariantPrices(snapshot,null,feed,now).deltaReignVariantPrices,5);
+ for(const s of deltaReignPrintings){
+  const id='me06-'+s.number, r=snapshot.cards[id], q=r.printingQuotes.at(-1);
+  assert.deepEqual(r.printingQuotes.slice(0,2),original.cards[id].printingQuotes);
+  assert.equal(r.quote,baseQuote);
+  assert.equal(q.quote.productId,s.productId);
+  assert.deepEqual(q.printing,s.printing);
+ }
+ assert.equal(applyThirtiethVariantPrices(snapshot,null,feed,now).thirtiethVariantPrices,9);
+ original.cards['me06-021'].setId='me6';
+ original.cards['me06-026'].name='Groudon';
+ feed[2374].products.find(x=>x.productId===728590).extendedData[0].value='045/128';
+ assert.equal(applyDeltaReignVariantPrices(original,null,feed,now).deltaReignVariantPrices,2);
+});

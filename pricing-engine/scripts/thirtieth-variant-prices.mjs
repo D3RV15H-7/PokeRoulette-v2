@@ -1,9 +1,7 @@
-// English 30C alternates catalogued outside the main marketplace expansion.
+// Reviewed alternate printings catalogued outside their main marketplace expansions.
 // IDs and finish buckets are checked against the live source on every refresh.
 // Set/card identity: https://pennysleeve.app/sets/english/30th-celebration
-const set = '30th';
 const base = 'https://tcgcsv.com';
-const via = 'verified 30th Celebration variant via TCGCSV';
 export const printings = [
  ['057','Zeraora',1840,729907],
  ['114','Kangaskhan',1840,729920],
@@ -23,19 +21,34 @@ export const printings = [
  return {number,name,group,productId,printing,title:name+' - '+number+'/128 '+suffix,
    bucket:reverse?'Reverse Holofoil':'Holofoil'};
 });
+// Distinct from booster Holo and Reverse; use the canonical me06 set
+// (not the historic me6 alias shared with 30th Celebration).
+// https://www.pokemon.com/us/news/get-kyogre-groudon-and-giratina-pokemon-tcg-promo-cards-at-participating-retailers
+export const deltaReignPrintings = [
+ ['021','Magmortar',1840,732417,'Magmortar - 021/103'],
+ ['075','Kommo-o',1840,732418,'Kommo-o'],
+ ['026','Kyogre',2374,728528],
+ ['045','Giratina',2374,728590],
+ ['053','Groudon',2374,728534]
+].map(([number,name,group,productId,productTitle])=>{
+ const stamp=group===2374;
+ return {number,name,group,productId,title:productTitle || name+" (What's Your Favorite Stamp)",
+  bucket:stamp?'Holofoil':'Normal',printing:{type:stamp?'holo':'normal',foil:'',subtype:'',size:'standard',
+   stamp:stamp?['whats-your-favourite']:[]}};
+});
 const clean = s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const fresh = (stamp,now)=>{
  const age=Date.parse(now)-Date.parse(stamp);return age>=-3600000 && age<=7*86400000;
 };
 const valid = n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const identity = p=>JSON.stringify([p?.type,p?.foil||'',p?.subtype||'',p?.size||'standard',p?.stamp||[]]);
-export async function fetchThirtiethVariantPrices(fetchImpl=fetch,now=new Date().toISOString()){
+export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().toISOString()){
  const get=async path=>{
   const res=await fetchImpl(base+path,{signal:AbortSignal.timeout(12000),headers:{Accept:'*/*','User-Agent':'PokeRoulette-daily-price-snapshot/1'}});
   if(!res.ok)throw Error('TCGCSV '+res.status);
   return res;
  };
- const groups=[...new Set(printings.map(p=>p.group))];
+ const groups=[...new Set([...printings,...deltaReignPrintings].map(p=>p.group))];
  const updated=get('/last-updated.txt').then(r=>r.text()).then(t=>t.trim()).catch(()=>null);
  const results=await Promise.all(groups.map(async group=>{
   try{
@@ -51,9 +64,11 @@ export async function fetchThirtiethVariantPrices(fetchImpl=fetch,now=new Date()
  }));
  return Object.fromEntries(results.filter(Boolean));
 }
-export function applyThirtiethVariantPrices(snapshot,previous,feed,now){
+// Keep the earlier public helper name for existing callers and test fixtures.
+export const fetchThirtiethVariantPrices = fetchReviewedVariantPrices;
+function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,specs,via}){
  let priced=0,retained=0;
- for(const spec of printings){
+ for(const spec of specs){
   const {number,name,group,productId,printing,title,bucket}=spec;
   const id=set+'-'+number, card=snapshot.cards[id];
   const matchesIdentity=c=>c?.setId===set&&String(c.number).split('/')[0].padStart(3,'0')===number&&clean(c.name)===clean(name)&&
@@ -67,7 +82,7 @@ export function applyThirtiethVariantPrices(snapshot,previous,feed,now){
   let quote=null,keep=false;
   if(data&&fresh(data.updated,now)){
    const products=data.products.filter(p=>p.productId===productId&&p.groupId===group&&p.categoryId===3&&
-    clean(p.name)===clean(title)&&p.extendedData?.filter(v=>v.name==='Number'&&v.value===number+'/128').length===1);
+    clean(p.name)===clean(title)&&p.extendedData?.filter(v=>v.name==='Number'&&v.value===number+'/'+denominator).length===1);
    const quotes=data.prices.filter(q=>q.productId===productId&&q.subTypeName===bucket);
    if(products.length===1&&quotes.length===1&&valid(quotes[0].marketPrice))
     quote={amount:quotes[0].marketPrice,currency:'USD',source:'TCGplayer market',updated:data.updated,via,
@@ -84,5 +99,15 @@ export function applyThirtiethVariantPrices(snapshot,previous,feed,now){
     printingQuotes:matches.length?rows.map(r=>r===matches[0]?row:r):[...rows,row]};
   priced++;if(keep)retained++;
  }
+ return {priced,retained};
+}
+export function applyThirtiethVariantPrices(snapshot,previous,feed,now){
+ const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'30th',denominator:'128',specs:printings,via:'verified 30th Celebration variant via TCGCSV'});
  return {thirtiethVariantPrices:priced,thirtiethVariantPricesRetained:retained};
+}
+export function applyDeltaReignVariantPrices(snapshot,previous,feed,now){
+ const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'me06',denominator:'103',specs:deltaReignPrintings,via:'verified Delta Reign variant via TCGCSV'});
+ return {deltaReignVariantPrices:priced,deltaReignVariantPricesRetained:retained};
 }
