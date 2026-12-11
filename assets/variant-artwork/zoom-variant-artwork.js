@@ -133,15 +133,6 @@
       image.src = url;
     },()=>finish(null));
   }
-  function catalogReference(value) {
-    if (typeof value !== 'string') return '';
-    try {
-      const url = new URL(value);
-      if (url.protocol === 'https:' && !url.username && !url.password &&
-          ['pennysleeve.app','www.tcgplayer.com'].includes(url.hostname)) return url.href;
-    } catch (_) {}
-    return '';
-  }
   const clear = () => {
     ++epoch;
     panel?.parentElement?.classList.remove('variant-artwork-eligible', 'variant-artwork-alternate');
@@ -182,18 +173,8 @@
     const printing = cardCorpus?.uiPrinting(card,option,decodeNamedVariantKey);
     const showEntry = entry => {
       if (token !== epoch) return;
-      const source = catalogReference(entry?.reference);
-      const deckReference = cardCorpus?.deltaReignDeckScanReference(card,printing,getVerifiedDeltaReignVariantNumber);
-      const reference = source || deckReference;
       const unavailable = () => {
-        if (!artworkNote) return;
-        artworkNote.textContent = 'Version artwork not available';
-        if (reference) {
-          const ref = document.createElement('a');
-          ref.href = reference; ref.target = '_blank'; ref.rel = 'noopener noreferrer';
-          ref.textContent = source ? 'View source' : 'View on ScanFlip';
-          artworkNote.append(' · ',ref);
-        }
+        if (artworkNote) artworkNote.textContent = 'Version artwork not available';
       };
       const imageUrl = approvedImageUrl(entry?.image);
       if (!imageUrl) { unavailable(); return; }

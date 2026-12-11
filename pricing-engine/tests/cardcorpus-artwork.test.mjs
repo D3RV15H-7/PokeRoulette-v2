@@ -274,17 +274,3 @@ test('matches both 30C alternate scans to their existing rows without changing t
  assert.equal(art.matchScan({...eevee,number:{printed:'117/128'}},e,set,false,true),null);
  assert.equal(art.matchScan(eevee,e,set,true,true),null);
 });
-
-test('offers external scan references only for the two exact Delta Reign non-Holo deck copies',()=>{
- const verify=c=>c.name==='Magmortar'?21:c.name==='Kommo-o'?75:0;
- const magmortar={id:'me6-21',setId:'me6',setName:'Delta Reign',number:'021/103',name:'Magmortar'};
- const kommo={...magmortar,id:'me06-075',setId:'me06',number:'075/103',name:'Kommo-o'};
- const link=art.deltaReignDeckScanReference;
- assert.match(link(magmortar,option('normal'),verify),/^https:\/\/www\.scanflip\.fr\/en\/pokemon\/cards\/magmortar-.*\?print=n3lu7c06oynpy091qqauxoch$/);
- assert.match(link(kommo,option('normal'),verify),/kommo-o-.*\?print=r9msyjefy8b068es42bl9oc2$/);
- for(const p of [option('holo'),option('reverse'),option('normal',['staff']),option('normal',[],'','cosmos')])
-  assert.equal(link(magmortar,p,verify),'');
- for(const patch of [{id:'30th-021',setId:'30th'},{name:'Kommo-o'},{number:'075/103'},
-     {language:'fr'},{setName:'30th Celebration'},{originalSetId:'30th'}])
-  assert.equal(link({...magmortar,...patch},option('normal'),verify),'');
-});
