@@ -1,0 +1,22 @@
+.variant-artwork-eligible { touch-action:none; }
+.variant-artwork-layer { position:absolute; inset:0; display:grid; grid-template:1fr / 1fr; pointer-events:none; z-index:2; }
+.variant-artwork-eligible.variant-artwork-alternate > .tcg-zoom-img,
+.variant-artwork-eligible.variant-artwork-alternate > .tcg-carousel-artwork-message { visibility:hidden; }
+.variant-artwork-content {
+  grid-area:1/1; place-self:stretch; display:grid; place-content:center; text-align:center; color:#e2e8f0;
+  border-radius:5%; overflow:hidden; padding:14px; font:.83rem/1.35 system-ui,sans-serif;
+}
+.variant-artwork-alternate .variant-artwork-content { background:#152033; }
+.variant-artwork-content:has(img) { display:block; padding:0; background:transparent; }
+.variant-artwork-content img { width:100%; height:100%; display:block; object-fit:contain; }
+.variant-artwork-content a { color:#9fd8ff; pointer-events:auto; }
+.variant-artwork-label {
+  grid-area:1/1; place-self:end center; margin:0 3px 4px; border-radius:12px;
+  background:rgba(8,16,30,.94); color:white; padding:4px 8px; text-align:center;
+  font:600 .68rem/1.2 system-ui,sans-serif; max-width:95%;
+}
+#tcgZoomVariants .variant-artwork-current { background:rgba(110,161,255,.11); box-shadow:inset 0 0 0 1px #80acfc; border-radius:6px; }
+#tcgZoomVariants button[data-artwork-preview] { cursor:pointer; }
+#tcgZoomVariants .variant-artwork-button { background:none; color:inherit; border:0; min-width:24px; }
+.tcg-carousel-card.variant-artwork-alternate .variant-artwork-content img { visibility:visible; }
+#tcgZoomVariants .zoom-variant-row:has(.variant-artwork-button) { grid-template-columns:minmax(0,1fr) auto auto; }
