@@ -77,6 +77,13 @@ export const NEO_FIRST_EDITION_ROWS={
  75:["Energy Ark",85209,"Energy Ark","75/75","Common"]
 };
 
+// Dated, user-approved estimates, not a feed. Their last relevant UK comps
+// are from late October; stop using these after the 90-day evidence window.
+const UK_SOLD_ESTIMATES={
+ 1:{amount:390,condition:'raw_mixed',sourceUrl:'https://valudex.co.uk/sets/neo-discovery-1st-edition/cards/espeon-1-75-holo',evidenceCount:2,latestSale:'2026-10-29',expiresAt:'2027-01-27'},
+ 13:{amount:1295,condition:'lightly_played',sourceUrl:'https://grailmeter.com/cards/neo2-13/1st-edition-holofoil',evidenceCount:3,latestSale:'2026-10-26',expiresAt:'2027-01-24'}
+};
+const UK_REVIEWED_AT='2026-12-11T10:30:00Z';
 const VIA='verified Neo Discovery First Edition via TCGCSV';
 const exactStamp=(p,type)=>p?.type===type&&p.size==='standard'&&!p.foil&&!p.subtype&&
  p.stamp?.length===1&&p.stamp[0]==='1st-edition';
@@ -121,6 +128,11 @@ export function applyNeoDiscoveryFirstEdition(snapshot,previous,feed,now){
   }else if(!contradictory&&(!ready||matches&&firstRows.length<=1)&&oq?.source==='TCGplayer market'&&oq.currency==='USD'&&
      oq.via===VIA&&oq.productId===productId&&oq.finishBucket===first&&positive(oq.amount)&&fresh(oq.updated,now)){
    quote=oq;retained=true;
+  }
+  const estimate=type==='holo'?UK_SOLD_ESTIMATES[number]:null;
+  if(!quote&&estimate&&Date.parse(now)>=Date.parse(UK_REVIEWED_AT)&&Date.parse(now)<Date.parse(estimate.expiresAt)){
+   quote={...estimate,currency:'GBP',source:'UK sold estimate',updated:UK_REVIEWED_AT,priority:3,
+     via:'dated manually reviewed UK sold references',finishBucket:first};
   }
   const reason=quote?null:contradictory?'first_edition_market_conflicts_with_recent_market_signals':'first_edition_exact_market_unavailable';
   snapshot.cards[id]={...card,printingQuotes:rows.map(r=>exactStamp(r.printing,type)?{...r,quote,reason,retained}:r)};

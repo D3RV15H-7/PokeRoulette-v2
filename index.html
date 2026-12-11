@@ -5821,7 +5821,7 @@ let tcgFxRequest = null;
 let tcgFxAttemptAt = 0;
 const TCG_PRICING_VERSION = 225;
 function convertTcgQuote(quote) {
-  return quote.amount * (quote.currency === 'USD' ? USD_TO_GBP : EUR_TO_GBP);
+  return quote.amount * (quote.currency === 'GBP' ? 1 : quote.currency === 'USD' ? USD_TO_GBP : EUR_TO_GBP);
 }
 async function ensureTcgFxRates() {
   if (tcgFxRequest) return tcgFxRequest;
@@ -7294,7 +7294,7 @@ function getSetVariantOptionsMarkup(card, zoom = false, options = getAvailableSe
       Number(legacyPrice) >= 0 ? '£' + Number(legacyPrice).toFixed(2) : zoom ? 'N/A' : '');
     const source = zoom && value && value !== 'N/A' && typeof getPrintingPriceSource === 'function'
       ? getPrintingPriceSource(card,key) : null;
-    const badge = source ? ` <abbr class="tcg-version-price-source" title="${escapeSetVariantHtml(source.full)}" aria-label="${escapeSetVariantHtml(source.full)}">${source.label}</abbr>` : '';
+    const badge = source ? ` <abbr class="tcg-version-price-source" title="${escapeSetVariantHtml(source.full)}" aria-label="${escapeSetVariantHtml(source.full)}">${escapeSetVariantHtml(source.label)}</abbr>` : '';
     const price = value ? `<span class="tcg-version-price" style="font-size:.78em;opacity:.85;margin-left:.4em;white-space:nowrap">${escapeSetVariantHtml(value)}${badge}</span>` : '';
     const keyHtml = escapeSetVariantHtml(key);
     const kind = getSetVariantCategory(card,key,label);
@@ -15225,7 +15225,9 @@ function selectedPrintingQuote(card,key){
         JSON.stringify(p.stamp) === JSON.stringify(['whats-your-favourite']));
     }
   }catch{}}
-  return matches.length===1?matches[0].quote:null;
+  const quote=matches.length===1?matches[0].quote:null;
+  if(quote?.source==='UK sold estimate'&&!(Date.now()<Date.parse(quote.expiresAt)))return null;
+  return quote;
 }
 function printingPriceLabel(card,key){
   if(card?._printingQuotesVersion<252||!card?._printingQuotesVersion)return '';
@@ -15235,6 +15237,15 @@ function printingPriceLabel(card,key){
 function getPrintingPriceSource(card,key){
   const quote=(card?._printingQuotesVersion>=252?selectedPrintingQuote(card,key):null) ||
     (key==='standard'?card?._priceQuote:null);
+  if(quote?.source==='UK sold estimate'&&quote.currency==='GBP'){
+    const day=new Date(quote.updated);
+    const valid=Number.isFinite(day.getTime());
+    const dated=valid?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(day):'';
+    const fullDate=valid?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(day):'';
+    const lp=quote.condition==='lightly_played';
+    return {label:['UK est.',lp?'LP':'Raw',dated].filter(Boolean).join(' · '),
+      full:['Dated UK sold estimate',lp?'Raw, lightly played':'Raw, mixed condition',fullDate].filter(Boolean).join(' · ')};
+  }
   return {
     'Cardmarket trend':{label:'CM Trend',full:'Cardmarket Trend'},
     'Cardmarket 7-day avg':{label:'CM 7d',full:'Cardmarket 7-day average'},

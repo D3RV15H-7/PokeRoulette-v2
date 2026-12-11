@@ -51,3 +51,23 @@ test('retain only exact dated verified First Edition quotes in an outage',()=>{
  assert.equal(snapshot.cards['neo2-5'].printingQuotes[1].quote,null);
  assert.equal(snapshot.cards['neo2-5'].quote.amount,12);
 });
+test('temporary GBP estimates cover only the two exact stamped Holos and expire',()=>{
+ const {snapshot,feed}=fixture();
+ const id='neo2-13',row=()=>snapshot.cards[id].printingQuotes[1];
+ feed.prices.find(p=>p.productId===90137&&p.subTypeName==='1st Edition Holofoil').marketPrice=1;
+ const valid='2026-12-11T10:36:00Z';
+ const existing=snapshot.cards[id].quote;
+ applyNeoDiscoveryFirstEdition(snapshot,null,feed,valid);
+ assert.equal(row().quote.amount,1295);
+ assert.equal(row().quote.currency,'GBP');
+ assert.equal(row().quote.condition,'lightly_played');
+ assert.equal(snapshot.cards[id].quote,existing);
+ assert.equal(snapshot.cards['neo2-1'].printingQuotes[1].quote.source,'TCGplayer market');
+ assert.equal(snapshot.cards['neo2-32'].printingQuotes[1].quote.source,'TCGplayer market');
+ applyNeoDiscoveryFirstEdition(snapshot,null,null,'2027-01-24T00:00:00Z');
+ assert.equal(row().quote,null);
+ assert.equal(snapshot.cards['neo2-1'].printingQuotes[1].quote.amount,390);
+ assert.equal(snapshot.cards['neo2-7'].printingQuotes[1].quote,null);
+ applyNeoDiscoveryFirstEdition(snapshot,null,null,'2027-01-27T00:00:00Z');
+ assert.equal(snapshot.cards['neo2-1'].printingQuotes[1].quote,null);
+});
