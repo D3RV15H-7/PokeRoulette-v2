@@ -18514,7 +18514,7 @@ function updateZoomShareButton() {
 }
 
 async function makeShareableCardImage(blob, signal) {
-  if (!/^image\/(?:png|jpeg|webp)$/i.test(blob.type) || !blob.size || blob.size > 20 * 1024 * 1024) {
+  if (!/^image\/(?:png|jpeg|webp|avif)$/i.test(blob.type) || !blob.size || blob.size > 20 * 1024 * 1024) {
     throw new Error('Invalid card image');
   }
   const url = URL.createObjectURL(blob);
@@ -18531,7 +18531,7 @@ async function makeShareableCardImage(blob, signal) {
     });
     if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
     if (image.naturalWidth < 10 || image.naturalHeight < 10) throw new Error('Empty card image');
-    // PNG works for sharing even when the displayed artwork uses WebP.
+    // Convert modern scan formats to PNG before opening the native share sheet.
     const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(image.naturalWidth * scale);
@@ -19166,7 +19166,6 @@ function updateZoomModalContent() {
   if (tcgZoomImg) {
     showTcgZoomArtwork(tcgZoomImg, card);
   }
-  prepareZoomCardShare(card,window.zoomVariantArtwork?.defaultSourceFor(tcgZoomImg));
   renderZoomCardIdentity(tcgZoomTitle, card);
   // Fetch only once, without blocking the preview or the wheel.
   if(!publishedRarityIndex)loadPublishedCardRarities().then(()=>{
@@ -19176,6 +19175,9 @@ function updateZoomModalContent() {
   renderZoomSetShortcut(document.getElementById('zoomOpenSetBtn'),card);
   if (tcgZoomCounter) tcgZoomCounter.innerText = `${currentZoomIndex + 1} / ${currentCardsList.length}`;
   renderZoomVariantLinks(card);
+  // Rows reset when moving cards, but can preserve the visible scan on refresh.
+  // Read the actual front after that decision; never share another printing.
+  prepareZoomCardShare(card, window.zoomVariantArtwork?.artworkForMagnifier()?.src);
 
   const zoomCheckCircle = document.getElementById('zoomCheckCircle');
   const zoomContainer = document.getElementById('zoomContainer');
