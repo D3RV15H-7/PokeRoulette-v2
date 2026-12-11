@@ -6860,6 +6860,19 @@ function getReviewedSunMoonPrintings(card) {
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
   const reviewedPromo = typeof getReviewedSunMoonPrintings === 'function' ? getReviewedSunMoonPrintings(card) : null;
+  if(reviewedPromo?.promo===true&&Array.isArray(reviewedPromo.printings)&&reviewedPromo.printings.length){
+    const seen=new Set();
+    const review=reviewedPromo.printings.flatMap(row=>{
+      const printing=normaliseNamedPrinting(row.printing);
+      if(!printing||!row.label)return [];
+      const identity=namedVariantKey(printing);
+      if(seen.has(identity))return [];
+      seen.add(identity);
+      return [{key:seen.size===1?'standard':identity,label:row.label,printing,
+        requiresExactBaseQuote:seen.size===1&&!reviewedPromo.labelOnly}];
+    });
+    if(review.length)return review;
+  }
   if(reviewedPromo?.promo===true){
     const prerelease=reviewedPromo.baseStamp==='pre-release';
     return [{key:'standard',label:prerelease?'Holo · Stamp (Prerelease)':'Holo',
