@@ -77,6 +77,7 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
     const trend=guideExact?guide['trend'+suffix]:null, avg=guideExact?guide['avg30'+suffix]:null,
      low=guideExact?guide['low'+suffix]:null;
     const weekly=guideExact?guide['avg7'+suffix]:null, day=guideExact?guide['avg1'+suffix]:null;
+    const noDeltaFinishData=delta&&![trend,weekly,avg,day,low].some(positive);
     const nominal=exactPolicy?trendProblem(trend,weekly,avg,low):guardTrend?guardedTrendOutlier(trend,low,avg):positive(trend)&&trend<.10&&low>trend*10&&avg>trend*10;
     const eur=(amount,average=false)=>({amount,currency:'EUR',source:average?'Cardmarket 30-day avg':'Cardmarket trend',
       productId:cmId,fieldSuffix:suffix,updated:direct.updated,priority:average?2:0,via:cmVia});
@@ -86,8 +87,8 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
      const q=row?.quote;
      return positive(q?.amount)&&fresh(q.updated,now)&&(
       cmId&&(!cmReady||cmMatch)&&q.currency==='EUR'&&q.productId===cmId&&q.fieldSuffix===suffix&&q.via===cmVia&&
-       (exactPolicy&&q.source==='Cardmarket 7-day avg'&&(!guideExact||usableWeekly(q.amount,avg,day,low))||
-        q.source==='Cardmarket 30-day avg'&&(!guardTrend||q.amount>=.10)||q.source==='Cardmarket trend'&&(!nominal||(neo||triumphant||promo||delta)&&!guideExact)&&
+       (exactPolicy&&q.source==='Cardmarket 7-day avg'&&(!guideExact||noDeltaFinishData||usableWeekly(q.amount,avg,day,low))||
+        q.source==='Cardmarket 30-day avg'&&(!guardTrend||q.amount>=.10)||q.source==='Cardmarket trend'&&(!nominal||noDeltaFinishData||(neo||triumphant||promo)&&!guideExact)&&
         (!guardTrend||!guardedTrendOutlier(q.amount,low,avg))) ||
       (!tcgReady||tcgMatch&&matches.length<=1)&&q.currency==='USD'&&q.productId===tcgId&&
        q.finishBucket===bucket&&q.via===tcgVia&&q.source==='TCGplayer market'&&(!guardTrend||q.amount>=.10));

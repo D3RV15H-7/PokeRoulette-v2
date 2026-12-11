@@ -53,13 +53,14 @@ test('Delta Reign: an omitted exact Reverse row stays priced without copying the
  const {snapshot,direct,feed}=fixture();
  const previous=structuredClone(snapshot);
  applySunMoonReviewPrices(previous,null,direct,{me06:feed},now);
- delete direct.guide.get(918918)['trend-holo'];
  // Recreate a partial feed that has no observation for the Reverse.
- direct.guide.delete(918918);
+ delete direct.guide.get(918918)['trend-holo'];
+ direct.guide.get(918918).trend=.55;
  feed.prices=feed.prices.filter(x=>x.productId!==726546||x.subTypeName!=='Reverse Holofoil');
  applySunMoonReviewPrices(snapshot,previous,direct,{me06:feed},now);
  const card=snapshot.cards['me06-090'];
- assert.equal(card.quote.productId,726546);
+ assert.equal(card.quote.productId,918918);
+ assert.equal(card.quote.amount,.55);
  assert.equal(card.printingQuotes.find(x=>x.printing.type==='reverse').quote.amount,.99);
  assert.equal(card.printingQuotes.find(x=>x.printing.type==='reverse').retained,true);
 });
