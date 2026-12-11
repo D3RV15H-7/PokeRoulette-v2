@@ -15,7 +15,10 @@ export const ANCIENT_ORIGINS_ROWS={
 // Do not share either product with the other LEGEND half or the stamped ETB promo.
 export const KYO_ARTWORK_REVIEW_ROWS={
  hgss3:{88:['Kyogre & Groudon LEGEND',279341,'Kyogre & Groudon LEGEND [Mega Tidal Wave | Massive Eruption | Bottom]',86553,'Kyogre & Groudon Legend (Bottom)','88/90','holo',false,true]},
- mep:{117:['Kyogre',922655,'Kyogre [Waterfall | Brutal Whirlpool]',731799,'Kyogre - 117','117','holo',false,true]}
+ mep:{
+  115:['Spritzee',923521,'Spritzee [Sweet Scent | Ram]',732591,'Spritzee - 115 (Cosmos Holo)','115','holo',false,true],
+  116:['Seel',923539,'Seel [Rain Splash | Wave Splash]',731807,'Seel - 116 (Cosmos Holo)','116','holo',false,true],
+  117:['Kyogre',922655,'Kyogre [Waterfall | Brutal Whirlpool]',731799,'Kyogre - 117','117','holo',false,true]}
 };
 const sets={hgss3:[1568,1403,KYO_ARTWORK_REVIEW_ROWS.hgss3],mep:[6232,24451,KYO_ARTWORK_REVIEW_ROWS.mep],xy7:[1660,1576,ANCIENT_ORIGINS_ROWS],sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
 const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171','sm12-266']);

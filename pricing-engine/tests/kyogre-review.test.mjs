@@ -37,3 +37,28 @@ test('rejects another expansion and uses corroborated weekly data for an implaus
  assert.equal(snapshot.cards['hgss3-88'].quote.source,'Cardmarket 7-day avg');
  assert.equal(snapshot.cards['hgss3-88'].quote.amount,82.48);
 });
+test('Delta Reign blister promos use their own MEP catalogue entries, not their Perfect Order equivalents',()=>{
+ const {snapshot,direct}=fixture();
+ const reviewed=[
+  ['115','Spritzee',923521,'Spritzee [Sweet Scent | Ram]',732591,1.64],
+  ['116','Seel',923539,'Seel [Rain Splash | Wave Splash]',731807,.14]
+ ];
+ const feed={updated,products:[],prices:[]};
+ for(const [n,name,id,title,tcg,amount] of reviewed){
+  snapshot.cards['mep-'+n]={setId:'mep',name,number:n,quote:null};
+  direct.catalogue.set(id,{idProduct:id,idExpansion:6232,name:title});
+  direct.guide.set(id,{idProduct:id,trend:amount,avg7:amount,avg30:amount});
+  feed.products.push({productId:tcg,name:name+' - '+n+' (Cosmos Holo)',groupId:24451,categoryId:3,extendedData:[{name:'Number',value:n}]});
+  feed.prices.push({productId:tcg,subTypeName:'Holofoil',marketPrice:1});
+ }
+ applySunMoonReviewPrices(snapshot,null,direct,{mep:feed},now);
+ for(const [n,,, , ,amount] of reviewed)assert.equal(snapshot.cards['mep-'+n].quote.amount,amount);
+ direct.catalogue.delete(923521);
+ feed.products[0].extendedData[0].value='035';
+ snapshot.cards['mep-115'].quote=null;
+ applySunMoonReviewPrices(snapshot,null,direct,{mep:feed},now);
+ assert.equal(snapshot.cards['mep-115'].quote,null);
+ direct.catalogue.delete(923539);
+ applySunMoonReviewPrices(snapshot,null,direct,{mep:feed},now);
+ assert.equal(snapshot.cards['mep-116'].quote.productId,731807);
+});
