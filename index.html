@@ -6665,6 +6665,12 @@ function getMeeAnniversaryBasePrinting() {
 // Sources: official retailer announcement, PokéCottage, PokéBeach.
 const DELTA_REIGN_DOUBLE_RARE_NUMBERS = new Set([11,14,23,29,33,47,67,69,84,88]);
 const DELTA_REIGN_HOLO_RARE_NUMBERS = new Set([5,19,21,26,45,52,53,57,75,82]);
+// The six numbered Legendary Stadium halves were not printed in Reverse.
+const DELTA_REIGN_LEGENDARY_STADIUM_NUMBERS = new Set([94,95,96,97,98,99]);
+function deltaReignHasRegularReverse(n) {
+  return n>=1 && n<=103 && !DELTA_REIGN_DOUBLE_RARE_NUMBERS.has(n) &&
+    !DELTA_REIGN_LEGENDARY_STADIUM_NUMBERS.has(n);
+}
 const DELTA_REIGN_NON_HOLO_DECK_NUMBERS = new Set([21,75]);
 const DELTA_REIGN_STORE_STAMP_NUMBERS = new Set([26,45,53]);
 function getVerifiedDeltaReignVariantNumber(card) {
@@ -6701,7 +6707,7 @@ function getVerifiedDeltaReignVariantDefinitions(card) {
     DELTA_REIGN_HOLO_RARE_NUMBERS.has(n);
   const base = normaliseNamedPrinting({type:isRare?'holo':'normal'});
   const variants = [{key:'standard', label:isRare?'Holo':'Standard', printing:base}];
-  if (n <= 103 && !DELTA_REIGN_DOUBLE_RARE_NUMBERS.has(n)) {
+  if (deltaReignHasRegularReverse(n)) {
     const reverse = normaliseNamedPrinting({type:'reverse'});
     variants.push({key:'reverseHolo',label:'Reverse',printing:reverse});
   }
@@ -11242,7 +11248,7 @@ function getDeltaReignChecklistCards() {
       baseFinish:(index + 1 > 103 || DELTA_REIGN_DOUBLE_RARE_NUMBERS.has(index + 1) ||
         DELTA_REIGN_HOLO_RARE_NUMBERS.has(index + 1)) ? 'holo' : 'normal',
       variants:{standard:true,
-        reverseHolo:index + 1 <= 103 && !DELTA_REIGN_DOUBLE_RARE_NUMBERS.has(index + 1),
+        reverseHolo:deltaReignHasRegularReverse(index + 1),
         other:DELTA_REIGN_NON_HOLO_DECK_NUMBERS.has(index + 1) ||
           DELTA_REIGN_STORE_STAMP_NUMBERS.has(index + 1)},
       _earlyPreview:true,_checklistSource:'bulbapedia'
