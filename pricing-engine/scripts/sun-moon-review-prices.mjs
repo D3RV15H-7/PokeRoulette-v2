@@ -1,5 +1,6 @@
 import {fetchRisingRivalsPrices as fetchPokemonGroupPrices} from './rising-rivals-prices.mjs';
 import {SM_BASE_ROWS,ULTRA_PRISM_ROWS} from './sun-moon-review-rows.mjs';
+import {SM_PROMO_REVIEW_ROWS} from './sm-promo-review-rows.mjs';
 import {NEO_DISCOVERY_ROWS} from './neo-discovery-review-rows.mjs';
 import {TRIUMPHANT_ROWS} from './triumphant-review-rows.mjs';
 import {COSMIC_ECLIPSE_ROWS} from './cosmic-eclipse-review-rows.mjs';
@@ -22,7 +23,7 @@ export const KYO_ARTWORK_REVIEW_ROWS={
   116:['Seel',923539,'Seel [Rain Splash | Wave Splash]',731807,'Seel - 116 (Cosmos Holo)','116','holo',false,true],
   117:['Kyogre',922655,'Kyogre [Waterfall | Brutal Whirlpool]',731799,'Kyogre - 117','117','holo',false,true]}
 };
-const sets={neo2:[1532,1434,NEO_DISCOVERY_ROWS],hgss4:[1569,1381,TRIUMPHANT_ROWS],hgss3:[1568,1403,KYO_ARTWORK_REVIEW_ROWS.hgss3],mep:[6232,24451,KYO_ARTWORK_REVIEW_ROWS.mep],xy7:[1660,1576,ANCIENT_ORIGINS_ROWS],sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
+const sets={smp:[1757,1861,SM_PROMO_REVIEW_ROWS],neo2:[1532,1434,NEO_DISCOVERY_ROWS],hgss4:[1569,1381,TRIUMPHANT_ROWS],hgss3:[1568,1403,KYO_ARTWORK_REVIEW_ROWS.hgss3],mep:[6232,24451,KYO_ARTWORK_REVIEW_ROWS.mep],xy7:[1660,1576,ANCIENT_ORIGINS_ROWS],sm1:[1745,1863,SM_BASE_ROWS],sm5:[2065,2178,ULTRA_PRISM_ROWS],sm12:[2644,2534,COSMIC_ECLIPSE_ROWS]};
 const gold=new Set(['sm1-162','sm1-163','sm5-168','sm5-170','sm5-171','sm12-266']);
 const cmVia='Cardmarket daily extract';
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
@@ -47,15 +48,19 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
   const exactKyogre=Object.hasOwn(KYO_ARTWORK_REVIEW_ROWS,sid);
   const triumphant=sid==='hgss4';
   const neo=sid==='neo2';
-  const exactPolicy=neo||triumphant||exactKyogre;
-  const tcgVia=neo?'verified Neo Discovery unlimited printing via TCGCSV':triumphant?'verified Triumphant printing via TCGCSV':exactKyogre?'verified Kyogre printing via TCGCSV':sid==='xy7'?'verified Ancient Origins printing via TCGCSV':'verified Sun & Moon printing via TCGCSV';
+  const promo=sid==='smp';
+  const exactPolicy=promo||neo||triumphant||exactKyogre;
+  const tcgVia=promo?'verified Sun & Moon Promo printing via TCGCSV':neo?'verified Neo Discovery unlimited printing via TCGCSV':triumphant?'verified Triumphant printing via TCGCSV':exactKyogre?'verified Kyogre printing via TCGCSV':sid==='xy7'?'verified Ancient Origins printing via TCGCSV':'verified Sun & Moon printing via TCGCSV';
   const feed=feeds?.[sid],tcgReady=fresh(feed?.updated,now)&&Array.isArray(feed.products)&&Array.isArray(feed.prices);
   const products=index(tcgReady?feed.products:[],'productId'),prices=index(tcgReady?feed.prices:[],'productId');
-  for(const [number,[name,cmId,cmName,tcgId,tcgName,printed,baseType,reverse,repairBase]] of Object.entries(reviewed)){
+  for(const [number,[name,cmId,cmName,tcgId,tcgName,printed,baseType,reverse,repairBase,baseStamp]] of Object.entries(reviewed)){
    const id=sid+'-'+number, card=snapshot.cards[id],old=previous?.cards?.[id];
    const exact=r=>r?.setId===sid&&r.number===number&&r.name===name;
    if(!exact(card))continue;
    const guardTrend=guardedTrendCards.has(id);
+   const exactSlot=(p,type)=>baseStamp&&type===baseType
+    ?p?.type===type&&p.size==='standard'&&!p.foil&&!p.subtype&&p.stamp?.length===1&&p.stamp[0]===baseStamp
+    :plain(p,type);
    const cm=cmReady&&cmId?direct.catalogue.get(cmId):null;
    const cmMatch=cm?.idProduct===cmId&&cm.idExpansion===expansion&&cm.name===cmName;
    const guide=cmMatch?direct.guide?.get(cmId):null;
@@ -80,12 +85,12 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
      return positive(q?.amount)&&fresh(q.updated,now)&&(
       cmId&&(!cmReady||cmMatch)&&q.currency==='EUR'&&q.productId===cmId&&q.fieldSuffix===suffix&&q.via===cmVia&&
        (exactPolicy&&q.source==='Cardmarket 7-day avg'&&(!guideExact||usableWeekly(q.amount,avg,day,low))||
-        q.source==='Cardmarket 30-day avg'&&(!guardTrend||q.amount>=.10)||q.source==='Cardmarket trend'&&(!nominal||(neo||triumphant)&&!guideExact)&&
+        q.source==='Cardmarket 30-day avg'&&(!guardTrend||q.amount>=.10)||q.source==='Cardmarket trend'&&(!nominal||(neo||triumphant||promo)&&!guideExact)&&
         (!guardTrend||!guardedTrendOutlier(q.amount,low,avg))) ||
       (!tcgReady||tcgMatch&&matches.length<=1)&&q.currency==='USD'&&q.productId===tcgId&&
        q.finishBucket===bucket&&q.via===tcgVia&&q.source==='TCGplayer market'&&(!guardTrend||q.amount>=.10));
     };
-    const historical=(exact(old)?old.printingQuotes||[]:[]).filter(r=>plain(r.printing,type));
+    const historical=(exact(old)?old.printingQuotes||[]:[]).filter(r=>exactSlot(r.printing,type));
     if(positive(trend)&&!nominal)return {quote:eur(trend),retained:false};
     if(exactPolicy&&usableWeekly(weekly,avg,day,low))return {quote:weekQuote(),retained:false};
     if(matches.length===1&&positive(matches[0].marketPrice)&&(!guardTrend||matches[0].marketPrice>=.10))return {quote:{
@@ -97,8 +102,8 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
    };
    const rows=card.printingQuotes||[],newRows=[...rows];
    const setRow=(type,quote,retained)=>{
-    for(let i=newRows.length-1;i>=0;i--)if(plain(newRows[i].printing,type))newRows.splice(i,1);
-    newRows.push({printing:printing(type),quote,reason:quote?null:'verified_printing_quote_unavailable',retained});
+    for(let i=newRows.length-1;i>=0;i--)if(exactSlot(newRows[i].printing,type))newRows.splice(i,1);
+    newRows.push({printing:{...printing(type),stamp:baseStamp&&type===baseType?[baseStamp]:[]},quote,reason:quote?null:'verified_printing_quote_unavailable',retained});
    };
    // Keep already-correct positive base and reverse prices when an input
    // disappears. The dated fallback never extends the source timestamp.
@@ -110,7 +115,7 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
      setRow(baseType,b.quote,b.retained);
      baseUpdate={quote:b.quote,baseFinish:baseType,retained:b.retained,noFreshQuote:b.retained,
       rejectCachedQuote:true,checkedAt:b.retained?(old?.checkedAt||card.checkedAt):now,
-      identityStatus:neo?'reviewed_neo_discovery_exact':triumphant?'reviewed_triumphant_exact':exactKyogre?'reviewed_kyogre_exact':sid==='xy7'?'reviewed_ancient_origins_exact':'reviewed_sun_moon_exact',noPriceReason:null,marketMatchReason:null,
+      identityStatus:promo?'reviewed_sm_promo_exact':neo?'reviewed_neo_discovery_exact':triumphant?'reviewed_triumphant_exact':exactKyogre?'reviewed_kyogre_exact':sid==='xy7'?'reviewed_ancient_origins_exact':'reviewed_sun_moon_exact',noPriceReason:null,marketMatchReason:null,
       identityEvidence:{cardId:id,productId:b.quote.productId,
        url:b.quote.currency==='EUR'?'https://www.cardmarket.com/en/Pokemon/Products?idProduct='+cmId:
         'https://www.tcgplayer.com/product/'+tcgId,
@@ -132,7 +137,7 @@ export function applySunMoonReviewPrices(snapshot,previous,direct,feeds,now){
    }
    if(exactPolicy&&repairBase&&!baseUpdate.quote)continue;
    snapshot.cards[id]={...card,...baseUpdate,printingQuotes:newRows,printingQuotesVersion:252,
-    ...(exactPolicy?{}:{reviewedSunMoonPrintings:{base:baseType,reverse,holoOnly:(repairBase||sid==='sm12')&&baseType==='holo'&&!reverse,gold:gold.has(id)}})};
+    ...(promo?{reviewedSunMoonPrintings:{base:baseType,reverse:false,holoOnly:true,promo:true,baseStamp:baseStamp||''}}:exactPolicy?{}:{reviewedSunMoonPrintings:{base:baseType,reverse,holoOnly:(repairBase||sid==='sm12')&&baseType==='holo'&&!reverse,gold:gold.has(id)}})};
   }
  }
 }

@@ -6843,7 +6843,7 @@ function getLegacyExDeltaEventKey(card,key) {
 // Published scope: exact reviewed booster cards only, never set-family or name fallback.
 // Keep the legacy SunMoon field name for existing price snapshots.
 function getReviewedSunMoonPrintings(card) {
-  const identity = /^(?:xy7|sm(?:1|5|12))-(\d+)$/.exec(String(card?._tcgDexDetailId || ''));
+  const identity = /^(?:xy7|sm(?:1|5|12)|smp)-((?:SM)?\d+)$/.exec(String(card?._tcgDexDetailId || ''));
   const n = String(card?.number || card?.localId || '').split('/')[0].replace(/^#?0*(?=\d)/,'');
   const review = card?._reviewedSunMoonPrintings;
   return identity && identity[1] === n && ['normal','holo'].includes(review?.base) &&
@@ -6851,6 +6851,12 @@ function getReviewedSunMoonPrintings(card) {
 }
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
+  const reviewedPromo = typeof getReviewedSunMoonPrintings === 'function' ? getReviewedSunMoonPrintings(card) : null;
+  if(reviewedPromo?.promo===true){
+    const prerelease=reviewedPromo.baseStamp==='pre-release';
+    return [{key:'standard',label:prerelease?'Holo · Stamp (Prerelease)':'Holo',
+      printing:normaliseNamedPrinting({type:'holo',stamp:prerelease?['pre-release']:[]}),requiresExactBaseQuote:true}];
+  }
   const bw = typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card);
   if (bw) return bw;
   const risingIce = typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card);
@@ -7050,6 +7056,7 @@ function isExcludedJumboVariantOption(option) {
 function getAvailableSetCardVariants(card) {
   let definitions = getNamedCardVariantDefinitions(card).filter(option => !isExcludedJumboVariantOption(option));
   if (typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card)) return definitions;
+  if (typeof getReviewedSunMoonPrintings === 'function' && getReviewedSunMoonPrintings(card)?.promo===true) return definitions;
   // Stale generic variant flags are not evidence of a second seasonal printing.
   if (getVerifiedTrickOrTradeCosmosPrinting(card) || getVerifiedHolidayCalendarPrinting(card) ||
       (typeof getVerifiedRisingRivalsCrackedIce === 'function' && getVerifiedRisingRivalsCrackedIce(card))) return definitions;
