@@ -147,3 +147,38 @@ test('uses the audited live Delta Reign alias without confusing it with 30th Cel
   const bad={...live,...patch};assert.equal(art.deltaReignArtworkIdentity(bad,verify),bad);
  }
 });
+
+test('looks up Perfect Order Play! artwork in Prize Pack Nine without substituting the base or a similar print', async () => {
+  const set = 'english/perfect-order';
+  const pack = 'english/play-pokemon-prize-pack-series-nine';
+  const c = {...row('012','Decidueye ex','012/088'),set,
+    painting:{$kind:'painting',id:'exact-art'},play:{$kind:'play',id:'exact-play'}};
+  const reprint = {...c,set:pack, id:'012-decidueye-ex', variants:[
+    {id:'holo-play-pokemon-stamp',role:'standard',finish:'holo',stamp:'play_pokemon_stamp',picture:front(20)}
+  ]};
+  const checked = option('holo',['player-rewards-program']);
+  const identity = {id:'me3-12',name:'Decidueye ex',number:'012/088',setId:'me03'};
+  const map = {me3:set,me03:set};
+  function resolver(cards, requested = []) {
+    return art.createResolver({loadMap:async()=>map, fetchSet:async url=>{
+      requested.push(url);
+      return url.endsWith('/perfect-order.json') ? {id:set,language:'en',cards:[c]} : {id:pack,language:'en',cards};
+    }});
+  }
+  const requests = [];
+  const resolve = resolver([reprint],requests);
+  assert.match((await resolve(identity,option(),true)).image,new RegExp(id(10)));
+  assert.equal(await resolve(identity,checked,true),null);
+  assert.equal(await resolve(identity,option('normal',['player-rewards-program']),false),null);
+  const got = await resolve(identity,checked,false);
+  assert.match(got.image,new RegExp(id(20)));
+  assert.ok(got.reference.includes('/'+pack+'/'));
+  assert.equal(requests.length,2);
+  for (const patch of [{language:'fr'},{number:{printed:'012/098',short:'012'}},
+    {painting:{$kind:'painting',id:'different'}},{play:{$kind:'play',id:'different'}},
+    {variants:[{...reprint.variants[0],picture:front(21,'borrowed')}]},
+    {variants:[{...reprint.variants[0],picture:front(10)}]}]) {
+    assert.equal(await resolver([{...reprint,...patch}])(identity,checked,false),null);
+  }
+  assert.equal(await resolver([reprint,{...reprint,id:'ambiguous'}])(identity,checked,false),null);
+});

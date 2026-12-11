@@ -117,9 +117,39 @@
     return {image:'https://img.cardcorpus.com/s1/480/'+front.image+'.avif',
       reference:'https://pennysleeve.app/sets/'+target+'/'+encodeURIComponent(card.id)+'?copy='+encodeURIComponent(v.id)};
   }
+  // Prize Packs are filed as separate sets even when their cards carry the
+  // original expansion code. Only consult a reviewed source for that expansion.
+  const prizePackSets = {'english/perfect-order':'english/play-pokemon-prize-pack-series-nine'};
+  function prizePackScan(index, original, printing, target) {
+    const fullNumber = original?.number?.printed;
+    const typeId = (ref, kind) => ref?.$kind === kind && typeof ref.id === 'string' ? ref.id : '';
+    const painting = typeId(original?.painting,'painting');
+    const play = typeId(original?.play,'play');
+    if (!painting || !play || !/^\d+\/\d+$/.test(fullNumber || '') ||
+        index?.target !== prizePackSets[target]) return null;
+    const matches = (index.byNumber.get(number(fullNumber)) || []).filter(card =>
+      card.number?.printed === fullNumber && name(card.name) === name(original.name) &&
+      typeId(card.painting,'painting') === painting && typeId(card.play,'play') === play);
+    if (matches.length !== 1) return null;
+    const scan = exactScan(matches[0],printing,index.target,false);
+    if (!scan || original.variants?.some(v =>
+      image.test(v.picture?.front?.image) && scan.image.endsWith('/'+v.picture.front.image+'.avif'))) return null;
+    return scan;
+  }
   // Only one source request per visited set. Never fetch on grid render.
   function createResolver({loadMap,fetchSet,displayName}) {
     const requests = new Map();
+    function getSet(set) {
+      if (!requests.has(set)) {
+        if (requests.size >= 12) requests.delete(requests.keys().next().value);
+        requests.set(set,Promise.resolve().then(()=>fetchSet(base+set+'.json')).then(
+          body => indexSet(body,set)).catch(() => null).then(idx=>{
+            if (!idx) requests.delete(set);
+            return idx;
+          }));
+      }
+      return requests.get(set);
+    }
     return async (card,printing,isDefault) => {
       if (!signature(printing) || !card?.id || !card.name ||
           (card.language && !/^en(?:glish|[-_]|$)/i.test(card.language))) return null;
@@ -135,20 +165,16 @@
       const set = map[prefixes[0]];
       if (!set || !slug.test(set) ||
           (String(handling).toLowerCase() !== prefixes[0] && map[String(handling).toLowerCase()] !== set)) return null;
-      if (!requests.has(set)) {
-        if (requests.size >= 12) requests.delete(requests.keys().next().value);
-        requests.set(set,Promise.resolve().then(()=>fetchSet(base+set+'.json')).then(
-          body => indexSet(body,set)).catch(() => null).then(idx=>{
-            if (!idx) requests.delete(set);
-            return idx;
-          }));
-      }
-      const index = await requests.get(set);
+      const index = await getSet(set);
       // If a set displays a denominator, reject a scan with a different one.
       const candidate = identify(index,card,n,displayName?.(card));
       const denom = value => number(String(value).split('/')[1]);
       if (denom(n) && denom(candidate?.number?.printed) !== denom(n)) return null;
-      return exactScan(candidate,printing,set,isDefault);
+      const direct = exactScan(candidate,printing,set,isDefault);
+      const prizePack = prizePackSets[set];
+      if (direct || !candidate || !prizePack || isDefault ||
+          printing.stamp.length !== 1 || printing.stamp[0] !== 'player-rewards-program') return direct;
+      return prizePackScan(await getSet(prizePack),candidate,printing,set);
     };
   }
   function uiPrinting(card, option, decode) {
