@@ -24,7 +24,9 @@
     return assetsRequest;
   }
   function approvedImageUrl(value) {
-    // Only explicitly cleared, locally published front scans belong here.
+    // Verified CardCorpus Fossil fronts use the provider's documented CDN.
+    if (typeof value === 'string' && /^https:\/\/img\.cardcorpus\.com\/s1\/(?:240|480|960)\/[a-f0-9]{32}\.avif$/.test(value)) return value;
+    // Other catalogue scans must be verified, locally published card fronts.
     if (typeof value !== 'string' || !/^(?:images\/|assets\/variant-artwork\/scans\/)[a-z\d][a-z\d/_ -]*\.(?:avif|webp|png|jpe?g)$/i.test(value)) return '';
     return new URL(value, document.baseURI).href;
   }
@@ -72,9 +74,9 @@
     // A missing scan must never blank the card or stand in for another card.
     if (key === paintedKey) return;
     const lookupKey = String(ctx.card.id).toLowerCase() + ':' + key;
-    artworkManifest().then(manifest => {
+    const fossilScan = getFossilFirstEditionScan(ctx.card,ctx.options[selected]);
+    const showEntry = entry => {
       if (token !== epoch) return;
-      const entry = Object.hasOwn(manifest,lookupKey) ? manifest[lookupKey] : null;
       const reference = catalogReference(entry?.reference);
       const unavailable = () => {
         if (!artworkNote) return;
@@ -89,7 +91,9 @@
       const imageUrl = approvedImageUrl(entry?.image);
       if (!imageUrl) { unavailable(); return; }
       loadArtwork(imageUrl, label, plot, token, key, unavailable);
-    });
+    };
+    if (fossilScan) showEntry(fossilScan);
+    else artworkManifest().then(manifest => showEntry(Object.hasOwn(manifest,lookupKey) ? manifest[lookupKey] : null));
   }
   function loadArtwork(imageUrl, label, plot, token, key, unavailable) {
     const img = new Image();

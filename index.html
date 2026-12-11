@@ -5612,7 +5612,8 @@ body.has-active #wheelWrap {
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">◉</span><span class="info-accordion-heading"><strong>PokéRoulette Wheel</strong><small>Spin, search and discover Pokémon.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
         <div class="info-accordion-detail"><p>Tap the Poké Ball or swipe to spin. Search by Pokémon name, Pokédex number or use the built in SmartSearch function. Explore evolutions, card artwork, previews and sharing.</p>
         <p><strong style="color:#22c55e !important;">Green counts:</strong> loaded / saved.<br><strong style="color:#facc15 !important;">Yellow counts:</strong> partial / loading.</p>
-        <p>Pokémon data:<br>&nbsp;&nbsp;&nbsp;<strong style="color:#ef4444 !important;">PokéAPI</strong> = card catalogue and imagery.<br>&nbsp;&nbsp;&nbsp;<strong style="color:#ef4444 !important;">TCGDex</strong> = card APIs and verified manual references.</p></div>
+        <p>Pokémon data:<br>&nbsp;&nbsp;&nbsp;<strong style="color:#ef4444 !important;">PokéAPI</strong> = card catalogue and imagery.<br>&nbsp;&nbsp;&nbsp;<strong style="color:#ef4444 !important;">TCGDex</strong> = card APIs and verified manual references.</p>
+        <p>Fossil Unlimited and 1st Edition scans are displayed from <a href="https://www.cardcorpus.com/docs/images" target="_blank" rel="noopener noreferrer">CardCorpus</a> (catalogue data: CC BY 4.0). Card artwork belongs to its respective rights holders.</p></div>
       </details>
       <details class="info-accordion-card info-card-1">
         <summary class="info-accordion-summary"><span class="info-accordion-icon" aria-hidden="true">▤</span><span class="info-accordion-heading"><strong>Collection &amp; Sets</strong><small>Track cards, variants and set progress.</small></span><span class="info-accordion-chevron" aria-hidden="true"></span></summary>
@@ -7024,6 +7025,10 @@ function getNamedCardVariantDefinitions(card) {
   }
   // Positive stamp flags may supplement an incomplete detailed printing list.
   if (!anniversary) {
+    const fossil = typeof getFossilEditionPair === 'function' ? getFossilEditionPair(card) : null;
+    if (fossil && !definitions.some(v => v.printing?.type === fossil[1] && v.printing.stamp.includes('1st-edition'))) {
+      add({type:fossil[1],stamp:['1st-edition']});
+    }
     if ((legacy.firstEdition || prices.some(v => /^1stEdition/.test(v))) && !detailed.some(v => v.stamp.includes('1st-edition'))) {
       const types = prices.includes('1stEditionNormal') && prices.includes('1stEditionHolofoil') ? ['normal','holo']
         : prices.includes('1stEditionNormal') ? ['normal'] : [baseType];
@@ -9639,7 +9644,104 @@ async function loadLocalArtworkManifest(forceRefresh = false) {
   finally { localArtworkManifestRequest = null; }
 }
 
+// Reviewed English Fossil reference pairs: name, finish, Unlimited front, 1st Edition front.
+// CardCorpus catalogue data (CC BY 4.0). Its CDN serves the scans; artwork rights stay with their owners.
+const FOSSIL_EDITION_ARTWORK = [
+  null,
+  ["Aerodactyl","holo","4cf515bd78f4a091591c4126d0951128","c9ce7c9b1df0edb7f059fce92220e25d"],
+  ["Articuno","holo","4ae57c08438d41152a12107752361f9e","bd23db2b0844169f8e7d56063227c47d"],
+  ["Ditto","holo","e07467ae5a4e2d79b25b7892878d6b14","1d93720e05156105916a4a6fedbcd416"],
+  ["Dragonite","holo","901bee39d69a346b7e408b3a23a9118c","c711191cea24407c40ca9a1b0d09c0bb"],
+  ["Gengar","holo","8b5107a89d1519131ccc875792bd2cf4","62ab4a97d8992ad88039f0df3f054f05"],
+  ["Haunter","holo","231363f7de7d3718ad2373f085ed19e3","dffe59ec2efae4d9c89047cae6f1fe32"],
+  ["Hitmonlee","holo","4fcd4e6d2ee78b2c52845c49af86f0e4","ad127cbbd4b80f34a3e1e506c593ce6d"],
+  ["Hypno","holo","1bb2c481323771142ba09c1011fa601a","8da50541de8e5dc0ff75e26c60b4fa9a"],
+  ["Kabutops","holo","7223420653f32ef7f47e176ef7acccf0","5683b0a053da71856e9744b29e160f76"],
+  ["Lapras","holo","1c148ddd7dbfc6fc0ea1a67f42b2fcfb","5af4a12ac54cb95cd689ac3ac04dabc0"],
+  ["Magneton","holo","b82ab2a5104adaf5517e245ae03e5a9f","584cf9fcc6b12f1190f03f16b5ece41c"],
+  ["Moltres","holo","d55db4417e12b2d858b5902313c06fd8","58089e955a9efc33b0ad9e77d6b88aa3"],
+  ["Muk","holo","27d4befe4cab8299f401a0a95035e811","0b87aeaf63914a6814d0b32aeb3e4d61"],
+  ["Raichu","holo","c1102dd37a77a33c42c61f7f0fa436c2","cbf8c3384e534b0ebb93648e0233b038"],
+  ["Zapdos","holo","58dc7e08faccc3bc35a88224f3620921","ab010c4d7f29659515b70949cf6e6786"],
+  ["Aerodactyl","normal","a9b7f3712c81a0f2f16b68363bcfe477","a147c1aa50270b93dd8f7ec1632f9d51"],
+  ["Articuno","normal","6c8d83c8683afc7e7f79d89d85636a1b","bbe2e29c98b46d20ea21305659d22443"],
+  ["Ditto","normal","da35402fee1228f0b95b36b90608f7ca","2dacf6eb89a05bcaf9c5af8f1671957d"],
+  ["Dragonite","normal","15bece3ad1f35c1b5b946f365ae2ea68","b559015ec861659e5a622059f9c41d99"],
+  ["Gengar","normal","b68e59820f04abfc26035614ad3712f6","dae9af556f2391abb77c20c554626dcf"],
+  ["Haunter","normal","1dad11534cf51c35e45dba00ffca4c59","c78261098bf45ced66b342f46d63ae4a"],
+  ["Hitmonlee","normal","18a33c5f44293440728d4b037b3a9269","f91b25413ad00314dec255f32bbdf673"],
+  ["Hypno","normal","30cfe4250d33b3515bcee5bc6fb396ca","4ddd3e8792403d397b23125098d349fb"],
+  ["Kabutops","normal","90e80d0e0248fa76ff321a4741e35c17","2ea681738b490e602af6a8c2e55e8dd1"],
+  ["Lapras","normal","4b47004b75927fc370d53c43523ec91b","9d7d9177bb10444fd99015c61b6d36ac"],
+  ["Magneton","normal","3f4591d9e55109e0b0b61960cd1ef594","3d524f59c426b051700f932fd5d84632"],
+  ["Moltres","normal","d00c1441d656cbd1453b9b2993299fba","37dd157349449d40ad88c16368497d12"],
+  ["Muk","normal","94602e16ddf29e19a6aedf25ad011d77","7fc14688928de48d113380dc8f7cdadb"],
+  ["Raichu","normal","8ef69c69dbc1883db47621b5a1c540dc","14d86dcc92b0e8a23bb3c846e0921db6"],
+  ["Zapdos","normal","ce19807773d63fdec586fb0d5b88b25e","b89ea629f79399d3f8b1068e613c29e2"],
+  ["Arbok","normal","448ddd66f357ddcac79ced6d2ee033e2","8fafd29d781107950049948d4fed9fff"],
+  ["Cloyster","normal","1e893ab15dc8b63964d0b9048b39e7e9","27acfb007cdda688a178d29aac91648e"],
+  ["Gastly","normal","791d952a54b1e1eeeff34df7333c1629","90648ac86b65afe1c2f051ae3c06738c"],
+  ["Golbat","normal","41474907b4b4062daeae207d9a8220d3","2eb09ed39042a08e3688fe255e9b4c1e"],
+  ["Golduck","normal","114bc57d812e233e699038461fde6c5d","3980d9df75442527bdf923d1c70900ce"],
+  ["Golem","normal","a8b4df727b4c479fd6aef048463842fa","d6c19fb029799df6b1fb8428f20c0783"],
+  ["Graveler","normal","c976a461cae9cf0d5124351238df1a19","d77c9284f3a46f669c132436fef825a9"],
+  ["Kingler","normal","222c29d27ae1866b1d6d6bd46d2c9e32","2f15312b604905471b6e9b6142e4692b"],
+  ["Magmar","normal","1f6aa7adb0455d35326b9227c2f05b95","892538edb150f613ffc7fbe8b987ae74"],
+  ["Omastar","normal","6d4c440377081e83a427bb7eed6d9811","db56d1923a80cbfb1a4865bed816afe1"],
+  ["Sandslash","normal","d85e894519a3c7a737b849af651e5088","2071bfc7b97de78bd3e7638321bca91d"],
+  ["Seadra","normal","7b4487a12e1de8ea2bf162e94c7ee9f1","d0fea59ddb80f13df57e86141b8cb148"],
+  ["Slowbro","normal","378dd0f10943e3f28bd6da0a0f85ff88","d38eda12d5afe2c6b5c2321a96a6d716"],
+  ["Tentacruel","normal","45a205074e76f1dca827017567832995","459a83eddd78dab63753be97d0e6223b"],
+  ["Weezing","normal","00758437fc214ce3be782b4949c5aef5","710b81d47a730dfac595ee94432080ca"],
+  ["Ekans","normal","d8175f4b06f28b5715b1d6b48c1aff3d","30c1517ab2ee5186b5898c62d504387e"],
+  ["Geodude","normal","88771b1f27890be3337c1e3d836304b4","c0c90f7714c999ad091caaf21fa452f4"],
+  ["Grimer","normal","a741275b5f6a2823d25205db7a128d9a","b316b734c7e8eb39696bb8cec5f101dd"],
+  ["Horsea","normal","72dd34d6afd359ee50d50b48a02ddd35","dbc23fca722d11322bb07d057100f276"],
+  ["Kabuto","normal","c54a1c5709c86b13856f70fe16f155be","f5213f6f45ade766ff64a74fc300a63d"],
+  ["Krabby","normal","a527110cdc3ddea32f8fca85fde3c585","861105491a727c43eb837c2b8a5747a6"],
+  ["Omanyte","normal","c1b5542c678e168bff5bc8292915ee6d","5a05c0630755603d472b5bc750e3f1a7"],
+  ["Psyduck","normal","59ad77f1a5af1422770d8d07693246ca","d7661aa23e7de537e479459df70af83e"],
+  ["Shellder","normal","47c7c53a8529dd411aa6f346c2bd3f3e","93f0268b0071c5b6e937c833f11e6fc1"],
+  ["Slowpoke","normal","83f42b7a426846c758ce2a2d15382462","e9df10fbb0a02e4cc35cc3c638eefc4e"],
+  ["Tentacool","normal","6c10a1ed7d6737d947d9e1cc03172952","6931ea26bd7be5ab02bbb3d9089bc4ab"],
+  ["Zubat","normal","1a3848d8b703a79ffffa616aecc50621","dd59e70a3d15a96dec9b37488e93c6fb"],
+  ["Mr. Fuji","normal","18e01044000164d19ea4e73009e6c69f","531be50691f3903064408c75d4e627ed"],
+  ["Energy Search","normal","6aedcfcdc782b9727fdf47cb90100520","c711d2373053b5ac4e487b0acc663d84"],
+  ["Gambler","normal","1f855fe84b54ff228047c961a228e829","3ca0b2cecca76b5f1c2f47033bf9bde2"],
+  ["Recycle","normal","cb3b65176706c1d85587bb5b6089682e","f74766e8ffed79132f0c9ca3ddb3c3bb"],
+  ["Mysterious Fossil","normal","58a6916f9d3ef2d90d6f7906f0a77a8d","a3e331f07159368aa164cf6c5c7a606d"]
+];
+
+function getFossilEditionPair(card) {
+  const id = /^base3-(\d{1,2})$/.exec(String(card?.id || '').toLowerCase());
+  const number = /^(\d{1,2})(?:\/62)?$/.exec(String(card?.number || card?.localId || ''));
+  const setId = String(card?.originalSetId || card?.setId || card?.set?.id || 'base3').toLowerCase();
+  if (!id || !number || setId !== 'base3' || +id[1] !== +number[1]) return null;
+  if (card?.language && !/^en(?:glish|[-_]|$)/i.test(card.language)) return null;
+  const pair = FOSSIL_EDITION_ARTWORK[+id[1]];
+  return pair && normalizePokemonCardName(pair[0]) === normalizePokemonCardName(card.name) ? pair : null;
+}
+function fossilEditionArtworkUrl(image, width) {
+  return `https://img.cardcorpus.com/s1/${width}/${image}.avif`;
+}
+function getFossilFirstEditionScan(card, option) {
+  const pair = getFossilEditionPair(card);
+  const p = option?.printing || (option?.key && decodeNamedVariantKey(option.key));
+  if (!pair || !p || p.type !== pair[1] || p.size !== 'standard' || p.foil || p.subtype ||
+    p.stamp?.length !== 1 || p.stamp[0] !== '1st-edition') return null;
+  return {image:fossilEditionArtworkUrl(pair[3],480),
+    reference:`https://pennysleeve.app/sets/english/fossil/${Number(String(card.id).split('-').pop())}`};
+}
+
 function getCardArtworkSources(card) {
+  const fossil = getFossilEditionPair(card);
+  if (fossil) {
+    // All fallback sizes are the same Unlimited print. Never use the old
+    // generic catalogue image here: it may show the 1st Edition stamp.
+    const image = fossil[2];
+    return {small:[240,480].map(width=>fossilEditionArtworkUrl(image,width)),
+      large:[480,960,240].map(width=>fossilEditionArtworkUrl(image,width))};
+  }
   const yellowArtwork = getYellowAArtworkSources(card);
   if (yellowArtwork) return yellowArtwork;
   const sampleId = String(card?.setId || card?.set?.id || '').trim().toLowerCase();
@@ -23545,7 +23647,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 </style>
 
 
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=1"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=2"></script>
 </body>
 </html>
 
