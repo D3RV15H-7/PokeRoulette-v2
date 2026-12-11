@@ -6846,8 +6846,16 @@ function getReviewedSunMoonPrintings(card) {
   const identity = /^(?:xy7|sm(?:1|5|12)|smp)-((?:SM)?\d+)$/.exec(String(card?._tcgDexDetailId || ''));
   const n = String(card?.number || card?.localId || '').split('/')[0].replace(/^#?0*(?=\d)/,'');
   const review = card?._reviewedSunMoonPrintings;
-  return identity && identity[1] === n && ['normal','holo'].includes(review?.base) &&
-    typeof review.reverse === 'boolean' ? review : null;
+  if(identity && identity[1] === n && ['normal','holo'].includes(review?.base) &&
+    typeof review.reverse === 'boolean') return review;
+  // The Unified Minds participant promos have the logo on their only
+  // in-app printing. Correct the display without changing the main quote
+  // or the existing green ownership key; SM205 already has an exact quote.
+  const id = String(card?._tcgDexDetailId || card?.id || '').toLowerCase();
+  const names = {SM202:'Amoonguss',SM203:'Tapu Fini',SM204:'Necrozma'};
+  if(names[n] && id==='smp-'+n.toLowerCase() && card?.name===names[n])
+    return {base:'holo',reverse:false,holoOnly:true,promo:true,baseStamp:'pre-release',labelOnly:true};
+  return null;
 }
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
@@ -6855,7 +6863,7 @@ function getNamedCardVariantDefinitions(card) {
   if(reviewedPromo?.promo===true){
     const prerelease=reviewedPromo.baseStamp==='pre-release';
     return [{key:'standard',label:prerelease?'Holo · Stamp (Prerelease)':'Holo',
-      printing:normaliseNamedPrinting({type:'holo',stamp:prerelease?['pre-release']:[]}),requiresExactBaseQuote:true}];
+      printing:normaliseNamedPrinting({type:'holo',stamp:prerelease?['pre-release']:[]}),requiresExactBaseQuote:!reviewedPromo.labelOnly}];
   }
   const bw = typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card);
   if (bw) return bw;
