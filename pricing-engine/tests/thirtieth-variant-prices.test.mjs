@@ -54,7 +54,8 @@ test('keeps exact CM when available; retains an exact dated TCGplayer quote only
 });
 test('independent group outage leaves other source groups intact',async()=>{
  const feed=feeds();
- const extracted=await fetchThirtiethVariantPrices(async url=>{
+ const extracted=await fetchThirtiethVariantPrices(async (url,opts)=>{
+  assert.equal(opts.headers['User-Agent'],'PokeRoulette-daily-price-snapshot/1');
   if(url.endsWith('/last-updated.txt'))return new Response(updated);
   const [,group,kind]=url.match(/\/(\d+)\/(products|prices)$/);
   if(group==='2374')return new Response('',{status:503});

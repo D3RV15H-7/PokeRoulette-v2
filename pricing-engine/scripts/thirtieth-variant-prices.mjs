@@ -31,7 +31,7 @@ const valid = n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const identity = p=>JSON.stringify([p?.type,p?.foil||'',p?.subtype||'',p?.size||'standard',p?.stamp||[]]);
 export async function fetchThirtiethVariantPrices(fetchImpl=fetch,now=new Date().toISOString()){
  const get=async path=>{
-  const res=await fetchImpl(base+path,{signal:AbortSignal.timeout(12000)});
+  const res=await fetchImpl(base+path,{signal:AbortSignal.timeout(12000),headers:{Accept:'*/*','User-Agent':'PokeRoulette-daily-price-snapshot/1'}});
   if(!res.ok)throw Error('TCGCSV '+res.status);
   return res;
  };
