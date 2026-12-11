@@ -182,3 +182,28 @@ test('looks up Perfect Order Play! artwork in Prize Pack Nine without substituti
   }
   assert.equal(await resolver([reprint,{...reprint,id:'ambiguous'}])(identity,checked,false),null);
 });
+
+test('Aurorus legacy rows resolve the two exact retail fronts, never the borrowed Reverse', async () => {
+  const set='english/perfect-order';
+  const retail=(id, stamp, img, distribution)=>({id,role:'special',finish:'pixel_cosmos_holo',
+    ...(stamp ? {stamp} : {}),picture:front(img),distributions:[{id:distribution}]});
+  const c={id:'024',set,language:'en',name:'Aurorus',number:{printed:'024/088',short:'024'},defaultVariant:'holo',
+    variants:[{id:'holo',role:'standard',finish:'holo',picture:front(1)},
+      {id:'reverse',role:'parallel',finish:'reverse_holo',picture:front(1,'holo')},
+      retail('pixel-cosmos-holo','',2,'pitch-black-checklane-blister'),
+      retail('pixel-cosmos-holo-perfect-order-stamp','perfect_order_stamp',3,'barnes-noble'),
+      retail('pixel-cosmos-holo-asia-promo-stamp','asia_promo_stamp',4,'asia')]};
+  const card={id:'me03-24',setId:'me03',number:'024/088',name:'Aurorus'};
+  const run=(data=c)=>art.createResolver({loadMap:async()=>({me03:set}),fetchSet:async()=>({id:set,language:'en',cards:[data]})});
+  const plain=option('holo',[],'','cosmos'),stamped=option('normal',['set-logo']);
+  assert.match((await run()(card,plain,false)).image,new RegExp(id(2)));
+  assert.match((await run()(card,stamped,false)).image,new RegExp(id(3)));
+  assert.match((await run()(card,option(),true)).image,new RegExp(id(1)));
+  assert.equal(await run()(card,option('reverse'),false),null);
+  assert.equal(await run()(card,stamped,true),null);
+  assert.equal(await run()({...card,number:'024/103'},stamped,false),null);
+  const wrongDist={...c,variants:c.variants.map((v,i)=>i===3?{...v,distributions:[]}:v)};
+  assert.equal(await run(wrongDist)(card,stamped,false),null);
+  const borrowed={...c,variants:c.variants.map((v,i)=>i===3?{...v,picture:front(1,'holo')}:v)};
+  assert.equal(await run(borrowed)(card,stamped,false),null);
+});

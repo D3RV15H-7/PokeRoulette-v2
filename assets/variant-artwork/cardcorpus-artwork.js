@@ -60,8 +60,11 @@
     if (!finish) return '';
     const marks = [];
     if (v.stamp) {
-      if (typeof v.stamp !== 'string' || !Object.hasOwn(stamps,v.stamp)) return '';
-      marks.push(stamps[v.stamp]);
+      if (v.stamp === 'perfect_order_stamp' && target === 'english/perfect-order') marks.push('perfect-order');
+      else {
+        if (typeof v.stamp !== 'string' || !Object.hasOwn(stamps,v.stamp)) return '';
+        marks.push(stamps[v.stamp]);
+      }
     }
     let subtype = '';
     const edition = v.edition || v.printRun;
@@ -117,6 +120,29 @@
     return {image:'https://img.cardcorpus.com/s1/480/'+front.image+'.avif',
       reference:'https://pennysleeve.app/sets/'+target+'/'+encodeURIComponent(card.id)+'?copy='+encodeURIComponent(v.id)};
   }
+  // The app's existing Aurorus rows use the marketplace print labels:
+  // Cosmos Holo and Stamp (Expansion Card), even though both are Pixel Cosmos.
+  // Bridge only this exact English card and reviewed source releases for artwork.
+  // Keep the legacy collection and pricing keys intact.
+  function aurorusRetailScan(card, printing, target) {
+    if (target !== 'english/perfect-order' || card?.id !== '024' ||
+        card.number?.printed !== '024/088' || name(card.name) !== 'aurorus' ||
+        !Array.isArray(card.variants)) return null;
+    const key = signature(printing);
+    const plain = key === '["holo","cosmos","",[]]';
+    const stamped = key === '["normal","","",["set-logo"]]';
+    if (!plain && !stamped) return null;
+    const sourceId = plain ? 'pixel-cosmos-holo' : 'pixel-cosmos-holo-perfect-order-stamp';
+    const candidate = card.variants.find(v => v.id === sourceId);
+    if (candidate?.role !== 'special' || candidate.finish !== 'pixel_cosmos_holo' ||
+        (plain ? candidate.stamp || !candidate.distributions?.some(d => d.id === 'pitch-black-checklane-blister') :
+          candidate.stamp !== 'perfect_order_stamp' ||
+          !candidate.distributions?.some(d => ['barnes-noble','hot-topic'].includes(d.id)))) return null;
+    // Retain every normal validation in exactScan, including the borrowed-photo check.
+    const scan = exactScan(card,
+      {type:'holo',foil:'pixel-cosmos',size:'standard',stamp:plain ? [] : ['perfect-order']},target,false);
+    return scan?.image.endsWith('/'+candidate.picture?.front?.image+'.avif') ? scan : null;
+  }
   // Prize Packs are filed as separate sets even when their cards carry the
   // original expansion code. Only consult a reviewed source for that expansion.
   const prizePackSets = {'english/perfect-order':'english/play-pokemon-prize-pack-series-nine'};
@@ -170,7 +196,8 @@
       const candidate = identify(index,card,n,displayName?.(card));
       const denom = value => number(String(value).split('/')[1]);
       if (denom(n) && denom(candidate?.number?.printed) !== denom(n)) return null;
-      const direct = exactScan(candidate,printing,set,isDefault);
+      const direct = exactScan(candidate,printing,set,isDefault) ||
+        (!isDefault ? aurorusRetailScan(candidate,printing,set) : null);
       const prizePack = prizePackSets[set];
       if (direct || !candidate || !prizePack || isDefault ||
           printing.stamp.length !== 1 || printing.stamp[0] !== 'player-rewards-program') return direct;
