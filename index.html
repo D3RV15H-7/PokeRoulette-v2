@@ -6887,8 +6887,31 @@ function getReviewedSunMoonPrintings(card) {
     return {base:'holo',reverse:false,holoOnly:true,promo:true,baseStamp:'pre-release',labelOnly:true};
   return null;
 }
+function isMepCelebratoryFanfare120(card) {
+  const id = String(card?._tcgDexDetailId || card?.id || '').toLowerCase();
+  const n = String(card?.number || card?.localId || '').split('/')[0].trim();
+  return id === 'mep-120' && n === '120' && card?.name === 'Celebratory Fanfare';
+}
 function getNamedCardVariantDefinitions(card) {
   if (!card) return [];
+  // The default photo has always represented the Ace Trainer reward.
+  // The Asian Game On release is distinct; a plain Holo isn't documented.
+  if (typeof isMepCelebratoryFanfare120 === 'function' && isMepCelebratoryFanfare120(card)) {
+    const ace = normaliseNamedPrinting({type:'holo',stamp:['ace-trainer']});
+    const game = normaliseNamedPrinting({type:'holo',stamp:['game-on']});
+    return [{key:'standard',label:'Stamp (Ace Trainer)',printing:ace,requiresExactBaseQuote:true},
+      {key:namedVariantKey(game),label:'Stamp (Game On)',printing:game}];
+  }
+  const exactMepId = String(card._tcgDexDetailId || card.id || '').toLowerCase();
+  if (exactMepId === 'mep-093' && /^0*93$/.test(String(card.number || card.localId || '')) &&
+      card.name === 'Pikachu') {
+    const worlds = normaliseNamedPrinting({type:'holo',stamp:['world-championships']});
+    const game = normaliseNamedPrinting({type:'holo',stamp:['game-on']});
+    const winner = normaliseNamedPrinting({type:'holo',stamp:['winner']});
+    return [{key:'standard',label:'Stamp (World Championships)',printing:worlds},
+      {key:namedVariantKey(game),label:'Stamp (Game On)',printing:game},
+      {key:namedVariantKey(winner),label:'Stamp (Winner)',printing:winner}];
+  }
   const reviewedPromo = typeof getReviewedSunMoonPrintings === 'function' ? getReviewedSunMoonPrintings(card) : null;
   if(reviewedPromo?.promo===true&&Array.isArray(reviewedPromo.printings)&&reviewedPromo.printings.length){
     const seen=new Set();
@@ -7111,6 +7134,7 @@ function isExcludedJumboVariantOption(option) {
 function getAvailableSetCardVariants(card) {
   let definitions = getNamedCardVariantDefinitions(card).filter(option =>
     !isExcludedJumboVariantOption(option) && !isMissingSymbolSetVariant(option));
+  if (typeof isMepCelebratoryFanfare120 === 'function' && isMepCelebratoryFanfare120(card)) return definitions;
   if (typeof getReviewedBwPromoOptions === 'function' && getReviewedBwPromoOptions(card)) return definitions;
   if (typeof getReviewedSunMoonPrintings === 'function' && getReviewedSunMoonPrintings(card)?.promo===true) return definitions;
   // Stale generic variant flags are not evidence of a second seasonal printing.
@@ -8316,7 +8340,7 @@ const MEP_PROMO_CARDS = Object.freeze([
   {"id":"mep-090","localId":"090","name":"Mega Darkrai ex","front":"https://cdn.shopify.com/s/files/1/0830/1327/1840/files/710756.jpg?v=1786416990"},
   {"id":"mep-091","localId":"091","name":"Mega Dragonite ex","front":"https://cdn.shopify.com/s/files/1/0467/3083/8169/files/710757.jpg?v=1786478111"},
   {"id":"mep-092","localId":"092","name":"Paradise Resort","front":"https://www.serebii.net/card/megapromos/92.jpg"},
-  {"id":"mep-093","localId":"093","name":"Pikachu","front":"https://www.serebii.net/card/megapromos/93.jpg"},
+  {"id":"mep-093","localId":"093","name":"Pikachu","front":"https://img.cardcorpus.com/s1/480/9ca4b49505fbe4515962a274dea0fb06.avif"},
   {"id":"mep-094","localId":"094","name":"Alolan Exeggutor","front":"https://www.serebii.net/card/megapromos/94.jpg"},
   {"id":"mep-095","localId":"095","name":"Lucario","front":"https://www.serebii.net/card/megapromos/95.jpg"},
   {"id":"mep-096","localId":"096","name":"Moltres","front":"https://www.serebii.net/card/megapromos/96.jpg"},
@@ -23689,7 +23713,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 
 <script src="assets/variant-artwork/cardcorpus-artwork.js?v=11"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=12"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=13"></script>
 </body>
 </html>
 
