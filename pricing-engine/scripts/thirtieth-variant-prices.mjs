@@ -1,3 +1,4 @@
+import {trendProblem,usableWeekly} from './weekly-market-policy.mjs';
 // Reviewed alternate printings catalogued outside their main marketplace expansions.
 // IDs and finish buckets are checked against the live source on every refresh.
 // Set/card identity: https://pennysleeve.app/sets/english/30th-celebration
@@ -36,6 +37,24 @@ export const deltaReignPrintings = [
   bucket:stamp?'Holofoil':'Normal',printing:{type:stamp?'holo':'normal',foil:'',subtype:'',size:'standard',
    stamp:stamp?['whats-your-favourite']:[]}};
 });
+// Exact Prize Pack Nine and Pikachu Battle Academy printings. Cardmarket
+// product IDs for Gengar and Core Memory are independently bound by the
+// CardCorpus marketplace map; the other rows use exact TCGplayer SKUs.
+const printing = (type,stamp,foil='')=>({type,foil,subtype:'',size:'standard',stamp:[stamp]});
+const prize = 'player-rewards-program';
+export const perfectOrderStamps = [
+ ['050','Gengar',704418,'Normal','',printing('normal',prize),[894139,6616,'Gengar [Infinite Shadow | Mind Jack]']],
+ ['070','Core Memory',704406,'Holofoil',' (Cosmos Holo)',printing('normal',prize),[894204,6616,'Core Memory']],
+ ['088','Telepathic Psychic Energy',704460,'Normal','',printing('normal',prize)],
+ ['088','Telepathic Psychic Energy',704461,'Holofoil',' (Cosmos Holo)',printing('holo',prize,'cosmos')]
+].map(([number,name,productId,bucket,suffix,printing,cm])=>({
+ number,name,group:22880,productId,bucket,title:name+' - '+number+'/088'+suffix,printing,cm
+}));
+export const raichuDeckStamps = [[25,219106],[56,219107]].map(([slot,productId])=>({
+ number:'SM65',name:'Alolan Raichu',group:2686,productId,bucket:'Normal',
+ title:'Alolan Raichu - SM65 (#'+slot+' Pikachu Stamped)',
+ printing:printing('normal','battle-academy-pikachu-'+slot)
+}));
 const clean = s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const fresh = (stamp,now)=>{
  const age=Date.parse(now)-Date.parse(stamp);return age>=-3600000 && age<=7*86400000;
@@ -48,7 +67,7 @@ export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().
   if(!res.ok)throw Error('TCGCSV '+res.status);
   return res;
  };
- const groups=[...new Set([...printings,...deltaReignPrintings].map(p=>p.group))];
+ const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps].map(p=>p.group))];
  const updated=get('/last-updated.txt').then(r=>r.text()).then(t=>t.trim()).catch(()=>null);
  const results=await Promise.all(groups.map(async group=>{
   try{
@@ -66,7 +85,7 @@ export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().
 }
 // Keep the earlier public helper name for existing callers and test fixtures.
 export const fetchThirtiethVariantPrices = fetchReviewedVariantPrices;
-function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,specs,via}){
+function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,specs,via,direct=null}){
  let priced=0,retained=0;
  for(const spec of specs){
   const {number,name,group,productId,printing,title,bucket}=spec;
@@ -77,17 +96,27 @@ function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,
   const rows=card.printingQuotes||[], key=identity(printing);
   const matches=rows.filter(r=>identity(r.printing)===key);
   if(matches.length>1)continue;
-  if(matches[0]?.quote && matches[0].quote.source!=='TCGplayer market')continue;
+  const rowQuote=matches[0]?.quote;
+  if(rowQuote && rowQuote.source!=='TCGplayer market' && (!spec.cm || rowQuote.productId!==spec.cm[0]))continue;
   const data=feed?.[group], old=previous?.cards?.[id];
   let quote=null,keep=false;
-  if(data&&fresh(data.updated,now)){
+  if(spec.cm && fresh(direct?.updated,now)){
+   const [cmId,expansionId,cmName]=spec.cm, product=direct.catalogue?.get(cmId), guide=direct.guide?.get(cmId);
+   if(product?.idProduct===cmId&&product.idExpansion===expansionId&&product.name===cmName&&guide?.idProduct===cmId){
+    const problem=trendProblem(guide.trend,guide.avg7,guide.avg30,guide.low);
+    const field=!problem?'trend':usableWeekly(guide.avg7,guide.avg30,guide.avg1,guide.low)?'avg7':null;
+    if(field)quote={amount:guide[field],currency:'EUR',source:field==='trend'?'Cardmarket trend':'Cardmarket 7-day avg',
+      updated:direct.updated,via:'Cardmarket daily extract',productId:cmId,fieldSuffix:'',field};
+   }
+  }
+  if(!quote&&data&&fresh(data.updated,now)){
    const products=data.products.filter(p=>p.productId===productId&&p.groupId===group&&p.categoryId===3&&
-    clean(p.name)===clean(title)&&p.extendedData?.filter(v=>v.name==='Number'&&v.value===number+'/'+denominator).length===1);
+    clean(p.name)===clean(title)&&p.extendedData?.filter(v=>v.name==='Number'&&v.value===(denominator ? number+'/'+denominator : number)).length===1);
    const quotes=data.prices.filter(q=>q.productId===productId&&q.subTypeName===bucket);
    if(products.length===1&&quotes.length===1&&valid(quotes[0].marketPrice))
     quote={amount:quotes[0].marketPrice,currency:'USD',source:'TCGplayer market',updated:data.updated,via,
       productId,finishBucket:bucket};
-  }else if(matchesIdentity(old)){
+  }else if(!quote&&matchesIdentity(old)){
    const prior=(old.printingQuotes||[]).filter(r=>identity(r.printing)===key);
    const q=prior.length===1?prior[0].quote:null;
    if(q?.via===via&&q.source==='TCGplayer market'&&q.currency==='USD'&&q.productId===productId&&q.finishBucket===bucket&&
@@ -110,4 +139,13 @@ export function applyDeltaReignVariantPrices(snapshot,previous,feed,now){
  const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
    set:'me06',denominator:'103',specs:deltaReignPrintings,via:'verified Delta Reign variant via TCGCSV'});
  return {deltaReignVariantPrices:priced,deltaReignVariantPricesRetained:retained};
+}
+
+export function applyPrizePackAndBattleAcademyPrices(snapshot,previous,feed,direct,now){
+ const counts=[applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'me03',denominator:'088',specs:perfectOrderStamps,via:'verified Prize Pack Nine variant via TCGCSV',direct}),
+   applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'smp',specs:raichuDeckStamps,via:'verified Battle Academy printing via TCGCSV',direct})];
+ return {reviewedStampVariantPrices:counts.reduce((a,b)=>a+b.priced,0),
+    reviewedStampVariantPricesRetained:counts.reduce((a,b)=>a+b.retained,0)};
 }

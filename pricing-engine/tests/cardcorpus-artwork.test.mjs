@@ -274,3 +274,22 @@ test('matches both 30C alternate scans to their existing rows without changing t
  assert.equal(art.matchScan({...eevee,number:{printed:'117/128'}},e,set,false,true),null);
  assert.equal(art.matchScan(eevee,e,set,true,true),null);
 });
+
+test('Perfect Order Gengar resolves each retailer and Core Memory retains its legacy selection key',()=>{
+ const set='english/perfect-order', pack='english/play-pokemon-prize-pack-series-nine';
+ const stamp=(id,stamp,n,finish='pixel_cosmos_holo')=>({id,stamp,role:'special',finish,picture:front(n),
+  distributions:[{id:id,category:'retailer_promotion'}]});
+ const gengar={...row('050','Gengar','050/088',[stamp('gamestop','gamestop_stamp',32),stamp('eb-games','ebgames_stamp',33)]),set};
+ assert.match(art.matchScan(gengar,option('holo',['gamestop'],'','cosmos'),set,false,true).image,new RegExp(id(32)));
+ assert.match(art.matchScan(gengar,option('holo',['eb-games'],'','cosmos'),set,false,true).image,new RegExp(id(33)));
+ assert.equal(art.matchScan({...gengar,name:'Haunter'},option('holo',['gamestop'],'','cosmos'),set,false,true),null);
+ const core={...row('070','Core Memory','070/088'),set,painting:{$kind:'painting',id:'A'},play:{$kind:'play',id:'B'}};
+ const normal=option('normal',['player-rewards-program']), cosmos=option('holo',['player-rewards-program'],'','cosmos');
+ const indexed=extra=>art.indexSet({id:pack,language:'en',cards:[{...core,set:pack,variants:[
+   {id:'cosmos',role:'standard',finish:'cosmos_holo',stamp:'play_pokemon_stamp',picture:front(34)},...extra
+ ]}]},pack);
+ assert.match(art.prizePackScan([indexed([])],core,normal).image,new RegExp(id(34)));
+ assert.equal(art.prizePackScan([indexed([])],core,normal,[cosmos]),null);
+ assert.equal(art.prizePackScan([indexed([])],{...core,number:{printed:'071/088'}},normal),null);
+ assert.match(art.prizePackScan([indexed([{id:'non-holo',role:'parallel',finish:'non_holo',stamp:'play_pokemon_stamp',picture:front(35)}])],core,normal).image,new RegExp(id(35)));
+});

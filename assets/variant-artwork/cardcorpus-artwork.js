@@ -143,6 +143,15 @@
         if (candidates.length === 1 && !candidates[0].v.distributions?.some(
           d => d.category === 'retailer_promotion')) return null;
       }
+      // The two matching Gengar SKU rows used a generic Cosmos label.
+      // The source has a distinct Pixel Cosmos for each retailer imprint.
+      if (target === 'english/perfect-order' && card.number?.printed === '050/088' && name(card.name)==='gengar') {
+        for (const retailer of ['eb-games','gamestop']) {
+          if (key===JSON.stringify(['holo','cosmos','',[retailer]]))
+            candidates=variants.filter(({v,key:k})=>k===JSON.stringify(['holo','pixel-cosmos','',[retailer]]) &&
+              v.role==='special' && v.distributions?.some(d=>d.id===retailer&&d.category==='retailer_promotion'));
+        }
+      }
       // The two legacy 30C UI keys describe the physical variants without
       // encoding every foil/stamp detail. Keep the stored selection keys.
       if (target === 'english/30th-celebration' && card.number?.printed === '063/128' &&
@@ -182,13 +191,23 @@
     return painting && play && /^\d+\/\d+$/.test(printed || '') ?
       JSON.stringify([name(card.name),printed,painting,play]) : '';
   }
-  function prizePackScan(indexes, original, printing) {
+  function prizePackScan(indexes, original, printing, siblings = []) {
     const identity = prizeIdentity(original);
     if (!identity || !indexes.length || indexes.some(index => !prizeSlug.test(index?.target))) return null;
     const matches = indexes.flatMap(index => (index.byNumber.get(number(original.number.printed)) || [])
       .filter(card => prizeIdentity(card) === identity).map(card => [index.target,card]));
     if (new Set(matches.map(([target])=>target)).size !== matches.length) return null;
-    const key = signature(printing);
+    let key = signature(printing);
+    // Core Memory's existing app key omitted the foil of the only reviewed
+    // stamped printing. Keep its ownership key, but require real Cosmos art.
+    if (original.set==='english/perfect-order' && original.number.printed==='070/088' &&
+        name(original.name)==='core memory' && key==='["normal","","",["player-rewards-program"]]' &&
+        !matches.some(([target,card])=>sourceVariants(card,target).some(v=>v.key===key))) {
+      const exact={...printing,type:'holo',foil:'cosmos'};
+      if(siblings.some(p=>signature(p)===signature(exact)))return null;
+      printing=exact;
+      key=signature(printing);
+    }
     // Never prefer a usable photo over another physical printing with the
     // same generic app key. Across series, a truly identical scan can repeat.
     const options = matches.filter(([target,card]) => sourceVariants(card,target).some(v=>v.key===key));
@@ -239,7 +258,7 @@
       if (direct || !candidate || !Array.isArray(packs) || !packs.length || packs.length > 12 ||
           !packs.every(pack=>prizeSlug.test(pack)) || isDefault ||
           printing.stamp.length !== 1 || printing.stamp[0] !== 'player-rewards-program') return direct;
-      return prizePackScan(await Promise.all(packs.map(getSet)),candidate,printing);
+      return prizePackScan(await Promise.all(packs.map(getSet)),candidate,printing,siblings);
     };
   }
   function uiPrinting(card, option, decode) {
