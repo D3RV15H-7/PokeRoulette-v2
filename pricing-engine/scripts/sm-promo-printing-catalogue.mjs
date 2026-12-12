@@ -132,8 +132,8 @@ export const SM_PROMO_PRINTINGS={
  SM126:["Ultra Necrozma GX",[["holo","","","Holo"]]],
  // These two Black Star numbers were issued in the Trainer Kit with distinct
  // numbered circles. Keep the rest of the Trainer Kit outside this set.
- SM127:["Alolan Sandslash",[["normal","","alolan-sandslash-16-circle-stamp","Non Holo · Deck #16"],["holo","water-web","alolan-sandslash-30-circle-stamp","Water Web Holo · Deck #30"]]],
- SM128:["Alolan Ninetales",[["normal","","alolan-ninetales-17-circle-stamp","Non Holo · Deck #17"],["holo","water-web","alolan-ninetales-30-circle-stamp","Water Web Holo · Deck #30"]]],
+ SM127:["Alolan Sandslash",[["normal","","alolan-sandslash-16-circle-stamp","Non Holo (Deck 16)"],["holo","water-web","alolan-sandslash-30-circle-stamp","Water Web Holo (Deck 30)"]]],
+ SM128:["Alolan Ninetales",[["normal","","alolan-ninetales-17-circle-stamp","Non Holo (Deck 17)"],["holo","water-web","alolan-ninetales-30-circle-stamp","Water Web Holo (Deck 30)"]]],
  SM129:["Kyogre",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],
  SM130:["Manectric",[["holo","","pre-release","Water Web Holo · Stamp (Prerelease)"]]],
  SM131:["Celesteela",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],

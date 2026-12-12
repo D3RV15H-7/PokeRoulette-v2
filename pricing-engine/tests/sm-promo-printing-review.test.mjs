@@ -83,7 +83,7 @@ test('exact numbered Trainer Kit promos split by deck number and never borrow an
  for(const [id,number,normal,holo] of [['SM127',16,168212,168213],['SM128',17,168246,168247]]){
   const c=snapshot.cards['smp-'+id];
   assert.deepEqual(c.reviewedSunMoonPrintings.printings.map(r=>r.label),[
-   'Non Holo · Deck #'+number,'Water Web Holo · Deck #30']);
+   'Non Holo (Deck '+number+')','Water Web Holo (Deck 30)']);
   assert.deepEqual(c.printingQuotes.map(r=>r.quote.productId),[normal,holo]);
   assert.equal(c.quote.productId,normal);
   assert.equal(c.reviewedSunMoonPrintings.labelOnly,false);

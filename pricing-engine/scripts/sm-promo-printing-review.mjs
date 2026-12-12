@@ -13,8 +13,8 @@ const verified={
 };
 // Exact English Trainer Kit products, not the unqualified SM Promo bulk quotes.
 const trainerKit=Object.freeze({
- SM127:[['Non Holo · Deck #16',168212,'Alolan Sandslash (16)','Normal'],['Water Web Holo · Deck #30',168213,'Alolan Sandslash (30)','Holofoil']],
- SM128:[['Non Holo · Deck #17',168246,'Alolan Ninetales (17)','Normal'],['Water Web Holo · Deck #30',168247,'Alolan Ninetales (30)','Holofoil']]
+ SM127:[['Non Holo (Deck 16)',168212,'Alolan Sandslash (16)','Normal'],['Water Web Holo (Deck 30)',168213,'Alolan Sandslash (30)','Holofoil']],
+ SM128:[['Non Holo (Deck 17)',168246,'Alolan Ninetales (17)','Normal'],['Water Web Holo (Deck 30)',168247,'Alolan Ninetales (30)','Holofoil']]
 });
 export const numberedSmPromoTrainerKitGroup=2208;
 const via='verified exact Sun & Moon Promo printing via TCGCSV';
