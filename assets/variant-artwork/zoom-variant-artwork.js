@@ -8,7 +8,7 @@
   const swshPromoRules = {
     SWSH010:['Gossifleur','sequin'], SWSH011:['Wooloo','sequin'],
     SWSH012:['Morpeko','sequin'], SWSH013:['Galarian Ponyta','sequin'],
-    SWSH029:['Rayquaza','rayquaza'], SWSH039:['Pikachu','pikachu'],
+    SWSH028:['Duraludon','duraludon'], SWSH029:['Rayquaza','rayquaza'], SWSH039:['Pikachu','pikachu'],
     SWSH040:['Hatenna','sequin'], SWSH111:['Galarian Rapidash V','prize'],
     SWSH129:['Umbreon','umbreon'], SWSH149:['Flareon V','prize'],
     SWSH150:['Vaporeon V','prize'], SWSH151:['Jolteon V','prize'],
@@ -27,6 +27,18 @@
   const reviewNamedVariants = getNamedCardVariantDefinitions;
   getNamedCardVariantDefinitions = function(card) {
     const rule = swshPromoRule(card);
+    if (rule === 'duraludon') {
+      // The old EB Games SKU is represented by the Canadian maple-leaf
+      // scan. Retain its existing key, quote and saved ticks. The Australian
+      // stamp is a separate printing and must not borrow the Canadian scan.
+      const stamp = token => normaliseNamedPrinting({type:'holo',stamp:[token]});
+      const canada = stamp('eb-games'), australia = stamp('eb-games-australia');
+      const gameStop = stamp('gamestop');
+      return [{key:'standard',label:'Cosmos Holo',printing:promoPrint('holo','cosmos')},
+        {key:namedVariantKey(canada),label:'Stamp (EB Games Canada)',printing:canada},
+        {key:namedVariantKey(australia),label:'Stamp (EB Games Australia)',printing:australia},
+        {key:namedVariantKey(gameStop),label:'Stamp (GameStop)',printing:gameStop}];
+    }
     if (rule === 'rayquaza') {
       const cosmos = promoPrint('holo','cosmos'), pixel = promoPrint('holo','pixel-cosmos');
       return [{key:'standard',label:'Cosmos Holo (Rebel Clash Blister)',printing:cosmos,requiresExactBaseQuote:true},
@@ -87,7 +99,7 @@
     if (Date.now() < assetsRetryAfter) return Promise.resolve({});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=7', document.baseURI), {
+    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=8', document.baseURI), {
       signal:controller.signal, credentials:'same-origin'
     }).then(response => {
       if (!response.ok) throw new Error('Artwork index unavailable');
@@ -105,6 +117,8 @@
     // Only visually verified catalogue fronts for exact promo printings.
     if (typeof value === 'string' &&
         /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:232764|475984|475992|476009|476015|489300|489306|278705|246275|268709|168212|168213|168246|168247|219066|219067|219106|219107|140165|161463|161464|161465|161466|190940|188320|188321|188322)_in_1000x1000\.jpg$/.test(value)) return value;
+    // Exact English Canadian maple-leaf stamp, visually verified.
+    if (value === 'https://heycoolbinder.com/api/thumbnail/var%3A40674?v=1791644608&w=720') return value;
     // Verified official Game On! and established Ace Trainer MEP 120 fronts.
     if (value === 'https://asia.pokemon-card.com/sg/wp-content/uploads/sites/6/2026/08/eng_news_card_120mp.png' ||
         value === 'https://www.serebii.net/card/megapromos/120.jpg') return value;

@@ -84,3 +84,25 @@ test('Rayquaza’s exact padded scan fills the ordinary card slot without changi
   assert.deepEqual(unrelated.style,{});
  }
 });
+
+test('Duraludon’s Canadian scan follows the legacy EB Games key and never the Australian row',()=>{
+ const folder=fs.existsSync('assets/variant-artwork/zoom-variant-artwork.js')?'assets/variant-artwork/':'../assets/variant-artwork/';
+ const source=fs.readFileSync(folder+'zoom-variant-artwork.js','utf8');
+ const manifest=JSON.parse(fs.readFileSync(folder+'manifest.json','utf8'));
+ const start=source.indexOf('  const swshPromoRules');
+ const end=source.indexOf('  const front = ()',start);
+ const normaliseNamedPrinting=p=>({type:p.type,foil:p.foil||'',subtype:'',size:'standard',stamp:p.stamp||[]});
+ const namedVariantKey=p=>'v141:'+encodeURIComponent(JSON.stringify([p.type,p.foil,p.subtype,p.size,p.stamp]));
+ const scope={normaliseNamedPrinting,namedVariantKey,getNamedCardVariantDefinitions:()=>[]};
+ vm.runInNewContext(source.slice(start,end),scope);
+ const card={id:'swshp-SWSH028',number:'SWSH028',name:'Duraludon'};
+ const r=scope.getNamedCardVariantDefinitions(card);
+ const ca=namedVariantKey(normaliseNamedPrinting({type:'holo',stamp:['eb-games']}));
+ const au=namedVariantKey(normaliseNamedPrinting({type:'holo',stamp:['eb-games-australia']}));
+ assert.equal(r.length,4);
+ assert.equal(r.find(row=>row.key===ca).label,'Stamp (EB Games Canada)');
+ assert.equal(r.find(row=>row.key===au).label,'Stamp (EB Games Australia)');
+ assert.equal(manifest.byVariant[card.id.toLowerCase()+':'+ca].image,'https://heycoolbinder.com/api/thumbnail/var%3A40674?v=1791644608&w=720');
+ assert.equal(manifest.byVariant[card.id.toLowerCase()+':'+au],undefined);
+ assert.equal(scope.getNamedCardVariantDefinitions({...card,id:'xy1-SWSH028'}).length,0);
+});
