@@ -151,7 +151,7 @@ export const SM_PROMO_PRINTINGS={
  SM146:["Leafeon GX",[["holo","","","Holo"]]],
  SM147:["Glaceon GX",[["holo","","","Holo"]]],
  SM149:["Suicune",[["holo","","pre-release","Water Web Holo · Stamp (Prerelease)"]]],
- SM150:["Raikou",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],
+ SM150:["Raikou",[["holo","","pre-release","Water Web Holo · Stamp (Prerelease)"]]],
  SM151:["Giratina",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],
  SM152:["Tapu Lele",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],
  SM153:["Rowlet",[["holo","cosmos","","Cosmos Holo"]]],
