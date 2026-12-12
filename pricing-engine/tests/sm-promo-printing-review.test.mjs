@@ -61,7 +61,7 @@ test('Water Web labels are printing-specific and do not change quote identity',(
   assert.deepEqual(printing.stamp,['pre-release']);
   assert.equal(printing.foil,'');
  }
- assert.deepEqual(meta('SM190').printings.map(p=>p.label),['Holo','Water Web Holo · Stamp (Detective Pikachu)']);
+ assert.deepEqual(meta('SM190').printings.map(p=>p.label),['Sheen Holo','Water Web Holo · Stamp (Detective Pikachu)']);
  assert.equal(snapshot.cards['smp-SM190'].printingQuotes.find(p=>p.printing.stamp.includes('detective-pikachu')).quote.productId,196992);
  for(const id of ['SM22','SM23','SM24']) assert.equal(meta(id).printings[0].label,'Cosmos Holo');
 });

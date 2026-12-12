@@ -187,7 +187,7 @@ export const SM_PROMO_PRINTINGS={
  SM187:["Alolan Marowak GX",[["holo","","","Holo"]]],
  SM188:["Kangaskhan GX",[["holo","","","Holo"]]],
  SM189:["Blastoise GX",[["holo","","","Holo"]]],
- SM190:["Detective Pikachu",[["holo","","","Holo"],["holo","","detective-pikachu","Water Web Holo · Stamp (Detective Pikachu)"]]],
+ SM190:["Detective Pikachu",[["holo","","","Sheen Holo"],["holo","","detective-pikachu","Water Web Holo · Stamp (Detective Pikachu)"]]],
  SM191:["Mewtwo & Mew GX",[["holo","","","Holo"]]],
  SM192:["Lucario & Melmetal GX",[["holo","","","Holo"]]],
  SM193:["Garchomp & Giratina GX",[["holo","","","Holo"]]],

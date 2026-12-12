@@ -62,6 +62,28 @@ const pikachuDeckStamps = [{
  title:'Pikachu V - 043/185 (#60 Pikachu Stamped)',printing:printing('holo','battle-academy-2022-pikachu-60'),
  cm:[674246,6199,'Pikachu V [Charge | Thunderbolt]']
 }];
+// Exact English Sun & Moon promo alternatives, listed outside SM Promos.
+const smPromoExtraPrintings = [
+ ['SM01','Rowlet',2374,140167,'Rowlet - SM01 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM02','Litten',2374,140164,'Litten - SM02 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM03','Popplio',2374,140166,'Popplio - SM03 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM04','Pikachu',2374,140165,'Pikachu - SM04 (General Mills)','Holofoil','holo','sequin',''],
+ ['SM06','Rockruff',2374,161465,'Rockruff - SM06 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM40','Jangmo-o',2374,161466,'Jangmo-o - SM40 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM42','Cosmog',2374,161463,'Cosmog - SM42 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM86','Pikachu',2374,161464,'Pikachu - SM86 (General Mills Promo)','Holofoil','holo','sequin',''],
+ ['SM86','Pikachu',2374,228812,'Pikachu - SM86 (Build-A-Bear Workshop Exclusive)','Normal','normal','','build-a-bear'],
+ ['SM186','Flareon',2686,219066,'Flareon - SM186 (#27 Charizard Stamped)','Normal','normal','','battle-academy-charizard-27'],
+ ['SM186','Flareon',2686,219067,'Flareon - SM186 (#44 Charizard Stamped)','Normal','normal','','battle-academy-charizard-44']
+].map(([number,name,group,productId,title,bucket,type,foil,stamp])=>({
+ number,name,group,productId,title,bucket,
+ printing:{type,foil,subtype:'',size:'standard',stamp:stamp?[stamp]:[]}
+}));
+export function applySmPromoExtraPrices(snapshot,previous,feed,now) {
+ const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'smp',specs:smPromoExtraPrintings,via:'verified exact Sun & Moon promo alternative via TCGCSV'});
+ return {smPromoExtraPrices:priced,smPromoExtraPricesRetained:retained};
+}
 const clean = s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const fresh = (stamp,now)=>{
  const age=Date.parse(now)-Date.parse(stamp);return age>=-3600000 && age<=7*86400000;

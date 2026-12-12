@@ -6,7 +6,7 @@ const verified={
  SM04:[['Non Holo',147224,'Pikachu - SM04 (Target Non-Holo)','Normal']],
  SM51:[['Non Holo',139102,'Alolan Meowth - SM51','Normal']],
  SM170:[['Cosmos Holo',190940,'Detective Pikachu - SM170','Holofoil'],['Sheen Holo · Stamp (Detective Pikachu)',206823,'Detective Pikachu - SM170 (Stamped)','Holofoil']],
- SM190:[['Holo',189805,'Detective Pikachu - SM190','Holofoil'],['Water Web Holo · Stamp (Detective Pikachu)',196992,'Detective Pikachu - SM190 (Stamped)','Holofoil']],
+ SM190:[['Sheen Holo',189805,'Detective Pikachu - SM190','Holofoil'],['Water Web Holo · Stamp (Detective Pikachu)',196992,'Detective Pikachu - SM190 (Stamped)','Holofoil']],
  SM198:[['Cosmos Holo',188320,'Bulbasaur - SM198 (In-Store Event Promo)','Holofoil'],['Sheen Holo · Stamp (Detective Pikachu)',206824,'Bulbasaur - SM198 (Detective Pikachu Stamped)','Holofoil']],
  SM199:[['Cosmos Holo',188321,'Psyduck - SM199 (In-Store Event Promo)','Holofoil'],['Sheen Holo · Stamp (Detective Pikachu)',206825,'Psyduck - SM199 (Detective Pikachu Stamped)','Holofoil']],
  SM200:[['Cosmos Holo',188322,'Snubbull - SM200 (In-Store Event Promo)','Holofoil'],['Sheen Holo · Stamp (Detective Pikachu)',206826,'Snubbull - SM200 (Detective Pikachu Stamped)','Holofoil']]

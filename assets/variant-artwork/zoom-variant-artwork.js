@@ -38,7 +38,7 @@
     if (Date.now() < assetsRetryAfter) return Promise.resolve({});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=3', document.baseURI), {
+    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=4', document.baseURI), {
       signal:controller.signal, credentials:'same-origin'
     }).then(response => {
       if (!response.ok) throw new Error('Artwork index unavailable');
@@ -53,9 +53,9 @@
   function approvedImageUrl(value) {
     // Verified CardCorpus fronts use the provider's documented CDN.
     if (typeof value === 'string' && /^https:\/\/img\.cardcorpus\.com\/s1\/(?:240|480|960)\/[a-f0-9]{32}\.avif$/.test(value)) return value;
-    // Only the visually verified SM65 and SM186 Battle Academy catalogue fronts.
+    // Only visually verified catalogue fronts for exact Sun & Moon promo printings.
     if (typeof value === 'string' &&
-        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:219066|219067|219106|219107)_in_1000x1000\.jpg$/.test(value)) return value;
+        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:219066|219067|219106|219107|140165|161463|161464|161465|161466|190940|188320|188321|188322)_in_1000x1000\.jpg$/.test(value)) return value;
     // Other catalogue scans must be verified, locally published card fronts.
     if (typeof value !== 'string' || !/^(?:images\/|assets\/variant-artwork\/scans\/)[a-z\d][a-z\d/_ -]*\.(?:avif|webp|png|jpe?g)$/i.test(value)) return '';
     return new URL(value, document.baseURI).href;
@@ -117,7 +117,14 @@
       slot.classList.add('variant-default-ready');
       refreshDisplayedDefault(slot,card,image);
     };
-    resolveCorpus(card,printing,true).then(scan => {
+    // Reviewed default fronts prevent a generic provider image from
+    // showing the logo of a different printing, including on adjacent cards.
+    const reviewedDefault=String(card.id).toLowerCase()+':standard';
+    const mayHaveReviewedDefault=/^smp-sm(?:170|190|198|199|200):standard$/.test(reviewedDefault);
+    const scanRequest=mayHaveReviewedDefault ? artworkManifest().then(manifest=>
+      approvedImageUrl(manifest[reviewedDefault]?.image) ? manifest[reviewedDefault]
+      : resolveCorpus(card,printing,true)) : resolveCorpus(card,printing,true);
+    scanRequest.then(scan => {
       if (!current()) return;
       const url = approvedImageUrl(scan?.image);
       if (!url) { finish(null); return; }
