@@ -38,7 +38,7 @@
     if (Date.now() < assetsRetryAfter) return Promise.resolve({});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=2', document.baseURI), {
+    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=3', document.baseURI), {
       signal:controller.signal, credentials:'same-origin'
     }).then(response => {
       if (!response.ok) throw new Error('Artwork index unavailable');
@@ -53,6 +53,9 @@
   function approvedImageUrl(value) {
     // Verified CardCorpus fronts use the provider's documented CDN.
     if (typeof value === 'string' && /^https:\/\/img\.cardcorpus\.com\/s1\/(?:240|480|960)\/[a-f0-9]{32}\.avif$/.test(value)) return value;
+    // Only the visually verified SM65 and SM186 Battle Academy catalogue fronts.
+    if (typeof value === 'string' &&
+        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:219066|219067|219106|219107)_in_1000x1000\.jpg$/.test(value)) return value;
     // Other catalogue scans must be verified, locally published card fronts.
     if (typeof value !== 'string' || !/^(?:images\/|assets\/variant-artwork\/scans\/)[a-z\d][a-z\d/_ -]*\.(?:avif|webp|png|jpe?g)$/i.test(value)) return '';
     return new URL(value, document.baseURI).href;
