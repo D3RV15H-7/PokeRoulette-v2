@@ -65,3 +65,35 @@ test('Water Web labels are printing-specific and do not change quote identity',(
  assert.equal(snapshot.cards['smp-SM190'].printingQuotes.find(p=>p.printing.stamp.includes('detective-pikachu')).quote.productId,196992);
  for(const id of ['SM22','SM23','SM24']) assert.equal(meta(id).printings[0].label,'Cosmos Holo');
 });
+
+test('exact numbered Trainer Kit promos split by deck number and never borrow an unlabelled price',()=>{
+ const {snapshot,feed}=fixture();
+ const copies=[
+  ['SM127','Alolan Sandslash',16,168212,'Normal',1.69],
+  ['SM127','Alolan Sandslash',30,168213,'Holofoil',2.41],
+  ['SM128','Alolan Ninetales',17,168246,'Normal',5.98],
+  ['SM128','Alolan Ninetales',30,168247,'Holofoil',8.61]
+ ];
+ const deck={updated,products:copies.map(([number,name,slot,productId])=>({
+  productId,name:name+' ('+slot+')',groupId:2208,categoryId:3,extendedData:[{name:'Number',value:number}]
+ })),prices:copies.map(([,,,,productType,marketPrice],i)=>({productId:copies[i][3],subTypeName:productType,marketPrice}))};
+ for(const id of ['SM127','SM128'])snapshot.cards['smp-'+id].printingQuotes=[{printing:{type:'normal'},quote:{amount:100}}];
+ const unavailable=structuredClone(snapshot);
+ applySmPromoPrintingReview(snapshot,null,feed,now,deck);
+ for(const [id,number,normal,holo] of [['SM127',16,168212,168213],['SM128',17,168246,168247]]){
+  const c=snapshot.cards['smp-'+id];
+  assert.deepEqual(c.reviewedSunMoonPrintings.printings.map(r=>r.label),[
+   'Non Holo · Deck #'+number,'Water Web Holo · Deck #30']);
+  assert.deepEqual(c.printingQuotes.map(r=>r.quote.productId),[normal,holo]);
+  assert.equal(c.quote.productId,normal);
+  assert.equal(c.reviewedSunMoonPrintings.labelOnly,false);
+  assert.equal(c.rejectCachedQuote,true);
+ }
+ const cached=structuredClone(unavailable);
+ applySmPromoPrintingReview(cached,snapshot,feed,now);
+ assert.equal(cached.cards['smp-SM128'].quote.productId,168246);
+ deck.products[2].extendedData[0].value='SM127';
+ applySmPromoPrintingReview(unavailable,snapshot,feed,now,deck);
+ assert.equal(unavailable.cards['smp-SM128'].quote,null);
+ assert.equal(unavailable.cards['smp-SM128'].printingQuotes[1].quote.productId,168247);
+});

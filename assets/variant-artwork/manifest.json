@@ -108,6 +108,22 @@
     "mep-120:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22game-on%22%5D%5D": {
       "image": "https://asia.pokemon-card.com/sg/wp-content/uploads/sites/6/2026/08/eng_news_card_120mp.png",
       "reference": "https://asia.pokemon-card.com/sg/archives/8170/"
+    },
+    "smp-sm127:standard": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/168212_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/168212"
+    },
+    "smp-sm127:v141:%5B%22holo%22%2C%22water-web%22%2C%22%22%2C%22standard%22%2C%5B%22alolan-sandslash-30-circle-stamp%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/168213_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/168213"
+    },
+    "smp-sm128:standard": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/168246_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/168246"
+    },
+    "smp-sm128:v141:%5B%22holo%22%2C%22water-web%22%2C%22%22%2C%22standard%22%2C%5B%22alolan-ninetales-30-circle-stamp%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/168247_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/168247"
     }
   }
 }

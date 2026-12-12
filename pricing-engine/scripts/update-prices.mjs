@@ -23,7 +23,7 @@ import {applyAquapolisPrices,fetchAquapolisPrices} from './aquapolis-prices.mjs'
 import {applyExDeltaSpeciesPrices,fetchExDeltaSpeciesPrices} from './ex-delta-species-prices.mjs';
 import {applyExDeltaEventPrices,fetchExDeltaEventPrices} from './ex-delta-event-prices.mjs';
 import {applyNeoDiscoveryFirstEdition} from './neo-discovery-first-edition.mjs';
-import {applySmPromoPrintingReview} from './sm-promo-printing-review.mjs';
+import {applySmPromoPrintingReview,numberedSmPromoTrainerKitGroup} from './sm-promo-printing-review.mjs';
 import {applySunMoonReviewPrices,fetchSunMoonReviewPrices} from './sun-moon-review-prices.mjs';
 export const PRICING_MODEL_VERSION=324;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -403,7 +403,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  applySunMoonReviewPrices(snapshot,previous,directData,sunMoonReviewPrices,now);
  Object.assign(summary,applyWeeklyMarketPolicy(snapshot,previous,directData,now));
  Object.assign(summary,applyNeoDiscoveryFirstEdition(snapshot,previous,sunMoonReviewPrices?.neo2,now));
- Object.assign(summary,applySmPromoPrintingReview(snapshot,previous,sunMoonReviewPrices?.smp,now));
+ Object.assign(summary,applySmPromoPrintingReview(snapshot,previous,sunMoonReviewPrices?.smp,now,reviewedVariantPrices?.[numberedSmPromoTrainerKitGroup]));
  Object.assign(summary,applyThirtiethVariantPrices(snapshot,previous,reviewedVariantPrices,now));
  Object.assign(summary,applyDeltaReignVariantPrices(snapshot,previous,reviewedVariantPrices,now));
  Object.assign(summary,applyPrizePackAndBattleAcademyPrices(snapshot,previous,reviewedVariantPrices,directData,now));

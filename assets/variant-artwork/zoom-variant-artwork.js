@@ -38,7 +38,7 @@
     if (Date.now() < assetsRetryAfter) return Promise.resolve({});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=5', document.baseURI), {
+    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=6', document.baseURI), {
       signal:controller.signal, credentials:'same-origin'
     }).then(response => {
       if (!response.ok) throw new Error('Artwork index unavailable');
@@ -55,13 +55,22 @@
     if (typeof value === 'string' && /^https:\/\/img\.cardcorpus\.com\/s1\/(?:240|480|960)\/[a-f0-9]{32}\.avif$/.test(value)) return value;
     // Only visually verified catalogue fronts for exact Sun & Moon promo printings.
     if (typeof value === 'string' &&
-        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:219066|219067|219106|219107|140165|161463|161464|161465|161466|190940|188320|188321|188322)_in_1000x1000\.jpg$/.test(value)) return value;
+        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:168212|168213|168246|168247|219066|219067|219106|219107|140165|161463|161464|161465|161466|190940|188320|188321|188322)_in_1000x1000\.jpg$/.test(value)) return value;
     // Verified official Game On! and established Ace Trainer MEP 120 fronts.
     if (value === 'https://asia.pokemon-card.com/sg/wp-content/uploads/sites/6/2026/08/eng_news_card_120mp.png' ||
         value === 'https://www.serebii.net/card/megapromos/120.jpg') return value;
     // Other catalogue scans must be verified, locally published card fronts.
     if (typeof value !== 'string' || !/^(?:images\/|assets\/variant-artwork\/scans\/)[a-z\d][a-z\d/_ -]*\.(?:avif|webp|png|jpe?g)$/i.test(value)) return '';
     return new URL(value, document.baseURI).href;
+  }
+  // The old render scans omit the numbered circles. Use the exact default
+  // non-Holo copy in Sets/Dex thumbnails as well as the enlarged viewer.
+  if (typeof SM_PROMO_FRONT_BY_NUMBER !== 'undefined') {
+    for (const [number,id] of [['SM127',168212],['SM128',168246]]) {
+      const entry = SM_PROMO_FRONT_BY_NUMBER.get(number);
+      const url = approvedImageUrl('https://tcgplayer-cdn.tcgplayer.com/product/'+id+'_in_1000x1000.jpg');
+      if (entry && url) SM_PROMO_FRONT_BY_NUMBER.set(number,{...entry,front:url});
+    }
   }
   // Every carousel slot has its own default front; alternate swipes never modify it.
   // A promoted/demoted slot keeps this layer, so horizontal navigation cannot flash a stamped scan.
@@ -123,7 +132,7 @@
     // Reviewed default fronts prevent a generic provider image from
     // showing the logo of a different printing, including on adjacent cards.
     const reviewedDefault=String(card.id).toLowerCase()+':standard';
-    const mayHaveReviewedDefault=/^(?:smp-sm(?:170|190|198|199|200)|mep-(?:093|120)):standard$/.test(reviewedDefault);
+    const mayHaveReviewedDefault=/^(?:smp-sm(?:127|128|170|190|198|199|200)|mep-(?:093|120)):standard$/.test(reviewedDefault);
     const scanRequest=mayHaveReviewedDefault ? artworkManifest().then(manifest=>
       approvedImageUrl(manifest[reviewedDefault]?.image) ? manifest[reviewedDefault]
       : resolveCorpus(card,printing,true)) : resolveCorpus(card,printing,true);

@@ -1,3 +1,4 @@
+import {numberedSmPromoTrainerKitGroup} from './sm-promo-printing-review.mjs';
 import {prizePackReviewedRows} from './prize-pack-reviewed-rows.mjs';
 import {trendProblem,usableWeekly} from './weekly-market-policy.mjs';
 // Reviewed alternate printings catalogued outside their main marketplace expansions.
@@ -96,7 +97,7 @@ export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().
   if(!res.ok)throw Error('TCGCSV '+res.status);
   return res;
  };
- const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps,...pikachuDeckStamps].map(p=>p.group))];
+ const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps,...pikachuDeckStamps].map(p=>p.group).concat(numberedSmPromoTrainerKitGroup))];
  const updated=get('/last-updated.txt').then(r=>r.text()).then(t=>t.trim()).catch(()=>null);
  const results=await Promise.all(groups.map(async group=>{
   try{
