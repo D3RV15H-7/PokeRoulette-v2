@@ -114,4 +114,6 @@ test('the final English promo checklist covers SM01–SM248 and labels sole atte
  }
  assert.deepEqual(snapshot.cards['smp-SM04'].reviewedSunMoonPrintings.printings.map(r=>r.label),
   ['Holo (Unverified)','Non Holo','Sequin Holo']);
+ assert.deepEqual(snapshot.cards['smp-SM51'].reviewedSunMoonPrintings.printings.map(r=>r.label),
+  ['Cosmos Holo','Non Holo (Unverified)']);
 });

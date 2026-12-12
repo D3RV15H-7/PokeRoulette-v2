@@ -54,7 +54,7 @@ export const SM_PROMO_PRINTINGS={
  SM48:["Zygarde",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],
  SM49:["Bewear",[["holo","","pre-release","Holo · Stamp (Prerelease)"]]],
  SM50:["Tapu Koko GX",[["holo","","","Holo"]]],
- SM51:["Alolan Meowth",[["holo","cosmos","","Cosmos Holo"],["normal","","","Non Holo"]]],
+ SM51:["Alolan Meowth",[["holo","cosmos","","Cosmos Holo"],["normal","","","Non Holo (Unverified)"]]],
  SM52:["Golisopod",[["holo","cosmos","","Cosmos Holo"]]],
  SM53:["Dhelmise",[["holo","cosmos","","Cosmos Holo"]]],
  SM54:["Lucario",[["holo","cosmos","","Cosmos Holo"]]],
