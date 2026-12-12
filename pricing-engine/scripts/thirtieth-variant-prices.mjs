@@ -56,6 +56,12 @@ export const raichuDeckStamps = [[25,219106],[56,219107]].map(([slot,productId])
  title:'Alolan Raichu - SM65 (#'+slot+' Pikachu Stamped)',
  printing:printing('normal','battle-academy-pikachu-'+slot)
 }));
+// The original Vivid Voltage Holo is separate from Battle Academy P60.
+const pikachuDeckStamps = [{
+ id:'swsh4-43',number:'043',printed:'043/185',name:'Pikachu V',group:3051,productId:268213,bucket:'Holofoil',
+ title:'Pikachu V - 043/185 (#60 Pikachu Stamped)',printing:printing('holo','battle-academy-2022-pikachu-60'),
+ cm:[674246,6199,'Pikachu V [Charge | Thunderbolt]']
+}];
 const clean = s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const fresh = (stamp,now)=>{
  const age=Date.parse(now)-Date.parse(stamp);return age>=-3600000 && age<=7*86400000;
@@ -68,7 +74,7 @@ export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().
   if(!res.ok)throw Error('TCGCSV '+res.status);
   return res;
  };
- const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps].map(p=>p.group))];
+ const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps,...pikachuDeckStamps].map(p=>p.group))];
  const updated=get('/last-updated.txt').then(r=>r.text()).then(t=>t.trim()).catch(()=>null);
  const results=await Promise.all(groups.map(async group=>{
   try{
@@ -159,7 +165,9 @@ export function applyPrizePackAndBattleAcademyPrices(snapshot,previous,feed,dire
  const counts=[applyReviewedVariantPrices(snapshot,previous,feed,now,{
    set:'me03',denominator:'088',specs:perfectOrderStamps,via:'verified Prize Pack Nine variant via TCGCSV',direct}),
    applyReviewedVariantPrices(snapshot,previous,feed,now,{
-   set:'smp',specs:raichuDeckStamps,via:'verified Battle Academy printing via TCGCSV',direct})];
+   set:'smp',specs:raichuDeckStamps,via:'verified Battle Academy printing via TCGCSV',direct}),
+   applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'swsh4',specs:pikachuDeckStamps,via:'verified Battle Academy 2022 printing via TCGCSV',direct})];
  return {reviewedStampVariantPrices:counts.reduce((a,b)=>a+b.priced,0),
     reviewedStampVariantPricesRetained:counts.reduce((a,b)=>a+b.retained,0)};
 }

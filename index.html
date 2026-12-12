@@ -6096,6 +6096,7 @@ function variantDisplayName(value) {
     'whats-your-favourite': "What's Your Favourite?", 'whats-your-favorite': "What's Your Favourite?",
     'cosmos': 'Cosmos', 'cracked-ice': 'Cracked Ice', 'pokeball': 'Poke Ball',
     'masterball': 'Master Ball', 'greatball': 'Great Ball', 'ultraball': 'Ultra Ball',
+    'battle-academy-2022-pikachu-60': 'Pikachu Deck 60',
     'gamestop': 'GameStop', 'eb-games': 'EB Games', '30th-anniversary': '30th Anniversary',
     '30th-pokeday': '30th PokéDay', 'wotc': 'WotC', 'non-holo': 'Non Holo' };
   return names[value] || String(value || '').split('-').map(word => word ? word[0].toUpperCase() + word.slice(1) : '').join(' ');
@@ -6232,7 +6233,14 @@ function playPokemonPrizeFinishLabel(card, p) {
       p.type === 'normal' && !p.foil && isReviewedPerfectOrderCosmosPrize(card)) return 'Cosmos Holo';
   return '';
 }
+// Battle Academy 2022 uses the Vivid Voltage print with an actual #60
+// Pikachu silhouette. Exact printed number, name, artwork and gameplay agree.
+const NUMBERED_DECK_PRINTINGS = Object.freeze([
+  ['swsh4','Vivid Voltage','43','Pikachu V',[{type:'holo',stamp:['battle-academy-2022-pikachu-60']}]]
+]);
 function getVerifiedAdditionalCardPrintings(card) {
+  const numberedDeck = findCardPrintingEvidence(card, NUMBERED_DECK_PRINTINGS);
+  if (numberedDeck) return numberedDeck.printings;
   const prize = findCardPrintingEvidence(card, PERFECT_ORDER_COSMOS_PRIZE_PRINTINGS);
   if (prize) return prize.printings;
   const evolutions = findCardPrintingEvidence(card, EVOLUTIONS_ADDITIONAL_PRINTINGS);
@@ -23681,7 +23689,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 
 <script src="assets/variant-artwork/cardcorpus-artwork.js?v=11"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
-<script src="assets/variant-artwork/zoom-variant-artwork.js?v=9"></script>
+<script src="assets/variant-artwork/zoom-variant-artwork.js?v=10"></script>
 </body>
 </html>
 

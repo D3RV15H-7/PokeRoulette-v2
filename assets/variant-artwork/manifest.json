@@ -39,6 +39,14 @@
     },
     "smp-sm65:v141:%5B%22normal%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-pikachu-56%22%5D%5D": {
       "reference": "https://www.tcgplayer.com/product/219107"
+    },
+    "swsh4-43:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-2022-pikachu-60%22%5D%5D": {
+      "image": "https://img.cardcorpus.com/s1/480/e10f38585e01f54f6757a6e66079d663.avif",
+      "reference": "https://pennysleeve.app/sets/english/battle-academy-2022/043-pikachu-v?copy=holo-pikachu-60-silhouette-stamp"
+    },
+    "swsh4-043:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22battle-academy-2022-pikachu-60%22%5D%5D": {
+      "image": "https://img.cardcorpus.com/s1/480/e10f38585e01f54f6757a6e66079d663.avif",
+      "reference": "https://pennysleeve.app/sets/english/battle-academy-2022/043-pikachu-v?copy=holo-pikachu-60-silhouette-stamp"
     }
   }
 }
