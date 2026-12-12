@@ -85,6 +85,34 @@ export function applySmPromoExtraPrices(snapshot,previous,feed,now) {
    set:'smp',specs:smPromoExtraPrintings,via:'verified exact Sun & Moon promo alternative via TCGCSV'});
  return {smPromoExtraPrices:priced,smPromoExtraPricesRetained:retained};
 }
+// English SWSH promo numbers are distinct from similarly named expansion cards.
+// Prize Pack Series One CM IDs are exact; the corresponding TCGplayer products
+// cover the same physical stamp across series, without borrowing the tin price.
+export const swshPromoReviewSpecs = [
+ ['111','Galarian Rapidash V',22880,476015,'Galarian Rapidash V - SWSH111',printing('holo',prize),[697102,5204,'Galarian Rapidash V [Libra Horn | Psychic]']],
+ ['149','Flareon V',22880,475984,'Flareon V - SWSH149',printing('holo',prize),[697074,5204,'Flareon V [Flaming Breath | Scorching Column]']],
+ ['150','Vaporeon V',22880,475992,'Vaporeon V - SWSH150',printing('holo',prize),[697081,5204,'Vaporeon V [Triple Draw | Splash Jump]']],
+ ['151','Jolteon V',22880,476009,'Jolteon V - SWSH151',printing('holo',prize),[697097,5204,'Jolteon V [Thunder Spear | Pin Missile]']],
+ ['195','Leafeon VSTAR',22880,489306,'Leafeon VSTAR - SWSH195',printing('holo',prize)],
+ ['197','Glaceon VSTAR',22880,489300,'Glaceon VSTAR - SWSH197',printing('holo',prize)],
+ ['028','Duraludon',2374,624648,'Duraludon - SWSH028 (EB Games Exclusive)',printing('holo','eb-games')],
+ ['220','Rowlet',2374,490300,'Rowlet - SWSH220 (Cosmos Holo)',printing('holo',null,'cosmos')],
+ ['221','Cyndaquil',2545,489390,'Cyndaquil - SWSH221 (Cosmos Holo)',printing('holo',null,'cosmos')],
+ ['222','Oshawott',2545,594750,'Oshawott - SWSH222 (Cosmo Holo)',printing('holo',null,'cosmos')],
+ ['029','Rayquaza',2374,619563,'Rayquaza - SWSH029 (Pixel Cosmos Holo)',printing('holo',null,'pixel-cosmos')],
+ ['152',"Professor's Research",2545,268709,"Professor's Research [Professor Juniper] - SWSH152",printing('holo',null),[611309,2916,"Professor's Research - Professor Juniper"],'Holofoil',true],
+ ['178',"Professor's Research",2545,246275,"Professor's Research [Professor Willow] - SWSH178 (with Pokemon Go Code)",printing('normal',null),[569233,2916,"Professor's Research - Professor Willow"],'Normal',true],
+ ['178',"Professor's Research",2545,278705,"Professor's Research [Professor Willow] - SWSH178",printing('holo',null),null,'Holofoil',true]
+].map(([suffix,name,group,productId,title,p,cm,bucket='Holofoil',resolveExact=false])=>({
+ number:'SWSH'+suffix,name,group,productId,title,bucket,printing:{...p,stamp:p.stamp.filter(Boolean)},cm,resolveExact,
+ main:resolveExact&&(suffix==='152'||p.type==='normal')
+}));
+export function applySwshPromoReviewPrices(snapshot,previous,feed,direct,now){
+ const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
+   set:'swshp',specs:swshPromoReviewSpecs,via:'verified exact Sword & Shield promo via TCGCSV',direct});
+ return {swshPromoReviewedPrices:priced,swshPromoReviewedPricesRetained:retained};
+}
+
 const clean = s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const fresh = (stamp,now)=>{
  const age=Date.parse(now)-Date.parse(stamp);return age>=-3600000 && age<=7*86400000;
@@ -97,7 +125,7 @@ export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().
   if(!res.ok)throw Error('TCGCSV '+res.status);
   return res;
  };
- const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps,...pikachuDeckStamps].map(p=>p.group).concat(numberedSmPromoTrainerKitGroup))];
+ const groups=[...new Set([...printings,...deltaReignPrintings,...perfectOrderStamps,...raichuDeckStamps,...pikachuDeckStamps,...swshPromoReviewSpecs].map(p=>p.group).concat(numberedSmPromoTrainerKitGroup))];
  const updated=get('/last-updated.txt').then(r=>r.text()).then(t=>t.trim()).catch(()=>null);
  const results=await Promise.all(groups.map(async group=>{
   try{
@@ -111,7 +139,21 @@ export async function fetchReviewedVariantPrices(fetchImpl=fetch,now=new Date().
      updated:new Date(Math.min(Date.parse(time),modified?Date.parse(modified):Infinity)).toISOString()}];
   }catch{return null;}
  }));
- return Object.fromEntries(results.filter(Boolean));
+ const feeds=Object.fromEntries(results.filter(Boolean));
+ // This exact TCGplayer listing is absent from the current group export.
+ // The product-specific pricepoints route is used only for this known SKU.
+ if(!feeds[2374]?.products.some(p=>p.productId===619563)){
+  try{
+   const r=await fetchImpl('https://mpapi.tcgplayer.com/v2/product/619563/pricepoints',{
+    signal:AbortSignal.timeout(7000),headers:{Accept:'application/json'}});
+   const rows=r.ok?await r.json():null;
+   const foil=Array.isArray(rows)?rows.filter(x=>x.printingType==='Foil'):[];
+   if(foil.length===1&&valid(foil[0].marketPrice)){
+    feeds.swshRayPixel={amount:foil[0].marketPrice,updated:now};
+   }
+  }catch{}
+ }
+ return feeds;
 }
 // Keep the earlier public helper name for existing callers and test fixtures.
 export const fetchThirtiethVariantPrices = fetchReviewedVariantPrices;
@@ -121,7 +163,7 @@ function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,
   const {number,name,group,productId,printing,title,bucket}=spec;
   const id=spec.id||set+'-'+number, card=snapshot.cards[id];
   const matchesIdentity=c=>c?.setId===set&&String(c.number).split('/')[0].padStart(3,'0')===number&&clean(c.name)===clean(name)&&
-   c.identityStatus!=='conflict'&&c.noPriceReason!=='identity_conflict';
+   (spec.resolveExact||(c.identityStatus!=='conflict'&&c.noPriceReason!=='identity_conflict'));
   if(!matchesIdentity(card))continue;
   const rows=card.printingQuotes||[], key=identity(printing);
   const matches=rows.filter(r=>identity(r.printing)===key);
@@ -152,9 +194,16 @@ function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,
    if(q?.via===via&&q.source==='TCGplayer market'&&q.currency==='USD'&&q.productId===productId&&q.finishBucket===bucket&&
      valid(q.amount)&&fresh(q.updated,now)){quote=q;keep=true;}
   }
+  if(!quote&&spec.productId===619563&&set==='swshp'&&number==='SWSH029'&&
+    fresh(feed?.swshRayPixel?.updated,now)&&valid(feed.swshRayPixel.amount)){
+   quote={amount:feed.swshRayPixel.amount,currency:'USD',source:'TCGplayer market',
+    updated:feed.swshRayPixel.updated,via:'verified exact Sword & Shield promo via TCGplayer',
+    productId:619563,finishBucket:'Holofoil'};
+  }
   if(!quote)continue;
   const row={...matches[0],printing,quote,reason:null,retained:keep};
   snapshot.cards[id]={...card,printingQuotesVersion:Math.max(card.printingQuotesVersion||0,252),
+    ...(spec.main?{quote,baseFinish:printing.type,identityStatus:'verified',noPriceReason:null,marketMatchReason:'exact_reviewed_promo',rejectCachedQuote:true}:{}),
     printingQuotes:matches.length?rows.map(r=>r===matches[0]?row:r):[...rows,row]};
   priced++;if(keep)retained++;
  }

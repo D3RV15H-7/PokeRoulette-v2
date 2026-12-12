@@ -3,6 +3,55 @@
   const view = document.getElementById('zoomViewArea');
   const modal = document.getElementById('tcgZoomModal');
   let ctx, selected = 0, panel, artworkNote, paintedKey = 'standard', gesture, epoch = 0;
+  // Exact Sword & Shield promo display review. Preserve existing stamp keys:
+  // the displayed finish name does not define ownership or the marketplace bucket.
+  const swshPromoRules = {
+    SWSH010:['Gossifleur','sequin'], SWSH011:['Wooloo','sequin'],
+    SWSH012:['Morpeko','sequin'], SWSH013:['Galarian Ponyta','sequin'],
+    SWSH029:['Rayquaza','rayquaza'], SWSH039:['Pikachu','pikachu'],
+    SWSH040:['Hatenna','sequin'], SWSH111:['Galarian Rapidash V','prize'],
+    SWSH129:['Umbreon','umbreon'], SWSH149:['Flareon V','prize'],
+    SWSH150:['Vaporeon V','prize'], SWSH151:['Jolteon V','prize'],
+    SWSH152:["Professor's Research",'juniper'], SWSH178:["Professor's Research",'willow'],
+    SWSH195:['Leafeon VSTAR','prize'], SWSH197:['Glaceon VSTAR','prize'],
+    SWSH220:['Rowlet','sheen'], SWSH221:['Cyndaquil','sheen'], SWSH222:['Oshawott','sheen']
+  };
+  const swshPromoRule = card => {
+    const id = String(card?._tcgDexDetailId || card?.id || '').toUpperCase();
+    const m = /^SWSHP-(SWSH[0-9]{3})$/.exec(id);
+    const n = String(card?.number || card?.localId || '').split('/')[0].toUpperCase();
+    const rule = m && m[1] === n ? swshPromoRules[n] : null;
+    return rule?.[0] === String(card?.name || '').replaceAll('’', "'") ? rule[1] : null;
+  };
+  const promoPrint = (type,foil='') => normaliseNamedPrinting({type,foil});
+  const reviewNamedVariants = getNamedCardVariantDefinitions;
+  getNamedCardVariantDefinitions = function(card) {
+    const rule = swshPromoRule(card);
+    if (rule === 'rayquaza') {
+      const cosmos = promoPrint('holo','cosmos'), pixel = promoPrint('holo','pixel-cosmos');
+      return [{key:'standard',label:'Cosmos Holo (Rebel Clash Blister)',printing:cosmos,requiresExactBaseQuote:true},
+        {key:namedVariantKey(pixel),label:'Pixel Cosmos Holo (Sea & Sky)',printing:pixel}];
+    }
+    if (rule === 'juniper') return [{key:'standard',label:'Holo (Professor Juniper)',printing:promoPrint('holo'),requiresExactBaseQuote:true}];
+    if (rule === 'willow') {
+      const deck = promoPrint('holo');
+      return [{key:'standard',label:'Non Holo (Pokémon GO Code)',printing:promoPrint('normal'),requiresExactBaseQuote:true},
+        {key:namedVariantKey(deck),label:'Vertical Line Holo (Battle Deck)',printing:deck}];
+    }
+    const rows = reviewNamedVariants(card);
+    if (!rule) return rows;
+    return rows.map(row => {
+      const p = row.printing || decodeNamedVariantKey(row.key);
+      const hasStamp = stamp => p?.stamp?.includes(stamp);
+      let label = row.label;
+      if (rule === 'pikachu' && hasStamp('25th-celebration')) label='Sequin Holo (25th Anniversary Stamp)';
+      if (rule === 'prize' && hasStamp('player-rewards-program')) label='Holo (Play! Pokémon Stamp)';
+      if (rule === 'umbreon' && p?.type === 'normal' && !p.stamp.length) label='Non Holo (Unverified)';
+      if (rule === 'sequin' && row.key !== 'standard' && p?.type === 'holo' && !p.stamp.length && (!p.foil || p.foil==='sequin')) label='Sequin Holo (General Mills)';
+      if (rule === 'sheen' && row.key === 'standard') label='Sheen Holo';
+      return label === row.label ? row : {...row,label};
+    });
+  };
   const front = () => document.getElementById('tcgZoomImg');
   async function fetchJson(url) {
     const controller = new AbortController();
@@ -38,7 +87,7 @@
     if (Date.now() < assetsRetryAfter) return Promise.resolve({});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=6', document.baseURI), {
+    assetsRequest = fetch(new URL('assets/variant-artwork/manifest.json?v=7', document.baseURI), {
       signal:controller.signal, credentials:'same-origin'
     }).then(response => {
       if (!response.ok) throw new Error('Artwork index unavailable');
@@ -53,9 +102,9 @@
   function approvedImageUrl(value) {
     // Verified CardCorpus fronts use the provider's documented CDN.
     if (typeof value === 'string' && /^https:\/\/img\.cardcorpus\.com\/s1\/(?:240|480|960)\/[a-f0-9]{32}\.avif$/.test(value)) return value;
-    // Only visually verified catalogue fronts for exact Sun & Moon promo printings.
+    // Only visually verified catalogue fronts for exact promo printings.
     if (typeof value === 'string' &&
-        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:168212|168213|168246|168247|219066|219067|219106|219107|140165|161463|161464|161465|161466|190940|188320|188321|188322)_in_1000x1000\.jpg$/.test(value)) return value;
+        /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(?:232764|475984|475992|476009|476015|489300|489306|278705|246275|268709|168212|168213|168246|168247|219066|219067|219106|219107|140165|161463|161464|161465|161466|190940|188320|188321|188322)_in_1000x1000\.jpg$/.test(value)) return value;
     // Verified official Game On! and established Ace Trainer MEP 120 fronts.
     if (value === 'https://asia.pokemon-card.com/sg/wp-content/uploads/sites/6/2026/08/eng_news_card_120mp.png' ||
         value === 'https://www.serebii.net/card/megapromos/120.jpg') return value;
@@ -132,7 +181,7 @@
     // Reviewed default fronts prevent a generic provider image from
     // showing the logo of a different printing, including on adjacent cards.
     const reviewedDefault=String(card.id).toLowerCase()+':standard';
-    const mayHaveReviewedDefault=/^(?:smp-sm(?:127|128|170|190|198|199|200)|mep-(?:093|120)):standard$/.test(reviewedDefault);
+    const mayHaveReviewedDefault=/^(?:smp-sm(?:127|128|170|190|198|199|200)|mep-(?:093|120)|swshp-swsh(?:029|152|178)):standard$/.test(reviewedDefault);
     const scanRequest=mayHaveReviewedDefault ? artworkManifest().then(manifest=>
       approvedImageUrl(manifest[reviewedDefault]?.image) ? manifest[reviewedDefault]
       : resolveCorpus(card,printing,true)) : resolveCorpus(card,printing,true);

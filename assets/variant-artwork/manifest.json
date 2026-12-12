@@ -124,6 +124,50 @@
     "smp-sm128:v141:%5B%22holo%22%2C%22water-web%22%2C%22%22%2C%22standard%22%2C%5B%22alolan-ninetales-30-circle-stamp%22%5D%5D": {
       "image": "https://tcgplayer-cdn.tcgplayer.com/product/168247_in_1000x1000.jpg",
       "reference": "https://www.tcgplayer.com/product/168247"
+    },
+    "swshp-swsh039:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%2225th-celebration%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/232764_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/232764"
+    },
+    "swshp-swsh111:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22player-rewards-program%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/476015_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/476015"
+    },
+    "swshp-swsh149:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22player-rewards-program%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/475984_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/475984"
+    },
+    "swshp-swsh150:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22player-rewards-program%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/475992_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/475992"
+    },
+    "swshp-swsh151:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22player-rewards-program%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/476009_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/476009"
+    },
+    "swshp-swsh195:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22player-rewards-program%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/489306_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/489306"
+    },
+    "swshp-swsh197:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%22player-rewards-program%22%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/489300_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/489300"
+    },
+    "swshp-swsh152:standard": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/268709_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/268709"
+    },
+    "swshp-swsh178:standard": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/246275_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/246275"
+    },
+    "swshp-swsh178:v141:%5B%22holo%22%2C%22%22%2C%22%22%2C%22standard%22%2C%5B%5D%5D": {
+      "image": "https://tcgplayer-cdn.tcgplayer.com/product/278705_in_1000x1000.jpg",
+      "reference": "https://www.tcgplayer.com/product/278705"
+    },
+    "swshp-swsh029:standard": {
+      "image": "https://img.cardcorpus.com/s1/480/8f06de0ca5ec3419ac413117b40e30a6.avif",
+      "reference": "https://pennysleeve.app/sets/english/swsh-black-star-promos/swsh029?copy=cosmos-holo"
     }
   }
 }

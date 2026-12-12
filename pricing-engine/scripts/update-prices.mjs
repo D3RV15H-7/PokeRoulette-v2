@@ -1,4 +1,4 @@
-import {applyThirtiethVariantPrices,applyDeltaReignVariantPrices,applyPrizePackAndBattleAcademyPrices,applyAuditedPrizePackPrices,applySmPromoExtraPrices,fetchReviewedVariantPrices} from './thirtieth-variant-prices.mjs';
+import {applyThirtiethVariantPrices,applyDeltaReignVariantPrices,applyPrizePackAndBattleAcademyPrices,applyAuditedPrizePackPrices,applySmPromoExtraPrices,applySwshPromoReviewPrices,fetchReviewedVariantPrices} from './thirtieth-variant-prices.mjs';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -408,6 +408,7 @@ export async function buildSnapshot({previous=null,manifest={},fetchImpl=fetch,b
  Object.assign(summary,applyDeltaReignVariantPrices(snapshot,previous,reviewedVariantPrices,now));
  Object.assign(summary,applyPrizePackAndBattleAcademyPrices(snapshot,previous,reviewedVariantPrices,directData,now));
  Object.assign(summary,applySmPromoExtraPrices(snapshot,previous,reviewedVariantPrices,now));
+ Object.assign(summary,applySwshPromoReviewPrices(snapshot,previous,reviewedVariantPrices,directData,now));
  Object.assign(summary,applyAuditedPrizePackPrices(snapshot,previous,reviewedVariantPrices,directData,now));
  for(const [cardId,record] of Object.entries(cards)){if(!record.quote)snapshot.diagnostics.unpriced.push({cardId,name:record.name,setId:record.setId,checkedAt:record.checkedAt,reason:record.marketMatchReason||record.noPriceReason||'source_has_no_supported_market_quote'});if(record.quote)summary.priced++;else summary.unpriced++;if(record.retained)summary.retained++;}
  if(!Object.keys(cards).length||(!summary.succeeded&&!summary.reused)){const error=new Error('No successful price checks; previous published snapshot is untouched.');error.diagnostics=snapshot.diagnostics;throw error;}
