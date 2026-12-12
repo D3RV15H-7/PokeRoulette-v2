@@ -31,7 +31,8 @@ test('SWSH review distinguishes exact promo numbers, rejects stamp lookalikes an
 import fs from 'node:fs';
 import vm from 'node:vm';
 test('variant viewer keeps the existing anniversary and Pokémon stamp keys and labels Rayquaza as two finishes',()=>{
- const source=fs.readFileSync('assets/variant-artwork/zoom-variant-artwork.js','utf8');
+ const asset='assets/variant-artwork/zoom-variant-artwork.js';
+ const source=fs.readFileSync(fs.existsSync(asset)?asset:'../'+asset,'utf8');
  const start=source.indexOf('  const swshPromoRules');
  const end=source.indexOf('  const front = ()',start);
  const normaliseNamedPrinting=p=>({type:p.type,foil:p.foil||'',stamp:p.stamp||[]});
