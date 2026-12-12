@@ -55,7 +55,7 @@ test('Water Web labels are printing-specific and do not change quote identity',(
   assert.deepEqual(meta(id).printings.map(p=>p.label),['Water Web Holo','Sequin Holo']);
   assert.equal(snapshot.cards['smp-'+id].quote,quote);
  }
- for(const id of ['SM12','SM21','SM204']){
+ for(const id of ['SM12','SM21','SM117','SM130','SM149','SM150','SM182','SM204','SM220']){
   const [{label,printing}]=meta(id).printings;
   assert.equal(label,'Water Web Holo · Stamp (Prerelease)');
   assert.deepEqual(printing.stamp,['pre-release']);
@@ -96,4 +96,22 @@ test('exact numbered Trainer Kit promos split by deck number and never borrow an
  applySmPromoPrintingReview(unavailable,snapshot,feed,now,deck);
  assert.equal(unavailable.cards['smp-SM128'].quote,null);
  assert.equal(unavailable.cards['smp-SM128'].printingQuotes[1].quote.productId,168247);
+});
+
+test('the final English promo checklist covers SM01–SM248 and labels sole attendee copies without changing main prices',()=>{
+ const {snapshot,feed,quote}=fixture();
+ assert.deepEqual(Object.keys(SM_PROMO_PRINTINGS),Array.from({length:248},(_,i)=>'SM'+String(i+1).padStart(2,'0')));
+ applySmPromoPrintingReview(snapshot,null,feed,now);
+ for (const n of ['SM78','SM148','SM231','SM237','SM238','SM244','SM245','SM246']){
+  const c=snapshot.cards['smp-'+n];
+  const {printings,labelOnly}=c.reviewedSunMoonPrintings;
+  assert.equal(printings.length,1);
+  assert.equal(printings[0].printing.type,'normal');
+  assert.equal(printings[0].label,['SM78','SM148','SM231'].includes(n)?
+   'Non Holo · Stamp (World Championships)':'Non Holo');
+  assert.equal(labelOnly,true);
+  assert.equal(c.quote,quote);
+ }
+ assert.deepEqual(snapshot.cards['smp-SM04'].reviewedSunMoonPrintings.printings.map(r=>r.label),
+  ['Holo (Unverified)','Non Holo','Sequin Holo']);
 });
