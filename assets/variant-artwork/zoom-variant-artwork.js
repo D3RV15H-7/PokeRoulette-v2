@@ -139,6 +139,18 @@
     }
     prepareZoomCardShare(card,image?.src || '');
   }
+  function fitReviewedDefaultFace(image, reviewKey) {
+    // The Rebel Clash Rayquaza scan includes the black scan bed outside
+    // the yellow card. Fit only its measured face, on every carousel slot.
+    // Leave the source and the shared attachment unchanged.
+    if (reviewKey !== 'swshp-swsh029:standard' ||
+        image.src !== 'https://img.cardcorpus.com/s1/480/8f06de0ca5ec3419ac413117b40e30a6.avif' ||
+        image.naturalWidth !== 480 || image.naturalHeight !== 664) return;
+    const [left, top, width, height] = [20, 22, 440, 617];
+    image.style.objectFit = 'fill';
+    image.style.transformOrigin = `${100 * left / (image.naturalWidth - width)}% ${100 * top / (image.naturalHeight - height)}%`;
+    image.style.transform = `scale(${image.naturalWidth / width}, ${image.naturalHeight / height})`;
+  }
   function syncDefault(slot,card) {
     const previous = defaults.get(slot);
     const options = card?.id ? getNamedCardVariantDefinitions(card) : [];
@@ -171,6 +183,7 @@
       if (!image) return;
       const layer = document.createElement('div');
       layer.className = 'variant-artwork-layer variant-default-layer';
+      fitReviewedDefaultFace(image, reviewedDefault);
       layer.append(image);
       slot.append(layer);
       entry.layer = layer;

@@ -54,3 +54,33 @@ test('variant viewer keeps the existing anniversary and Pokémon stamp keys and 
   assert.equal(out[0].label,label);
  }
 });
+
+test('Rayquaza’s exact padded scan fills the ordinary card slot without changing its source',()=>{
+ const asset='assets/variant-artwork/zoom-variant-artwork.js';
+ const source=fs.readFileSync(fs.existsSync(asset)?asset:'../'+asset,'utf8');
+ const start=source.indexOf('  function fitReviewedDefaultFace');
+ const end=source.indexOf('  function syncDefault',start);
+ const scope=vm.createContext({});
+ vm.runInContext(source.slice(start,end),scope);
+ const src='https://img.cardcorpus.com/s1/480/8f06de0ca5ec3419ac413117b40e30a6.avif';
+ const image={src,naturalWidth:480,naturalHeight:664,style:{}};
+ scope.fitReviewedDefaultFace(image,'swshp-swsh029:standard');
+ assert.equal(image.src,src);
+ assert.equal(image.style.objectFit,'fill');
+ const [ox,oy]=image.style.transformOrigin.split(' ').map(parseFloat).map(x=>x/100);
+ const [sx,sy]=image.style.transform.slice(6,-1).split(', ').map(Number);
+ const map=(p,d,o,s)=>d*o+(p-d*o)*s;
+ for(const [x,y,w,h] of [[20,22,440,617]]){
+  assert.ok(Math.abs(map(x,480,ox,sx))<1e-8);
+  assert.ok(Math.abs(map(y,664,oy,sy))<1e-8);
+  assert.ok(Math.abs(map(x+w,480,ox,sx)-480)<1e-8);
+  assert.ok(Math.abs(map(y+h,664,oy,sy)-664)<1e-8);
+ }
+ for(const [key,url,w] of [['swshp-swsh028:standard',src,480],
+    ['swshp-swsh029:standard','https://img.cardcorpus.com/different.avif',480],
+    ['swshp-swsh029:standard',src,960]]){
+  const unrelated={src:url,naturalWidth:w,naturalHeight:664,style:{}};
+  scope.fitReviewedDefaultFace(unrelated,key);
+  assert.deepEqual(unrelated.style,{});
+ }
+});
