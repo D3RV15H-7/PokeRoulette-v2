@@ -114,3 +114,25 @@ test('six reviewed prices preserve existing card quotes and match exact stamped 
  assert.equal(fresh.cards['me03-070'].printingQuotes[0].quote.source,'Cardmarket 7-day avg');
  assert.deepEqual(fresh.cards['smp-SM65'].printingQuotes.map(v=>v.quote.productId),[219106]);
 });
+
+test('catalogue Prize Pack review validates mappings and preserves the legacy Rosa ownership key',async()=>{
+ const {applyAuditedPrizePackPrices}=await import('../scripts/thirtieth-variant-prices.mjs');
+ const {prizePackReviewedRows}=await import('../scripts/prize-pack-reviewed-rows.mjs');
+ const spec=prizePackReviewedRows.find(s=>s.id==='me03-084');
+ const base={setId:'me03',name:"Rosa's Encouragement",number:'084',quote:baseQuote,printingQuotes:[
+  {printing:{type:'normal',foil:'',subtype:'',size:'standard',stamp:[]},quote:baseQuote},
+  {printing:spec.printing,quote:null}]};
+ const snapshot={cards:{'me03-084':structuredClone(base)}};
+ const data={updated,products:[{productId:spec.productId,categoryId:3,groupId:22880,name:spec.title,
+   extendedData:[{name:'Number',value:'084/088'}]}],
+   prices:[{productId:spec.productId,subTypeName:'Holofoil',marketPrice:0.42}]};
+ const feed={22880:data};
+ assert.equal(applyAuditedPrizePackPrices(snapshot,null,feed,null,now).auditedPrizePackPrices,1);
+ assert.equal(snapshot.cards['me03-084'].printingQuotes.length,2);
+ assert.deepEqual(snapshot.cards['me03-084'].printingQuotes[0],base.printingQuotes[0]);
+ assert.deepEqual(snapshot.cards['me03-084'].printingQuotes[1].printing,base.printingQuotes[1].printing);
+ assert.equal(snapshot.cards['me03-084'].printingQuotes[1].quote.amount,0.42);
+ data.products[0].extendedData[0].value='084/198';
+ assert.equal(applyAuditedPrizePackPrices({cards:{'me03-084':base}},null,feed,null,now).auditedPrizePackPrices,0);
+ assert.equal(base.printingQuotes[1].quote,null);
+});

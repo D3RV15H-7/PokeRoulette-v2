@@ -6214,7 +6214,27 @@ const EVOLUTIONS_ADDITIONAL_PRINTINGS = Object.freeze([
   ['xy12','Evolutions','35','Pikachu',[{type:'holo',foil:'cracked-ice'}]],
   ['xy12','Evolutions','51','Mewtwo',[{type:'holo',foil:'cracked-ice'}]]
 ]);
+// Series Nine has exactly one stamped finish for each of these three Trainers.
+const PERFECT_ORDER_COSMOS_PRIZE_PRINTINGS = Object.freeze([
+  ['me03','Perfect Order','70','Core Memory',[{type:'normal',stamp:['player-rewards-program']}]],
+  ['me03','Perfect Order','81','Poké Pad',[{type:'holo',foil:'cosmos',stamp:['player-rewards-program']}]],
+  ['me03','Perfect Order','84',"Rosa's Encouragement",[{type:'normal',stamp:['player-rewards-program']}]]
+]);
+function isReviewedPerfectOrderCosmosPrize(card) {
+  return !!findCardPrintingEvidence(card, PERFECT_ORDER_COSMOS_PRIZE_PRINTINGS);
+}
+function isPlayPokemonPrizePrinting(p) {
+  return p?.size === 'standard' && !p.subtype && p.stamp?.length === 1 && p.stamp[0] === 'player-rewards-program';
+}
+function playPokemonPrizeFinishLabel(card, p) {
+  if (!isPlayPokemonPrizePrinting(p)) return '';
+  if (p.type === 'holo' && p.foil === 'cosmos' ||
+      p.type === 'normal' && !p.foil && isReviewedPerfectOrderCosmosPrize(card)) return 'Cosmos Holo';
+  return '';
+}
 function getVerifiedAdditionalCardPrintings(card) {
+  const prize = findCardPrintingEvidence(card, PERFECT_ORDER_COSMOS_PRIZE_PRINTINGS);
+  if (prize) return prize.printings;
   const evolutions = findCardPrintingEvidence(card, EVOLUTIONS_ADDITIONAL_PRINTINGS);
   if (evolutions) return evolutions.printings;
   // Retailer promos: Pokémon's Pitch Black gift-with-purchase announcement,
@@ -7136,6 +7156,11 @@ function getAvailableSetCardVariants(card) {
       const type = p.type === 'normal' ? 'Non Holo' : p.type === 'reverse' ? 'Reverse' : variantDisplayName(p.type);
       option.label += ' · ' + [p.foil && variantDisplayName(p.foil), type].filter(Boolean).join(' ');
     }
+  }
+  for (const option of definitions) {
+    const p = option.printing || decodeNamedVariantKey(option.key);
+    const finish = playPokemonPrizeFinishLabel(card, p);
+    if (finish) option.label = 'Stamp (Play! Pokémon) · ' + finish;
   }
   return sortSetCardVariantDefinitions(card, definitions);
 }
@@ -15338,6 +15363,13 @@ function selectedPrintingQuote(card,key){
   else if(key.startsWith('v141:')){try{
     const expected=JSON.parse(decodeURIComponent(key.slice(5)));
     matches=rows.filter(({printing:p})=>JSON.stringify([p.type,p.foil,p.subtype,p.size,p.stamp])===JSON.stringify(expected));
+    // Match the other saved spelling only for the three verified sole Cosmos
+    // Trainer printings. Neither artwork selection nor ownership is mutated.
+    const p = decodeNamedVariantKey(key);
+    if (!matches.length && isReviewedPerfectOrderCosmosPrize(card) &&
+        playPokemonPrizeFinishLabel(card,p) === 'Cosmos Holo') {
+      matches=rows.filter(row=>playPokemonPrizeFinishLabel(card,row.printing)==='Cosmos Holo');
+    }
     // Existing matching marketplace records may retain their provisional
     // Cosmos label. Only the three exact verified stamped Delta Reign cards
     // may reuse that same record; unrelated Holo and Cosmos remain distinct.
@@ -23647,7 +23679,7 @@ html body #battleOwnedOverlay .battle-roster-scroll-wrap { padding-left:0!import
 </style>
 
 
-<script src="assets/variant-artwork/cardcorpus-artwork.js?v=10"></script>
+<script src="assets/variant-artwork/cardcorpus-artwork.js?v=11"></script>
 <script src="assets/variant-artwork/vintage-unlimited.js?v=1"></script>
 <script src="assets/variant-artwork/zoom-variant-artwork.js?v=9"></script>
 </body>

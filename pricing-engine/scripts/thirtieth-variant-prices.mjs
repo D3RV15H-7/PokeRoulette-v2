@@ -1,3 +1,4 @@
+import {prizePackReviewedRows} from './prize-pack-reviewed-rows.mjs';
 import {trendProblem,usableWeekly} from './weekly-market-policy.mjs';
 // Reviewed alternate printings catalogued outside their main marketplace expansions.
 // IDs and finish buckets are checked against the live source on every refresh.
@@ -89,7 +90,7 @@ function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,
  let priced=0,retained=0;
  for(const spec of specs){
   const {number,name,group,productId,printing,title,bucket}=spec;
-  const id=set+'-'+number, card=snapshot.cards[id];
+  const id=spec.id||set+'-'+number, card=snapshot.cards[id];
   const matchesIdentity=c=>c?.setId===set&&String(c.number).split('/')[0].padStart(3,'0')===number&&clean(c.name)===clean(name)&&
    c.identityStatus!=='conflict'&&c.noPriceReason!=='identity_conflict';
   if(!matchesIdentity(card))continue;
@@ -111,7 +112,7 @@ function applyReviewedVariantPrices(snapshot,previous,feed,now,{set,denominator,
   }
   if(!quote&&data&&fresh(data.updated,now)){
    const products=data.products.filter(p=>p.productId===productId&&p.groupId===group&&p.categoryId===3&&
-    clean(p.name)===clean(title)&&p.extendedData?.filter(v=>v.name==='Number'&&v.value===(denominator ? number+'/'+denominator : number)).length===1);
+    clean(p.name)===clean(title)&&p.extendedData?.filter(v=>v.name==='Number'&&v.value===(spec.printed || (denominator ? number+'/'+denominator : number))).length===1);
    const quotes=data.prices.filter(q=>q.productId===productId&&q.subTypeName===bucket);
    if(products.length===1&&quotes.length===1&&valid(quotes[0].marketPrice))
     quote={amount:quotes[0].marketPrice,currency:'USD',source:'TCGplayer market',updated:data.updated,via,
@@ -139,6 +140,19 @@ export function applyDeltaReignVariantPrices(snapshot,previous,feed,now){
  const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
    set:'me06',denominator:'103',specs:deltaReignPrintings,via:'verified Delta Reign variant via TCGCSV'});
  return {deltaReignVariantPrices:priced,deltaReignVariantPricesRetained:retained};
+}
+
+export function applyAuditedPrizePackPrices(snapshot,previous,feed,direct,now){
+ const totals={auditedPrizePackPrices:0,auditedPrizePackPricesRetained:0};
+ const bySet=Map.groupBy ? Map.groupBy(prizePackReviewedRows,r=>r.set)
+   : new Map([...new Set(prizePackReviewedRows.map(r=>r.set))].map(set=>[set,prizePackReviewedRows.filter(r=>r.set===set)]));
+ for(const [set,specs] of bySet){
+   const {priced,retained}=applyReviewedVariantPrices(snapshot,previous,feed,now,{
+     set,specs,via:'verified Prize Pack variant via TCGCSV',direct});
+   totals.auditedPrizePackPrices+=priced;
+   totals.auditedPrizePackPricesRetained+=retained;
+ }
+ return totals;
 }
 
 export function applyPrizePackAndBattleAcademyPrices(snapshot,previous,feed,direct,now){

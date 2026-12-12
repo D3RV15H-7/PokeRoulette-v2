@@ -198,10 +198,13 @@
       .filter(card => prizeIdentity(card) === identity).map(card => [index.target,card]));
     if (new Set(matches.map(([target])=>target)).size !== matches.length) return null;
     let key = signature(printing);
-    // Core Memory's existing app key omitted the foil of the only reviewed
-    // stamped printing. Keep its ownership key, but require real Cosmos art.
-    if (original.set==='english/perfect-order' && original.number.printed==='070/088' &&
-        name(original.name)==='core memory' && key==='["normal","","",["player-rewards-program"]]' &&
+    // Some legacy Play! keys omit the foil. Correct the artwork only
+    // when every exact source printing for this card has the same Cosmos
+    // finish. Unknown finishes, a real Non Holo, or a sibling key forbid it.
+    const playVariants = [original,...matches.map(([,card])=>card)].flatMap(card=>
+      (card.variants || []).filter(v=>v.stamp==='play_pokemon_stamp'));
+    if (key==='["normal","","",["player-rewards-program"]]' && playVariants.length &&
+        playVariants.every(v=>v.finish==='cosmos_holo') &&
         !matches.some(([target,card])=>sourceVariants(card,target).some(v=>v.key===key))) {
       const exact={...printing,type:'holo',foil:'cosmos'};
       if(siblings.some(p=>signature(p)===signature(exact)))return null;

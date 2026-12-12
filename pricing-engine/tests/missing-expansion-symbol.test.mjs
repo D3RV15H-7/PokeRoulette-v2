@@ -38,7 +38,7 @@ test('disallow literal missing symbol errors, not other errors or legitimate sta
 test('hidden errors cannot reappear through previous ticks; retained keys still decode',()=>{
   const opt={key:'standard',label:'Holo',printing:holo()};
   let supplied=[opt];
-  const {api,memSetCardVariants}=build({getNamedCardVariantDefinitions:()=>supplied});
+  const {api,memSetCardVariants}=build({getNamedCardVariantDefinitions:()=>supplied,playPokemonPrizeFinishLabel:()=>''});
   const card={id:'base2-12',name:'Vaporeon',baseFinish:'holo'};
   const missing=holo('missing-expansion-symbol'),first=holo('',['1st-edition']);
   const old=api.namedVariantKey(missing), firstKey=api.namedVariantKey(first);
