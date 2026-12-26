@@ -27,3 +27,8 @@ test('set details reuses the fixed variant area; set name still navigates only t
  assert.match(extract('toggleZoomIllustratorGuide'),/source\.textContent='';source\.hidden=true/);
  assert.match(extract('getSetVariantOptionsMarkup'),/zoomDisplayedPrintingPrice\(card,key,count\)/);
 });
+
+test('set details title uses equal side columns and is centered independently of the logo and symbol',()=>{
+ assert.match(source,/\.zoom-set-details-head\{[^}]*grid-template-columns:54px minmax\(0,1fr\) 54px/);
+ assert.match(source,/\.zoom-set-details-title\{[^}]*text-align:center/);
+});
