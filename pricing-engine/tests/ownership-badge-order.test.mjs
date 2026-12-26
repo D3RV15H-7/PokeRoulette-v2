@@ -182,7 +182,7 @@ test('Holo base has a foil ring and filled tick, while Standard, reverses and al
 test('the enlarged price rows and Sets picker share the exact same foil tick and preserve ordinary colours', async () => {
   const {ctx,button} = await setup();
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
-  for (const name of ['getSetVariantOptionsMarkup','getSetVariantLabelMarkup','escapeSetVariantHtml']) {
+  for (const name of ['zoomDisplayedPrintingPrice','getSetVariantOptionsMarkup','getSetVariantLabelMarkup','escapeSetVariantHtml']) {
     const start=html.indexOf('function '+name+'(');
     vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),ctx);
   }

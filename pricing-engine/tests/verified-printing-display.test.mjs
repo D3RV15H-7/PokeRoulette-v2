@@ -16,7 +16,7 @@ const names=['getReviewedWizardsMovieNumber','isReviewedIvyPikachu','getReviewed
  'isExcludedCardPrinting','normaliseNamedPrinting','normaliseVariantToken','isExcludedJumboVariantOption','isMissingExpansionSymbolPrinting','isMissingSymbolSetVariant',
  'getVerifiedTrickOrTradeCosmosPrinting','getVerifiedHolidayCalendarPrinting','getNamedCardVariantDefinitions','getAvailableSetCardVariants',
  'getSetVariantCategory','getCardFingerprint','getSetCardVariantKey','exactBasePrintingQuote',
- 'isSetCardVariantOwned','getSetVariantDisplayLabel','isHoloBaseCollectionOption','collectionTickMarkup','getSetVariantOptionsMarkup','escapeSetVariantHtml','getSetVariantLabelMarkup'];
+ 'isSetCardVariantOwned','getSetVariantDisplayLabel','isHoloBaseCollectionOption','collectionTickMarkup','zoomDisplayedPrintingPrice','getSetVariantOptionsMarkup','escapeSetVariantHtml','getSetVariantLabelMarkup'];
 const sandbox={SUPPLEMENTAL_PROMO_BY_CARD:new Map(sets.flatMap(set => set.cards.map(c=>[c.id,{...c,setId:set.id}]))),
  decodeNamedVariantKey:()=>null, memSetCardVariants:new Set(), printingPriceLabel:()=> '£0.30'};
 const holidayFoils=/^const HOLIDAY_CALENDAR_FOILS = .*$/m.exec(html)[0];
@@ -94,7 +94,7 @@ test('blue stamped labels lead with the documented finish without renaming keys'
   const base = {key:'standard', label:'Holo'};
   const alt = {key:'national', label:'Stamp (National Championships) · Non Holo'};
   const formatter = runInNewContext(promoEligibility+'\n'+
-    ['getSetVariantDisplayLabel','getSetVariantCategory','isHoloBaseCollectionOption','collectionTickMarkup','getSetVariantOptionsMarkup',
+    ['getSetVariantDisplayLabel','getSetVariantCategory','isHoloBaseCollectionOption','collectionTickMarkup','zoomDisplayedPrintingPrice','getSetVariantOptionsMarkup',
       'getSetVariantLabelMarkup','escapeSetVariantHtml'].map(extract).join('\n') +
     '\n;({getSetVariantDisplayLabel,getSetVariantOptionsMarkup})',
     {decodeNamedVariantKey:()=>null, isRegularExpansionReverse:()=>false,

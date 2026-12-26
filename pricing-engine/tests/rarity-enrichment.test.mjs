@@ -635,7 +635,7 @@ test('all rarity keys have unique case-insensitive labels',async()=>{
 
 test('the viewer puts set mark, number and rarity on the metadata row; the set tooltip navigates',()=>{
  const row=source.slice(source.indexOf('<div class="tcg-zoom-set-link-row">'),source.indexOf('<div class="flat-card-container tcg-carousel-card"'));
- assert.match(row,/<span class="tcg-zoom-set-symbol" id="zoomSetSymbol"[^>]*>/);
+ assert.match(row,/<button type="button" class="tcg-zoom-set-symbol" id="zoomSetSymbol"[^>]*onclick="toggleZoomSetDetails\(event\)"[^>]*>/);
  assert.ok(row.indexOf('id="zoomSetSymbol"')<row.indexOf('id="tcgZoomMeta"'));
  assert.ok(row.indexOf('id="tcgZoomMeta"')<row.indexOf('id="zoomRarityAction"'));
  assert.doesNotMatch(row,/openZoomCardSet/);

@@ -509,7 +509,7 @@ test('printing rows show independent prices including verified Additionals',asyn
  c.isSetCardVariantOwned=()=>true;c.getSetVariantCategory=(_card,key,_label,options)=>options?.length===1?'base':({standard:'base',reverseHolo:'reverse'}[key] || 'alternative');c.escapeSetVariantHtml=s=>String(s);c.getSetVariantLabelMarkup=(s,p='')=>s+p;
  c.URL=URL;
  vm.runInContext(html.slice(html.indexOf('const BW_RELEASED_PROMO_TOTAL'),html.indexOf('function getSetCardVariantKey(')),c);
- for(const name of ['normaliseVariantToken','isExcludedCardPrinting','normaliseNamedPrinting','decodeNamedVariantKey','variantDisplayName','getCardDisplayNumber','getCardEbaySearchUrl','getEbayPrintingTerms','getZoomVariantEbayMarkup','getZoomEbayLinksByVariant','getSetVariantDisplayLabel','isHoloBaseCollectionOption','collectionTickMarkup','getSetVariantOptionsMarkup']){
+ for(const name of ['normaliseVariantToken','isExcludedCardPrinting','normaliseNamedPrinting','decodeNamedVariantKey','variantDisplayName','getCardDisplayNumber','getCardEbaySearchUrl','getEbayPrintingTerms','getZoomVariantEbayMarkup','getZoomEbayLinksByVariant','getSetVariantDisplayLabel','isHoloBaseCollectionOption','collectionTickMarkup','zoomDisplayedPrintingPrice','getSetVariantOptionsMarkup']){
   const start=html.indexOf('function '+name+'(');assert.ok(start>=0,name);
   vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  }
