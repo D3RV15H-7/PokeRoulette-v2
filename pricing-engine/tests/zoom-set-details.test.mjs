@@ -22,8 +22,8 @@ test('set details reuses the fixed variant area; set name still navigates only t
  assert.match(source,/id="tcgZoomSetDetails" class="tcg-rarity-guide"[^>]*hidden/);
  assert.match(source,/#tcgZoomVariants\[data-set-details-open\]\{visibility:hidden;\}/);
  assert.match(extract('toggleZoomSetDetails'),/closeZoomRarityGuide\(\);closeZoomIllustratorGuide\(\);closeZoomSetTooltip\(\)/);
- assert.match(extract('toggleZoomSetDetails'),/zoomSetDetailsState!==state\|\|currentCardsList\[currentZoomIndex\]!==card/);
- assert.match(extract('toggleZoomSetDetails'),/clone=\{\.\.\.entry\}/);
+ assert.match(extract('toggleZoomSetDetails'),/zoomSetDetailsState===state&&currentCardsList\[currentZoomIndex\]===card/);
+ assert.match(extract('loadSetDetailsSummary'),/clone=\{\.\.\.entry\}/);
  assert.match(extract('toggleZoomIllustratorGuide'),/source\.textContent='';source\.hidden=true/);
  assert.match(extract('getSetVariantOptionsMarkup'),/zoomDisplayedPrintingPrice\(card,key,count\)/);
 });
@@ -39,7 +39,7 @@ test('set details Cards shows every collectible version including unpriced ones'
  const summary={cards:120,base:{total:120,priced:120,pence:45527},reverse:{total:74,priced:74,pence:12345},alternative:{total:11,priced:10,pence:18452},all:{total:205,priced:204,pence:76324}};
  const c={zoomSetDetailsState:state,state,summary,document:{getElementById:id=>elements[id]},zoomSetDetailsMoney:pence=>'£'+(pence/100).toFixed(2)};
  vm.createContext(c);
- vm.runInContext(extract('paintZoomSetDetails'),c);
+ for(const fn of ['paintSetDetailsContent','paintZoomSetDetails'])vm.runInContext(extract(fn),c);
  c.paintZoomSetDetails(state,null);
  assert.match(elements.zoomSetDetailsCounts.innerHTML,/<small>Cards<\/small><strong>–<\/strong>/);
  c.paintZoomSetDetails(state,summary);
@@ -50,4 +50,39 @@ test('set details Cards shows every collectible version including unpriced ones'
  c.paintZoomSetDetails(state,summary,true);
  assert.match(elements.zoomSetDetailsCounts.innerHTML,/<small>Cards<\/small><strong>205<\/strong>/);
  assert.match(elements.zoomSetDetailsStatus.textContent,/Partial checklist/);
+});
+
+test('Sets list uses the same set-details renderer and loader, with independent symbol and navigation buttons',()=>{
+ assert.match(extract('renderTcgSets'),/document.createElement\('div'\)/);
+ assert.match(extract('renderTcgSets'),/class="tcg-set-open-button"/);
+ assert.match(extract('renderTcgSets'),/getSetSymbolMarkup\(set,true\)/);
+ assert.match(extract('toggleSetOverviewDetails'),/event.stopPropagation\(\)/);
+ assert.match(extract('toggleSetOverviewDetails'),/setOverviewDetailsState\?\.item===item/);
+ assert.match(extract('toggleSetOverviewDetails'),/symbol.setAttribute\('aria-expanded','true'\)/);
+ assert.match(extract('toggleSetOverviewDetails'),/loadSetDetailsSummary\(set,current\)/);
+ assert.match(extract('toggleSetOverviewDetails'),/paintSetDetailsContent\(counts,values,status,result.summary,result.partial\)/);
+ assert.match(extract('closeSetOverviewDetails'),/symbol.setAttribute\('aria-expanded','false'\)/);
+ assert.match(extract('loadSetDetailsSummary'),/if\(!isCurrent\(\)\)return null/);
+ assert.match(extract('openTcgSet'),/closeSetOverviewDetails\(\)/);
+});
+
+test('shared summary fetch prices copies and preserves the checklist and cancellation',async()=>{
+ const src=[{id:'example-1',priceGBP:'1'},{id:'example-2',priceGBP:'2'}];
+ const cache=new Map();
+ const c={zoomSetDetailsSummaries:cache,sharedPriceDocument:{generatedAt:'today'},EUR_TO_GBP:.84,USD_TO_GBP:.75,
+  setOverviewDetailCards:new Map(),fetchCardsForSet:async()=>src,loadSharedPrices:async()=>({valid:true}),
+  validSharedPriceDocument:data=>data.valid,applySharedCardPrice:card=>{card.priceGBP='3';},
+  summarizeZoomSetDetails:cards=>({cards:cards.length,sum:cards.reduce((n,card)=>n+Number(card.priceGBP),0)}),
+  getDisplayedSetCardTotal:set=>set.total,isTcgCardListIncomplete:()=>false,
+  setBoundedCache:(map,key,val)=>map.set(key,val),setTimeout};
+ vm.createContext(c);
+ vm.runInContext('async '+extract('loadSetDetailsSummary'),c);
+ const cancelled=await c.loadSetDetailsSummary({id:'example',total:2},()=>false);
+ assert.equal(cancelled,null);assert.equal(cache.size,0);
+ const result=await c.loadSetDetailsSummary({id:'example',total:2},()=>true);
+ assert.equal(result.summary.sum,6);assert.equal(result.partial,false);
+ assert.equal(src[0].priceGBP,'1');assert.equal(src[1].priceGBP,'2');
+ assert.equal(await c.loadSetDetailsSummary({id:'example',total:2},()=>true),result);
+ const partial=await c.loadSetDetailsSummary({id:'partial',total:3},()=>true);
+ assert.equal(partial.partial,true);assert.equal(cache.has('partial'),false);
 });

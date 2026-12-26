@@ -15773,6 +15773,7 @@ function updateSetsRefreshButton() {
 let setCatalogueReturnView = null;
 
 async function openTcgSet(set, preserveFilters = false) {
+  closeSetOverviewDetails();
   closeSetCardBulkConfirmation();
   disposeSetThumbnails();
   if (!activeTcgSet) {
@@ -17438,12 +17439,13 @@ function unifiedLetterSetCode(set) {
   return '';
 }
 
-function getSetSymbolMarkup(set) {
+function getSetSymbolMarkup(set,interactive=false) {
   const name = escapeSetVariantHtml(String(set?.name || 'Set'));
-  return `<span class="tcg-set-symbol-slot" aria-label="${name} set symbol" title="${name} set symbol" hidden>
+  const tag=interactive?'button':'span';
+  return `<${tag} class="tcg-set-symbol-slot${interactive?' tcg-set-overview-symbol':''}" ${interactive?'type="button" aria-expanded="false"':''} aria-label="${name} ${interactive?'set details':'set symbol'}" title="${name} ${interactive?'set details':'set symbol'}" hidden>
     <img class="tcg-set-symbol-image" alt="" hidden>
     <span class="tcg-unified-code" hidden></span>
-  </span>`;
+  </${tag}>`;
 }
 
 const REFERENCE_STYLE_LETTER_SYMBOLS_V365 = {"151":"assets/embedded_images/ef2a8cc6b20f547a.png","30C":"assets/embedded_images/be06c1b67debd1ae.png","ASC":"assets/embedded_images/47c1620519eb04bd.png","BLK":"assets/embedded_images/c6beafda0081668d.png","CRI":"assets/embedded_images/3ca848b6f4041197.png","DLR":"assets/embedded_images/88e11b7aba3c3a2b.png","DRI":"assets/embedded_images/e0192e3f5831ab63.png","JTG":"assets/embedded_images/f81ad872a1b207ff.png","MEE":"assets/embedded_images/c4df7a89b5a4a6cc.png","MEG":"assets/embedded_images/668d9628c06c72db.png","MEP":"assets/embedded_images/4e2ce78e78feecbb.png","MEW":"assets/embedded_images/23fc2269223428ae.png","OBF":"assets/embedded_images/fcbba56f92a7f8ae.png","PAF":"assets/embedded_images/864270fe8cbea1f3.png","PAL":"assets/embedded_images/55be5badb85627d3.png","PAR":"assets/embedded_images/4d86a7d8f836ee66.png","PBL":"assets/embedded_images/8e17d4649907ccf4.png","PFL":"assets/embedded_images/1d21d72aec0c669f.png","POR":"assets/embedded_images/88b8fb1ed517f9b8.png","PRE":"assets/embedded_images/b2fb7e478b826426.png","SCR":"assets/embedded_images/d6088be393b69bcc.png","SFA":"assets/embedded_images/e3d2823606cd4682.png","SSP":"assets/embedded_images/e235b507b37b1b7e.png","SVE":"assets/embedded_images/d2b05d73f93d5379.png","SVI":"assets/embedded_images/ff389c494d240869.png","SVP":"assets/embedded_images/765aba5c2af58fb1.png","TEF":"assets/embedded_images/f96c35715decef12.png","TWM":"assets/embedded_images/5dc9351f65cf588f.png","WHT":"assets/embedded_images/4e5cc53631035cf6.png"};
@@ -17475,6 +17477,7 @@ function cleanTrickOrTradeSymbol(image) {
 }
 function attachSetSymbol(slot, set) {
   if (!slot) return;
+  slot.classList.remove('set-symbol-info-fallback');
   const image = slot.querySelector('.tcg-set-symbol-image');
   if (!image) return;
   slot.classList.toggle('tcg-burger-king-symbol', isBurgerKingCollection(set));
@@ -17503,7 +17506,8 @@ function attachSetSymbol(slot, set) {
   if (!source) {
     image.removeAttribute('src');
     image.hidden = true;
-    slot.hidden = true;
+    slot.hidden = !slot.classList.contains('tcg-set-overview-symbol');
+    slot.classList.toggle('set-symbol-info-fallback',!slot.hidden);
     slot.classList.remove('has-local-symbol');
     return;
   }
@@ -17515,7 +17519,8 @@ function attachSetSymbol(slot, set) {
   image.onerror = () => {
     // Only missing local assets are hidden; never load old logos/card art.
     image.hidden = true;
-    slot.hidden = true;
+    slot.hidden = !slot.classList.contains('tcg-set-overview-symbol');
+    slot.classList.toggle('set-symbol-info-fallback',!slot.hidden);
     slot.classList.remove('has-local-symbol');
   };
   image.onload = () => {
@@ -17842,6 +17847,7 @@ function calculateOverviewSetProgress(set,index,cachedCards=undefined) {
 }
 
 async function renderTcgSets(forceRefresh = false, fromDock = false) {
+  closeSetOverviewDetails();
   closeSetCardBulkConfirmation();
   disposeSetThumbnails();
   const cachedReturn = !forceRefresh && activeTcgSet ? setCatalogueReturnView : null;
@@ -17903,8 +17909,7 @@ async function renderTcgSets(forceRefresh = false, fromDock = false) {
     if (!stillOpen()) return;
     batchStarted = performance.now();
   }
-  const item = document.createElement('button');
-  item.type = 'button';
+  const item = document.createElement('div');
   item.className = 'tcg-set-item';
   if (['mcd22','2022swsh','mcd23','2023sv'].includes(String(set.id).toLowerCase())) item.dataset.mcdLogoYear = /23/.test(String(set.id)) ? '2023' : '2022';
   item.dataset.searchText = `${set.name} ${set.id} ${group.name} Series`.toLowerCase();
@@ -17918,7 +17923,8 @@ async function renderTcgSets(forceRefresh = false, fromDock = false) {
   if (progress.stamp) item.classList.add('set-complete');
    
   item.innerHTML = `
-    ${getSetSymbolMarkup(set)}
+    <button class="tcg-set-open-button" type="button" aria-label="Open ${escapeSetVariantHtml(set.name)}"></button>
+    ${getSetSymbolMarkup(set,true)}
     <img class="tcg-set-logo" alt="">
     <span class="tcg-set-logo-fallback" hidden aria-hidden="true">${escapeSetVariantHtml(set.name)}</span>
     <div class="tcg-set-info">
@@ -17930,6 +17936,7 @@ async function renderTcgSets(forceRefresh = false, fromDock = false) {
         ${totalCount ? `${totalCount} cards` : 'Card checklist pending'}
       </div>
 
+      <div class="tcg-set-overview-detail-meta" hidden>${escapeSetVariantHtml([set.series&&set.series!==set.name?set.series:'',formatTcgSetDisplayDate(set.releaseDate,set.id)].filter(Boolean).join(' · '))}</div>
       <div class="tcg-set-progress">
 
         <div class="tcg-set-progress-info">
@@ -17951,7 +17958,9 @@ async function renderTcgSets(forceRefresh = false, fromDock = false) {
   if (fullWidthProgress) item.appendChild(fullWidthProgress);
   attachSetLogo(item.querySelector('.tcg-set-logo'), set.id === YELLOW_A_SET_ID ? YELLOW_A_VIRTUAL_SET : set,
     !list.hidden && eagerLogoCount++ < 4);
-  attachSetSymbol(item.querySelector('.tcg-set-symbol-slot'), set);
+  const symbol=item.querySelector('.tcg-set-overview-symbol');
+  attachSetSymbol(symbol,set);
+  symbol.addEventListener('click',event=>toggleSetOverviewDetails(event,item,set));
   const compact = document.createElement('div');
   compact.className = 'tcg-compact-set';
   compact.innerHTML = `<span class="tcg-compact-square">${getSetSymbolMarkup(set)}<span class="tcg-compact-fallback"></span><svg viewBox="0 0 48 48" aria-hidden="true"><path class="tcg-compact-track" d="M24 2 H36 Q46 2 46 12 V36 Q46 46 36 46 H12 Q2 46 2 36 V12 Q2 2 12 2 H24"/><path class="tcg-compact-ring" pathLength="100" d="M24 2 H36 Q46 2 46 12 V36 Q46 46 36 46 H12 Q2 46 2 36 V12 Q2 2 12 2 H24"/></svg></span><span class="tcg-compact-completion" aria-hidden="true"></span><span class="tcg-compact-percent"></span>`;
@@ -23384,6 +23393,9 @@ function closeZoomSetDetails(){
 function paintZoomSetDetails(state,summary,partial=false){
   if(zoomSetDetailsState!==state)return;
   const counts=document.getElementById('zoomSetDetailsCounts'),values=document.getElementById('zoomSetDetailsValues'),status=document.getElementById('zoomSetDetailsStatus');
+  paintSetDetailsContent(counts,values,status,summary,partial);
+}
+function paintSetDetailsContent(counts,values,status,summary,partial=false){
   const count=(label,value)=>'<span><small>'+label+'</small><strong>'+value+'</strong></span>';
   counts.innerHTML=count('Cards',summary?summary.all.total:'–')+
     count('Base',summary?summary.base.total:'–')+count('Reverse',summary?summary.reverse.total:'–')+count('Alternate',summary?summary.alternative.total:'–');
@@ -23408,40 +23420,80 @@ async function toggleZoomSetDetails(event){
   document.getElementById('zoomSetDetailsRelease').textContent=[series,formatTcgSetDisplayDate(set.releaseDate,set.id)].filter(Boolean).join(' · ')||'Release date unavailable';
   attachSetLogo(document.getElementById('zoomSetDetailsLogo'),set,true);
   attachSetSymbol(document.getElementById('zoomSetDetailsSymbol'),set);
-  const key=String(set.id);
-  const cached=zoomSetDetailsSummaries.get(key);
-  const priceStamp=()=>[sharedPriceDocument?.generatedAt||'',EUR_TO_GBP,USD_TO_GBP].join('|');
-  if(cached&&cached.stamp===priceStamp()&&Date.now()-cached.time<120000){
-    paintZoomSetDetails(state,cached.summary,cached.partial);return;
-  }
   paintZoomSetDetails(state,null);
+  const current=()=>zoomSetDetailsState===state&&currentCardsList[currentZoomIndex]===card;
   try{
-    const [cards,data]=await Promise.all([setOverviewDetailCards.get(String(set.id))?.length?
-      Promise.resolve(setOverviewDetailCards.get(String(set.id))):fetchCardsForSet(set.id),loadSharedPrices()]);
-    if(zoomSetDetailsState!==state||currentCardsList[currentZoomIndex]!==card)return;
-    if(!cards?.length)throw Error('Set checklist unavailable');
-    // Price a copy, never replace the currently viewed card list or tick ownership.
-    const priced=[],hasPrices=validSharedPriceDocument(data);
-    for(let i=0;i<cards.length;i++){
-      const entry=cards[i],clone={...entry};
-      if(hasPrices)applySharedCardPrice(clone);
-      priced.push(clone);
-      // Leave time for swipe, back and other viewer controls during large sets.
-      if(i%20===19){
-        await new Promise(resolve=>setTimeout(resolve,0));
-        if(zoomSetDetailsState!==state||currentCardsList[currentZoomIndex]!==card)return;
-      }
-    }
-    const summary=summarizeZoomSetDetails(priced);
-    const expected=getDisplayedSetCardTotal(set);
-    const partial=isTcgCardListIncomplete(cards)||(expected>0&&summary.cards<expected);
-    if(hasPrices&&!partial)setBoundedCache(zoomSetDetailsSummaries,key,{stamp:priceStamp(),time:Date.now(),summary,partial},12);
-    paintZoomSetDetails(state,summary,partial);
+    const result=await loadSetDetailsSummary(set,current);
+    if(current()&&result)paintZoomSetDetails(state,result.summary,result.partial);
   }catch(_){
-    if(zoomSetDetailsState!==state)return;
+    if(!current())return;
     document.getElementById('zoomSetDetailsStatus').textContent='Set details unavailable. Tap the set symbol again to retry.';
   }
 }
+async function loadSetDetailsSummary(set,isCurrent){
+  const key=String(set.id);
+  const cached=zoomSetDetailsSummaries.get(key);
+  const priceStamp=()=>[sharedPriceDocument?.generatedAt||'',EUR_TO_GBP,USD_TO_GBP].join('|');
+  if(cached&&cached.stamp===priceStamp()&&Date.now()-cached.time<120000)return cached;
+  const [cards,data]=await Promise.all([setOverviewDetailCards.get(key)?.length?
+    Promise.resolve(setOverviewDetailCards.get(key)):fetchCardsForSet(set.id),loadSharedPrices()]);
+  if(!isCurrent())return null;
+  if(!cards?.length)throw Error('Set checklist unavailable');
+  // Price a copy, never write ownership or replace a displayed list.
+  const priced=[],hasPrices=validSharedPriceDocument(data);
+  for(let i=0;i<cards.length;i++){
+    const entry=cards[i],clone={...entry};
+    if(hasPrices)applySharedCardPrice(clone);
+    priced.push(clone);
+    if(i%20===19){
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(!isCurrent())return null;
+    }
+  }
+  const summary=summarizeZoomSetDetails(priced);
+  const expected=getDisplayedSetCardTotal(set);
+  const partial=isTcgCardListIncomplete(cards)||(expected>0&&summary.cards<expected);
+  const result={stamp:priceStamp(),time:Date.now(),summary,partial};
+  if(hasPrices&&!partial)setBoundedCache(zoomSetDetailsSummaries,key,result,12);
+  return result;
+}
+let setOverviewDetailsState=null;
+function closeSetOverviewDetails(){
+  const state=setOverviewDetailsState;
+  if(!state)return;
+  setOverviewDetailsState=null;
+  const {item,symbol,panel}=state;
+  item.removeAttribute('data-details-open');
+  item.querySelector('.tcg-set-overview-detail-meta').hidden=true;
+  symbol.setAttribute('aria-expanded','false');
+  panel.remove();
+  fitSetOverviewTitles(item.parentElement);
+}
+async function toggleSetOverviewDetails(event,item,set){
+  event.stopPropagation();
+  if(setOverviewDetailsState?.item===item){closeSetOverviewDetails();return;}
+  closeSetOverviewDetails();
+  const symbol=item.querySelector('.tcg-set-overview-symbol');
+  const panel=document.createElement('div');
+  panel.className='tcg-set-overview-details';
+  panel.innerHTML='<div class="zoom-set-details-counts"></div><div class="zoom-set-details-values"></div><small class="tcg-set-overview-status" role="status"></small>';
+  item.appendChild(panel);
+  item.setAttribute('data-details-open','');
+  item.querySelector('.tcg-set-overview-detail-meta').hidden=false;
+  symbol.setAttribute('aria-expanded','true');
+  const state=setOverviewDetailsState={item,symbol,panel};
+  const current=()=>setOverviewDetailsState===state&&item.isConnected&&!activeTcgSet;
+  const counts=panel.querySelector('.zoom-set-details-counts'),values=panel.querySelector('.zoom-set-details-values'),status=panel.querySelector('.tcg-set-overview-status');
+  paintSetDetailsContent(counts,values,status,null);
+  fitSetOverviewTitles(item.parentElement);
+  try{
+    const result=await loadSetDetailsSummary(set,current);
+    if(current()&&result)paintSetDetailsContent(counts,values,status,result.summary,result.partial);
+  }catch(_){
+    if(current())status.textContent='Set details unavailable. Tap the set symbol again to retry.';
+  }
+}
+
 function renderZoomSetShortcut(button, card) {
   if (!button) return;
   const slot = document.getElementById('zoomSetSymbol')?.querySelector('.tcg-set-symbol-slot');
@@ -28437,6 +28489,26 @@ rarityLogoAssetKey = function(rarity){
 #setsGrid .tcg-compact-white-badge .tcg-compact-year{color:#172033;font-size:9px;line-height:1.05;flex:none}
 #setsModal:not(.viewing-set) #setsGrid .tcg-compact-white-badge .tcg-set-symbol-slot{width:100%!important;height:0!important;flex:1 1 0;min-height:0!important;padding:0!important;background:transparent!important;border-radius:0!important}
 #setsGrid .tcg-compact-white-badge .tcg-compact-fallback,#setsGrid .tcg-compact-white-badge .tcg-compact-logo-fallback{color:#172033}
+
+/* The list tile has two independent, keyboard-accessible actions. */
+#setsGrid .tcg-set-open-button{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;box-shadow:none;cursor:pointer;}
+#setsGrid .tcg-set-open-button:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+#setsGrid.catalogue-compact .tcg-set-item>.tcg-set-open-button{display:block!important;}
+#setsModal:not(.viewing-set) #setsGrid .tcg-set-overview-symbol{z-index:2;pointer-events:auto;cursor:pointer;touch-action:manipulation;box-shadow:none;border:0;border-radius:6px;padding:0;background:transparent;}
+#setsGrid .tcg-set-overview-symbol[aria-expanded="true"]{outline:2px solid #bb9b59;outline-offset:3px;}
+#setsGrid .tcg-set-overview-symbol[aria-expanded="true"]:not(.has-local-symbol){background:#352e26!important;}
+#setsGrid .tcg-set-overview-symbol.set-symbol-info-fallback::after{content:"i";font-size:.85rem;font-weight:800;display:grid;place-items:center;width:23px;height:23px;border:1px solid #64748b;border-radius:50%;color:var(--sub);}
+#setsGrid .tcg-set-overview-symbol:focus-visible{outline:2px solid #ffcb65;outline-offset:3px;}
+#setsGrid .tcg-set-overview-detail-meta{margin-top:2px;color:var(--sub);font-size:.65rem;line-height:1.15;text-align:center;}
+#setsModal:not(.viewing-set) #setsGrid:not(.catalogue-compact) .tcg-set-item[data-details-open]{grid-template-columns:48px minmax(0,1fr) 48px!important;column-gap:6px!important;row-gap:6px!important;padding:10px 12px!important;}
+#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo,#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo-fallback{width:48px;height:35px;}
+#setsGrid .tcg-set-item[data-details-open] .tcg-set-info{text-align:center;}
+#setsGrid .tcg-set-item[data-details-open] .tcg-set-meta,#setsGrid .tcg-set-item[data-details-open]>.tcg-set-progress{display:none!important;}
+#setsGrid .tcg-set-overview-details{grid-column:1/-1;grid-row:2;display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;text-align:center;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts>span,#setsGrid .tcg-set-overview-details .zoom-set-details-values>span{padding:5px 2px;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts small,#setsGrid .tcg-set-overview-details .zoom-set-details-values small,#setsGrid .tcg-set-overview-status{font-size:.65rem;color:var(--sub);line-height:1.15;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts strong{font-size:.88rem;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-values strong{font-size:.94rem;}
 </style>
 <script>
 function updateCatalogueGridProgress(item,total,collected,progress){
@@ -28448,14 +28520,14 @@ function updateCatalogueGridProgress(item,total,collected,progress){
  if (completion && completion.dataset.completionLevel!==String(progress.completionLevel||0)) { completion.innerHTML=stamp; completion.dataset.completionLevel=String(progress.completionLevel||0); }
  item.querySelector('.tcg-compact-percent').textContent=total?percentage+'%':'—';
  const name=item._progressSet?.name||'Set';
- item.setAttribute('aria-label',name+', '+(total?collected+' of '+total+' collected, '+percentage+' percent'+(stamp?', '+progress.completionLabel:''):'checklist pending'));
+ item.querySelector('.tcg-set-open-button')?.setAttribute('aria-label','Open '+name+', '+(total?collected+' of '+total+' collected, '+percentage+' percent'+(stamp?', '+progress.completionLabel:''):'checklist pending'));
  item.title=name;
 }
 (function(){
  const toggle=document.getElementById('tcgCatalogueViewToggle'), grid=document.getElementById('setsGrid');
  if(!toggle||!grid)return;
  let mode='list';try{if(localStorage.getItem('pokeroulette.catalogueView')==='grid')mode='grid';}catch(e){}
- function apply(next,save){mode=next;grid.classList.toggle('catalogue-compact',mode==='grid');
+ function apply(next,save){mode=next;if(mode==='grid')closeSetOverviewDetails();grid.classList.toggle('catalogue-compact',mode==='grid');
  toggle.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  if(save){try{localStorage.setItem('pokeroulette.catalogueView',mode);}catch(e){}grid.scrollTop=0;}
  requestAnimationFrame(()=>{fitSetOverviewTitles(grid);grid.dispatchEvent(new Event('scroll'));});}
