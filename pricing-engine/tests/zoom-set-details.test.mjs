@@ -86,3 +86,9 @@ test('shared summary fetch prices copies and preserves the checklist and cancell
  const partial=await c.loadSetDetailsSummary({id:'partial',total:3},()=>true);
  assert.equal(partial.partial,true);assert.equal(cache.has('partial'),false);
 });
+
+test('Sets list has a fixed tile footprint and shared pinned symbol for both states',()=>{
+ assert.match(source,/#setsModal:not\(\.viewing-set\) #setsGrid:not\(\.catalogue-compact\) \.tcg-set-item\{\s*box-sizing:border-box;height:128px!important;min-height:128px!important/);
+ assert.match(source,/#setsGrid:not\(\.catalogue-compact\) \.tcg-set-item>\.tcg-set-overview-symbol\{\s*position:absolute!important;grid-column:auto!important;grid-row:auto!important;top:7px!important;right:14px!important/);
+ assert.match(source,/\.tcg-set-overview-details\{[^}]*grid-template-rows:24px 33px minmax\(0,1fr\)/);
+});

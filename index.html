@@ -23490,7 +23490,7 @@ async function toggleSetOverviewDetails(event,item,set){
     const result=await loadSetDetailsSummary(set,current);
     if(current()&&result)paintSetDetailsContent(counts,values,status,result.summary,result.partial);
   }catch(_){
-    if(current())status.textContent='Set details unavailable. Tap the set symbol again to retry.';
+    if(current())status.textContent='Details unavailable · Tap symbol to retry';
   }
 }
 
@@ -28495,20 +28495,40 @@ rarityLogoAssetKey = function(rarity){
 #setsGrid .tcg-set-open-button:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
 #setsGrid.catalogue-compact .tcg-set-item>.tcg-set-open-button{display:block!important;}
 #setsModal:not(.viewing-set) #setsGrid .tcg-set-overview-symbol{z-index:2;pointer-events:auto;cursor:pointer;touch-action:manipulation;box-shadow:none;border:0;border-radius:6px;padding:0;background:transparent;}
-#setsGrid .tcg-set-overview-symbol[aria-expanded="true"]{outline:2px solid #bb9b59;outline-offset:3px;}
+#setsGrid .tcg-set-overview-symbol[aria-expanded="true"]{outline:2px solid #bb9b59;outline-offset:2px;}
 #setsGrid .tcg-set-overview-symbol[aria-expanded="true"]:not(.has-local-symbol){background:#352e26!important;}
 #setsGrid .tcg-set-overview-symbol.set-symbol-info-fallback::after{content:"i";font-size:.85rem;font-weight:800;display:grid;place-items:center;width:23px;height:23px;border:1px solid #64748b;border-radius:50%;color:var(--sub);}
 #setsGrid .tcg-set-overview-symbol:focus-visible{outline:2px solid #ffcb65;outline-offset:3px;}
-#setsGrid .tcg-set-overview-detail-meta{margin-top:2px;color:var(--sub);font-size:.65rem;line-height:1.15;text-align:center;}
-#setsModal:not(.viewing-set) #setsGrid:not(.catalogue-compact) .tcg-set-item[data-details-open]{grid-template-columns:48px minmax(0,1fr) 48px!important;column-gap:6px!important;row-gap:6px!important;padding:10px 12px!important;}
-#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo,#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo-fallback{width:48px;height:35px;}
+/* Keep the tile footprint fixed and pin the same symbol in both modes.
+   Compact detail rows occupy the space normally used by the larger header and progress. */
+#setsModal:not(.viewing-set) #setsGrid:not(.catalogue-compact) .tcg-set-item{
+  box-sizing:border-box;height:128px!important;min-height:128px!important;
+  grid-template-rows:minmax(0,1fr) auto!important;row-gap:4px!important;padding:8px 14px!important;
+}
+#setsModal:not(.viewing-set) #setsGrid:not(.catalogue-compact) .tcg-set-item>.tcg-set-overview-symbol{
+  position:absolute!important;grid-column:auto!important;grid-row:auto!important;top:7px!important;right:14px!important;margin:0!important;align-self:auto!important;justify-self:auto!important;
+}
+#setsModal:not(.viewing-set) #setsGrid:not(.catalogue-compact) .tcg-set-item>.tcg-set-overview-symbol.has-local-symbol{
+  width:34px!important;height:34px!important;padding:4px!important;
+}
+#setsGrid .tcg-set-overview-detail-meta{margin-top:1px;color:var(--sub);font-size:10px;line-height:11px;text-align:center;overflow-wrap:anywhere;}
+#setsModal:not(.viewing-set) #setsGrid:not(.catalogue-compact) .tcg-set-item[data-details-open]{
+  grid-template-columns:48px minmax(0,1fr) 48px!important;column-gap:5px!important;grid-template-rows:34px minmax(0,1fr)!important;
+}
+#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo,#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo-fallback{width:48px;height:31px;}
+#setsGrid .tcg-set-item[data-details-open]>.tcg-set-logo-fallback{padding:2px;font-size:8px;line-height:9px;}
 #setsGrid .tcg-set-item[data-details-open] .tcg-set-info{text-align:center;}
 #setsGrid .tcg-set-item[data-details-open] .tcg-set-meta,#setsGrid .tcg-set-item[data-details-open]>.tcg-set-progress{display:none!important;}
-#setsGrid .tcg-set-overview-details{grid-column:1/-1;grid-row:2;display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;text-align:center;}
-#setsGrid .tcg-set-overview-details .zoom-set-details-counts>span,#setsGrid .tcg-set-overview-details .zoom-set-details-values>span{padding:5px 2px;}
-#setsGrid .tcg-set-overview-details .zoom-set-details-counts small,#setsGrid .tcg-set-overview-details .zoom-set-details-values small,#setsGrid .tcg-set-overview-status{font-size:.65rem;color:var(--sub);line-height:1.15;}
-#setsGrid .tcg-set-overview-details .zoom-set-details-counts strong{font-size:.88rem;}
-#setsGrid .tcg-set-overview-details .zoom-set-details-values strong{font-size:.94rem;}
+#setsGrid .tcg-set-overview-details{
+  grid-column:1/-1;grid-row:2;display:grid;grid-template-rows:24px 33px minmax(0,1fr);align-self:stretch;
+  gap:2px;min-width:0;width:100%;text-align:center;
+}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts,#setsGrid .tcg-set-overview-details .zoom-set-details-values{gap:3px;min-height:0;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts>span,#setsGrid .tcg-set-overview-details .zoom-set-details-values>span{padding:1px 2px;gap:0;min-height:0;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts small,#setsGrid .tcg-set-overview-details .zoom-set-details-values small,#setsGrid .tcg-set-overview-status{font-size:9.5px;color:var(--sub);line-height:10px;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-counts strong{font-size:12px;line-height:12px;}
+#setsGrid .tcg-set-overview-details .zoom-set-details-values strong{font-size:13px;line-height:13px;}
+#setsGrid .tcg-set-overview-status{align-self:center;white-space:normal;}
 </style>
 <script>
 function updateCatalogueGridProgress(item,total,collected,progress){
