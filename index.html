@@ -5733,7 +5733,13 @@ html body .modal.dock-page-leaving {
   <div id="illustratorGridPane">
     <select id="illustratorBrowserCredit" aria-label="Choose illustrator" onchange="selectIllustratorBrowserCredit()" hidden></select>
     <input id="illustratorBrowserSearch" type="search" placeholder="Search by card name, number or set" aria-label="Search illustrator cards" oninput="renderIllustratorBrowser(true)" />
-    <div id="illustratorBrowserCount"></div>
+    <div class="illustrator-browser-sort-row"><div id="illustratorBrowserCount" aria-live="polite"></div>
+      <select id="illustratorBrowserSort" aria-label="Sort illustrator cards" onchange="changeIllustratorBrowserSort()">
+        <option value="oldest">Oldest first</option>
+        <option value="newest">Newest first</option>
+        <option value="rarity">Rarity / full art</option>
+      </select>
+    </div>
     <div class="illustrator-browser-scroll"><div id="illustratorBrowserGrid"></div><button id="illustratorBrowserMore" type="button" onclick="renderIllustratorBrowser()" hidden>Show more cards</button></div>
   </div>
   <section id="illustratorPreview" aria-labelledby="illustratorPreviewName" hidden>
@@ -21783,8 +21789,7 @@ function illustratorResultRows(record,index,sets,credit=record.artist){
     const key=illustratorIdentity(row.setId,row.number,row.name,index);
     if(seen.has(key))continue;seen.add(key);out.push({row,set,card});
   }
-  return out.sort((a,b)=>String(a.set.releaseDate||'').localeCompare(String(b.set.releaseDate||''))||
-    a.set.name.localeCompare(b.set.name)||String(a.row.number).localeCompare(String(b.row.number),undefined,{numeric:true,sensitivity:'base'}));
+  return sortIllustratorBrowserRows(out,'oldest');
 }
 function closeIllustratorBrowser(force=false){
   const modal=document.getElementById('illustratorBrowser');
@@ -21798,6 +21803,47 @@ function filterIllustratorBrowserRows(rows,value){
   // A Yellow A or Gallery card is searchable by its historical source name
   // as well as its actual destination binder. Keep its original identity.
   return rows.filter(({row,set,card})=>!query||[row.name,row.number,row.setName,set.name,card?.sourceSetName].some(v=>v&&String(v).toLowerCase().includes(query)));
+}
+// Only use the exact catalogue rarity already used by the card viewer.
+function illustratorRarityRank(entry){
+  const rarity=resolveZoomRarityGuideRow(entry.card);
+  if(!rarity)return -1;
+  const label=String(rarity[0]).toLowerCase().trim();
+  // Promo marks and Classic Collection indicate a product/collection rather
+  // than a comparable pull rarity. Leave them, and unknown rarities, last.
+  if(label==='promo'||label==='classic collection')return -1;
+  const rank=zoomRarityOrder(rarity);
+  return rank<ZOOM_RARITY_ORDER.length?rank:(label==='full art trainer'?ZOOM_RARITY_ORDER.indexOf('ultra rare'):-1);
+}
+function sortIllustratorBrowserRows(rows,mode){
+  const ranks=mode==='rarity'?new Map(rows.map(entry=>[entry,illustratorRarityRank(entry)])):null;
+  const date=entry=>String(entry.set.releaseDate||'');
+  const compareDate=(a,b)=>!date(a)||!date(b)?Number(!date(a))-Number(!date(b)):
+    (mode==='newest'?-1:1)*date(a).localeCompare(date(b));
+  return [...rows].sort((a,b)=>(ranks?ranks.get(b)-ranks.get(a):0)||compareDate(a,b)||
+    a.set.name.localeCompare(b.set.name)||String(a.row.number).localeCompare(String(b.row.number),undefined,{numeric:true,sensitivity:'base'})||
+    String(a.row.id||'').localeCompare(String(b.row.id||'')));
+}
+async function changeIllustratorBrowserSort(){
+  const state=artistBrowserState,select=document.getElementById('illustratorBrowserSort');if(!state)return;
+  const mode=select.value,token=state.sortToken=(state.sortToken||0)+1;
+  const error=document.getElementById('illustratorBrowserError');
+  error.textContent='';
+  if(mode==='rarity'&&!publishedRarityIndex){
+    error.textContent='Loading rarity data…';
+    try{await loadPublishedCardRarities();}
+    catch(_){
+      if(artistBrowserState===state&&token===state.sortToken){
+        select.value=state.sortMode;error.textContent='Rarity data unavailable. Choose rarity to retry.';
+      }
+      return;
+    }
+  }
+  if(artistBrowserState!==state||token!==state.sortToken)return;
+  error.textContent='';
+  // Never reorder the hidden grid under an already-open card preview.
+  if(state.previewRows){select.value=state.sortMode;return;}
+  state.sortMode=mode;renderIllustratorBrowser(true);
 }
 function syncIllustratorPreviewControls(){
   const state=artistBrowserState;if(!state?.previewRows)return;
@@ -21905,7 +21951,7 @@ function renderIllustratorBrowser(reset=false){
   const state=artistBrowserState;if(!state)return;
   const grid=document.getElementById('illustratorBrowserGrid'),search=document.getElementById('illustratorBrowserSearch');
   const count=document.getElementById('illustratorBrowserCount'),more=document.getElementById('illustratorBrowserMore');
-  const rows=filterIllustratorBrowserRows(state.rows,search.value);
+  const rows=sortIllustratorBrowserRows(filterIllustratorBrowserRows(state.rows,search.value),state.sortMode);
   state.filteredRows=rows;
   if(reset){state.shown=0;grid.replaceChildren();grid.parentElement.scrollTop=0;}
   const limit=Math.min(state.shown+60,rows.length),frag=document.createDocumentFragment();
@@ -21933,7 +21979,8 @@ async function openIllustratorBrowser(event){
   const sets=[...new Map([...getBundledTcgCatalogue(),...(Array.isArray(tcgSetsCache)?tcgSetsCache:[])]
     .filter(s=>!isExcludedCollectorSet(s)&&!isMergedCollectorChild(s))
     .map(s=>[illustratorSetId(s.id,publishedIllustratorIndex),s])).values()];
-  artistBrowserState={record,rows:illustratorResultRows(record,publishedIllustratorIndex,sets),shown:0,pending:false};
+  artistBrowserState={record,rows:illustratorResultRows(record,publishedIllustratorIndex,sets),shown:0,pending:false,sortMode:'oldest'};
+  document.getElementById('illustratorBrowserSort').value=artistBrowserState.sortMode;
   const credits=[...new Set(record.artist.split(' / ').filter(Boolean))];
   const chooser=document.getElementById('illustratorBrowserCredit');
   chooser.replaceChildren(...credits.map(credit=>{const option=document.createElement('option');option.value=credit;option.textContent=credit;return option;}));chooser.hidden=credits.length<=1;
@@ -27641,6 +27688,9 @@ async function battleStart(){
 #illustratorBrowser .illustrator-browser-header button{flex:none;border:0;border-radius:50%;background:#334155;color:#fff;width:32px;height:32px;cursor:pointer;}
 #illustratorBrowserSearch,#illustratorBrowserCredit{width:100%;box-sizing:border-box;background:#0b1020;border:1px solid #465675;border-radius:12px;color:#f1f4fc;padding:9px;font:inherit;font-size:.8rem;}
 #illustratorBrowserCount,#illustratorBrowserError{color:var(--sub);font-size:.7rem;}
+.illustrator-browser-sort-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;}
+#illustratorBrowserCount{flex:1;min-width:0;line-height:1.2;}
+#illustratorBrowserSort{flex:0 0 auto;max-width:51%;min-height:28px;box-sizing:border-box;background:#252c40;color:#f1f4fc;border:1px solid #465675;border-radius:8px;padding:4px 5px;font:700 .69rem/1.2 system-ui,sans-serif;cursor:pointer;outline-offset:2px;}
 #illustratorBrowserError:empty{display:none;}
 #illustratorGridPane,#illustratorPreview{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;}
 #illustratorGridPane[hidden],#illustratorPreview[hidden]{display:none!important;}

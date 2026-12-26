@@ -88,3 +88,27 @@ test('artist result tiles open preview and only the Go to set action navigates',
  assert.doesNotMatch(extractPreviewHelper('openIllustratorPreview'),/fetchCardsForSet|openTcgSet/);
  assert.match(extractPreviewHelper('closeIllustratorPreview'),/scroller.scrollTop=scroll/);
 });
+
+test('illustrator sorting maintains numbered order within a set and sends unknown dates last',()=>{
+ const c={};vm.createContext(c);vm.runInContext(extractPreviewHelper('sortIllustratorBrowserRows'),c);
+ const make=(name,number,date)=>({row:{id:name+number,number},set:{name,releaseDate:date}});
+ const a=make('Old','10','1999/01/09'),b=make('Old','2','1999/01/09'),d=make('New','1','2025/04/01'),u=make('Unknown','1','');
+ const original=[a,u,d,b];
+ assert.deepEqual(Array.from(c.sortIllustratorBrowserRows(original,'oldest')),[b,a,d,u]);
+ assert.deepEqual(Array.from(c.sortIllustratorBrowserRows(original,'newest')),[d,b,a,u]);
+ assert.deepEqual(original,[a,u,d,b]);
+});
+test('rarity sort uses confirmed card viewer tiers, not artwork suffix or names',()=>{
+ const c={resolveZoomRarityGuideRow:card=>card.rarityRow??null,ZOOM_RARITY_ORDER:['common','uncommon','rare','ultra rare','illustration rare (ir)','special illustration rare (sir)','hyper rare','promo','classic collection']};
+ c.zoomRarityOrder=row=>{const i=c.ZOOM_RARITY_ORDER.indexOf(row[0].toLowerCase());return i<0?c.ZOOM_RARITY_ORDER.length:i;};
+ vm.createContext(c);
+ for(const fn of ['illustratorRarityRank','sortIllustratorBrowserRows'])vm.runInContext(extractPreviewHelper(fn),c);
+ const make=(n,rarity)=>({card:{name:n,rarityRow:rarity?[rarity]:null},set:{name:'Test',releaseDate:'2024/01/01'},row:{id:n,number:n}});
+ const common=make('1','Common'),ir=make('2','Illustration Rare (IR)'),sir=make('3','Special Illustration Rare (SIR)'),hyper=make('4','Hyper Rare'),unknown=make('5'),promo=make('6','Promo'),ultra=make('7','Ultra Rare');
+ assert.deepEqual(Array.from(c.sortIllustratorBrowserRows([common,unknown,ir,sir,hyper,promo,ultra],'rarity')),[hyper,sir,ir,ultra,common,unknown,promo]);
+});
+test('gallery sort control drives the same filtered rows used by the preview',()=>{
+ assert.match(source,/id="illustratorBrowserSort"[^>]*onchange="changeIllustratorBrowserSort\(\)"/);
+ assert.match(extractPreviewHelper('renderIllustratorBrowser'),/sortIllustratorBrowserRows\(filterIllustratorBrowserRows\(state.rows,search.value\),state.sortMode\)/);
+ assert.match(extractPreviewHelper('openIllustratorPreview'),/state.previewRows=rows.slice\(\)/);
+});
