@@ -112,3 +112,21 @@ test('gallery sort control drives the same filtered rows used by the preview',()
  assert.match(extractPreviewHelper('renderIllustratorBrowser'),/sortIllustratorBrowserRows\(filterIllustratorBrowserRows\(state.rows,search.value\),state.sortMode\)/);
  assert.match(extractPreviewHelper('openIllustratorPreview'),/state.previewRows=rows.slice\(\)/);
 });
+
+test('illustrator pull-down handle shares close/back behavior without capturing card swipes',()=>{
+ assert.match(source,/id="illustratorPullHandle" aria-hidden="true"/);
+ const start=source.indexOf('(function installIllustratorPullDismissal(){'),end=source.indexOf('\n})();',start)+6;
+ assert.ok(start>=0&&end>start);
+ const events={},style=new Map(),classes=new Set();let closes=0,capture;
+ const dialog={open:true,style:{setProperty:(k,v)=>style.set(k,v),removeProperty:k=>style.delete(k)},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)},addEventListener:(k,v)=>events['dialog:'+k]=v};
+ const handle={addEventListener:(k,v)=>events[k]=v,setPointerCapture:id=>capture=id};
+ const c={document:{getElementById:id=>id==='illustratorBrowser'?dialog:handle},closeIllustratorBrowser:()=>closes++};vm.createContext(c);vm.runInContext(source.slice(start,end),c);
+ const ev=(x,y)=>({pointerId:1,clientX:x,clientY:y,button:0,isPrimary:true});
+ events.pointerdown(ev(50,100));assert.equal(capture,1);
+ events.pointermove(ev(50,132));assert.equal(style.get('--illustrator-pull-y'),'32px');
+ events.pointerup(ev(50,132));assert.equal(closes,0);assert.equal(style.size,0);
+ events.pointerdown(ev(50,100));events.pointermove(ev(155,130));events.pointerup(ev(155,130));assert.equal(closes,0);
+ events.pointerdown(ev(50,100));events.pointermove(ev(51,200));events.pointercancel();events.pointerup(ev(51,200));assert.equal(closes,0);
+ events.pointerdown(ev(50,100));events.pointermove(ev(51,200));events.pointerup(ev(51,200));assert.equal(closes,1);assert.equal(style.size,0);assert.equal(classes.size,0);
+ assert.match(extractPreviewHelper('closeIllustratorBrowser'),/closeIllustratorPreview\(\);return/);
+});

@@ -5729,6 +5729,7 @@ html body .modal.dock-page-leaving {
 </div>
 
 <dialog id="illustratorBrowser" aria-labelledby="illustratorBrowserTitle" onclose="if(!this.open)artistBrowserState=null" oncancel="if(artistBrowserState?.previewRows){event.preventDefault();closeIllustratorPreview()}" onkeydown="handleIllustratorPreviewKey(event)">
+  <div id="illustratorPullHandle" aria-hidden="true" title="Pull down to close"></div>
   <div class="illustrator-browser-header"><div><small>Illustrator collection · All sets</small><h2 id="illustratorBrowserTitle"></h2></div><button type="button" id="illustratorBrowserClose" aria-label="Close illustrator collection" onclick="closeIllustratorBrowser()">✕</button></div>
   <div id="illustratorGridPane">
     <select id="illustratorBrowserCredit" aria-label="Choose illustrator" onchange="selectIllustratorBrowserCredit()" hidden></select>
@@ -21798,6 +21799,42 @@ function closeIllustratorBrowser(force=false){
   artistBrowserState=null;
   if(modal?.open)modal.close();
 }
+// Match the other pull-down sheets without intercepting gallery scrolling or
+// horizontal swipes on the full-size artwork. The handle works at any scroll.
+(function installIllustratorPullDismissal(){
+  const dialog=document.getElementById('illustratorBrowser'),handle=document.getElementById('illustratorPullHandle');
+  if(!dialog||!handle)return;
+  let gesture=null;
+  const reset=()=>{
+    gesture=null;
+    dialog.classList.remove('illustrator-pulling');
+    dialog.style.removeProperty('--illustrator-pull-y');
+  };
+  handle.addEventListener('pointerdown',event=>{
+    if(!dialog.open||event.isPrimary===false||event.button!==0||gesture)return;
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,dragging:false};
+    dialog.classList.add('illustrator-pulling');
+    try{handle.setPointerCapture(event.pointerId);}catch(_){}
+  });
+  handle.addEventListener('pointermove',event=>{
+    if(!gesture||gesture.id!==event.pointerId)return;
+    const dy=event.clientY-gesture.y,dx=event.clientX-gesture.x;
+    if(!gesture.dragging&&(dy<8||dy<=Math.abs(dx)*1.2))return;
+    gesture.dragging=true;
+    dialog.style.setProperty('--illustrator-pull-y',Math.max(0,dy)+'px');
+  });
+  handle.addEventListener('pointerup',event=>{
+    if(!gesture||gesture.id!==event.pointerId)return;
+    const dy=event.clientY-gesture.y,dx=event.clientX-gesture.x;
+    const dismiss=gesture.dragging&&dy>=70&&dy>Math.abs(dx)*1.2;
+    reset();
+    // As with the X button, a full-size card returns to the gallery first.
+    if(dismiss&&dialog.open)closeIllustratorBrowser();
+  });
+  handle.addEventListener('pointercancel',reset);
+  handle.addEventListener('lostpointercapture',reset);
+  dialog.addEventListener('close',reset);
+})();
 function filterIllustratorBrowserRows(rows,value){
   const query=String(value||'').trim().toLowerCase().replace(/^#(?=[a-z0-9!?])/,'');
   // A Yellow A or Gallery card is searchable by its historical source name
@@ -27680,7 +27717,11 @@ async function battleStart(){
 #tcgIllustratorSource{font-size:.65rem;color:var(--sub);}
 #tcgIllustratorBrowse,#illustratorBrowserMore {border:1px solid #596078;border-radius:7px;background:#252c40;color:#e2e8f0;padding:6px 10px;font:700 .72rem/1.2 system-ui,sans-serif;cursor:pointer;}
 #illustratorBrowser{position:fixed;inset:0;margin:auto;width:min(94vw,900px);height:min(88dvh,780px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 20px);padding:12px;border:1px solid #465675;border-radius:22px;background:#121b2d;color:#f1f4fc;box-sizing:border-box;overflow:hidden;}
-#illustratorBrowser[open]{display:flex;flex-direction:column;gap:8px;}
+#illustratorBrowser[open]{display:flex;flex-direction:column;gap:8px;padding-top:22px;transform:translateY(var(--illustrator-pull-y,0px));transition:transform 180ms ease-out;}
+#illustratorBrowser.illustrator-pulling{transition:none;}
+#illustratorPullHandle{position:absolute;top:0;left:50%;transform:translateX(-50%);width:112px;height:21px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:2;}
+#illustratorPullHandle::before{content:"";width:40px;height:4px;border-radius:99px;background:rgba(148,163,184,.35);pointer-events:none;}
+@media(prefers-reduced-motion:reduce){#illustratorBrowser[open]{transition:none;}}
 #illustratorBrowser::backdrop{background:rgba(5,10,19,.75);backdrop-filter:blur(5px);}
 #illustratorBrowser .illustrator-browser-header{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;}
 #illustratorBrowser .illustrator-browser-header small{color:var(--sub);font-size:.68rem;}
