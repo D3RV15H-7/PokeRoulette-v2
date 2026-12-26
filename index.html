@@ -23384,9 +23384,8 @@ function closeZoomSetDetails(){
 function paintZoomSetDetails(state,summary,partial=false){
   if(zoomSetDetailsState!==state)return;
   const counts=document.getElementById('zoomSetDetailsCounts'),values=document.getElementById('zoomSetDetailsValues'),status=document.getElementById('zoomSetDetailsStatus');
-  const expected=getDisplayedSetCardTotal(state.set);
   const count=(label,value)=>'<span><small>'+label+'</small><strong>'+value+'</strong></span>';
-  counts.innerHTML=count('Cards',summary?(partial&&expected>summary.cards?summary.cards+'/'+expected:summary.cards):(expected||'–'))+
+  counts.innerHTML=count('Cards',summary?summary.all.total:'–')+
     count('Base',summary?summary.base.total:'–')+count('Reverse',summary?summary.reverse.total:'–')+count('Alternate',summary?summary.alternative.total:'–');
   const value=(label,group)=>'<span><small>'+label+'</small><strong>'+(group?(group.priced?zoomSetDetailsMoney(group.pence):'N/A'):'…')+'</strong><small>'+(group?group.priced+'/'+group.total+' priced':'')+'</small></span>';
   values.innerHTML=value('Base value',summary?.base)+value('All versions',summary?.all);

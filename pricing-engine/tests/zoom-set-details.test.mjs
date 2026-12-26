@@ -32,3 +32,22 @@ test('set details title uses equal side columns and is centered independently of
  assert.match(source,/\.zoom-set-details-head\{[^}]*grid-template-columns:54px minmax\(0,1fr\) 54px/);
  assert.match(source,/\.zoom-set-details-title\{[^}]*text-align:center/);
 });
+
+test('set details Cards shows every collectible version including unpriced ones',()=>{
+ const elements=Object.fromEntries(['zoomSetDetailsCounts','zoomSetDetailsValues','zoomSetDetailsStatus'].map(id=>[id,{}]));
+ const state={set:{id:'me05',name:'Pitch Black'}};
+ const summary={cards:120,base:{total:120,priced:120,pence:45527},reverse:{total:74,priced:74,pence:12345},alternative:{total:11,priced:10,pence:18452},all:{total:205,priced:204,pence:76324}};
+ const c={zoomSetDetailsState:state,state,summary,document:{getElementById:id=>elements[id]},zoomSetDetailsMoney:pence=>'£'+(pence/100).toFixed(2)};
+ vm.createContext(c);
+ vm.runInContext(extract('paintZoomSetDetails'),c);
+ c.paintZoomSetDetails(state,null);
+ assert.match(elements.zoomSetDetailsCounts.innerHTML,/<small>Cards<\/small><strong>–<\/strong>/);
+ c.paintZoomSetDetails(state,summary);
+ const counts=elements.zoomSetDetailsCounts.innerHTML;
+ for(const [label,n] of [['Cards',205],['Base',120],['Reverse',74],['Alternate',11]])assert.ok(counts.includes('<small>'+label+'</small><strong>'+n+'</strong>'),label);
+ assert.match(elements.zoomSetDetailsValues.innerHTML,/204\/205 priced/);
+ assert.match(elements.zoomSetDetailsStatus.textContent,/unpriced versions excluded/);
+ c.paintZoomSetDetails(state,summary,true);
+ assert.match(elements.zoomSetDetailsCounts.innerHTML,/<small>Cards<\/small><strong>205<\/strong>/);
+ assert.match(elements.zoomSetDetailsStatus.textContent,/Partial checklist/);
+});
