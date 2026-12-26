@@ -56,3 +56,35 @@ test('a legacy me6 provider alias identifies the same numbered Delta Reign artwo
  assert.equal(sandbox.resolvePublishedCardIllustrator({id:'me6-1',setId:'me6',number:'1',name:'Heracross'},idx).artist,'Satoshi Ito');
  assert.equal(sandbox.illustratorIdentity('me6','1','Heracross',idx),sandbox.illustratorIdentity('me06','001','Heracross',idx));
 });
+
+function extractPreviewHelper(name){
+ const start=source.indexOf('function '+name+'(');assert.ok(start>=0,name);
+ return source.slice(start,source.indexOf('\n}',start)+2);
+}
+test('artist search recognizes source and destination set names without merging cards',()=>{
+ vm.runInContext(extractPreviewHelper('filterIllustratorBrowserRows'),sandbox);
+ const entry={row:{name:'Shaymin EX',number:'77a',setName:'Roaring Skies'},set:{name:'Yellow A Alternate'},card:{id:'xy6-77a'}};
+ const other={row:{name:'Zoroark GX',number:'77a',setName:'Shining Legends'},set:{name:'Yellow A Alternate'},card:{id:'sm35-77a'}};
+ assert.equal(sandbox.filterIllustratorBrowserRows([entry,other],'Roaring Skies')[0],entry);
+ assert.equal(sandbox.filterIllustratorBrowserRows([entry,other],'Roaring Skies').length,1);
+ assert.equal(sandbox.filterIllustratorBrowserRows([entry,other],'Yellow A').length,2);
+ assert.equal(sandbox.filterIllustratorBrowserRows([entry,other],'#77a').length,2);
+});
+test('full size artist preview prioritises large artwork, with exact small fallback',()=>{
+ const c={getCardArtworkSources:()=>({large:['large','shared'],small:['small','shared']}),TCG_CARD_ARTWORK_UNAVAILABLE:'unavailable',isTcgCardBackImage:()=>false};
+ vm.createContext(c);vm.runInContext(extractPreviewHelper('setIllustratorTileArtwork'),c);
+ const img={isConnected:true,naturalWidth:200,naturalHeight:300}, states=[];
+ c.setIllustratorTileArtwork(img,{setId:'base1'},'large',s=>states.push(s));
+ assert.equal(img.src,'large');img.onerror();assert.equal(img.src,'shared');img.onerror();assert.equal(img.src,'small');img.onload();assert.deepEqual(states,['loaded']);
+ img.onerror();assert.equal(img.src,'unavailable');assert.deepEqual(states,['loaded','unavailable']);
+ const thumb={isConnected:true};c.setIllustratorTileArtwork(thumb,{setId:'base1'});
+ assert.equal(thumb.src,'small');
+});
+test('artist result tiles open preview and only the Go to set action navigates',()=>{
+ assert.match(source,/tile\.addEventListener\('click',\(\)=>openIllustratorPreview\(entry,tile\)\)/);
+ assert.match(source,/id="illustratorPreviewGoToSet" onclick="goToIllustratorPreviewSet\(\)">Go to set/);
+ assert.match(source,/id="illustratorPreviewBack" onclick="closeIllustratorPreview\(\)"/);
+ assert.match(extractPreviewHelper('goToIllustratorPreviewSet'),/openIllustratorResult\(entry\)/);
+ assert.doesNotMatch(extractPreviewHelper('openIllustratorPreview'),/fetchCardsForSet|openTcgSet/);
+ assert.match(extractPreviewHelper('closeIllustratorPreview'),/scroller.scrollTop=scroll/);
+});
